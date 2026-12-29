@@ -25,6 +25,9 @@ button,input,select{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none;touch-action:manipulation}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #2f7de1;outline-offset:2px}
 button:disabled{opacity:.45;cursor:default}
+/* 홈 화면 앱에서 iOS 26이 위쪽에 씌우는 흐림을 막는 불투명한 띠 */
+#edge{display:none;position:fixed;top:0;left:0;right:0;height:max(12px,env(safe-area-inset-top,0px));background-color:var(--bg);z-index:900;pointer-events:none}
+html.app{--t:max(env(safe-area-inset-top,0px),10px)}html.app #edge{display:block}
 #wrap{position:absolute;inset:0;overflow:hidden;background:var(--bg)}
 #map{position:absolute;left:0;top:0;transform-origin:50% 50%;will-change:transform}
 body.night #map{filter:brightness(.68) contrast(1.08)}
@@ -274,6 +277,8 @@ body.nav #bar .btn.stop{background:#c9372c;color:#fff}body.nav #gps.bad{color:#f
 </style>
 </head>
 <body>
+<div id="edge" aria-hidden="true"></div>
+<script>if(navigator.standalone===true)document.documentElement.classList.add("app")</script>
 <div id="wrap"><div id="map"></div><div id="vmap"></div><div id="car" hidden><svg viewBox="0 0 46 46"><circle cx="23" cy="23" r="21" fill="#fff" stroke="#2563eb" stroke-width="4"/><path d="M23 9 34 34 23 28 12 34Z" fill="#2563eb"/></svg></div><div id="dirC" hidden><svg id="dirS" aria-hidden="true"></svg><b id="dirD" class="num"></b><span id="dirL" hidden></span></div><div id="copy" hidden>지도 © Kakao</div></div>
 <button id="upd" hidden>새 버전이 있습니다. 눌러서 바꾸기</button>
 <div id="mapMsg" role="status" hidden></div>
@@ -407,7 +412,7 @@ body.nav #bar .btn.stop{background:#c9372c;color:#fff}body.nav #gps.bad{color:#f
 
 <script>
 'use strict';
-const VER=44;
+const VER=45;
 const $=id=>document.getElementById(id);
 let fix=null,nav=null,pv=null;
 // 오류 기록: 키와 주소는 지우고 짧게 남긴다 (위치 상태 화면에서 확인)
@@ -1596,7 +1601,7 @@ async function vStyle(){if(!V||vBad)return;const n=isNight();if(vNight===n)retur
   V.addLayer({id:'rt',type:'line',source:'rt',layout:R_,paint:{'line-width':w(5,15,30),'line-color':['match',['get','s'],1,TC[1],2,TC[2],3,TC[3],4,TC[4],6,TC[6],'#2f7de1']}},top);
   V.addLayer({id:'turnC',type:'line',source:'turn',layout:R_,paint:{'line-color':'#0a2a5c','line-width':w(6,15,26)}});V.addLayer({id:'turn',type:'line',source:'turn',layout:R_,paint:{'line-color':'#fff','line-width':w(3,9,17)}});
   const ic=(id,src,x)=>V.addLayer({id,type:'symbol',source:src,layout:{'icon-image':['get','i'],'icon-allow-overlap':true,'icon-ignore-placement':true,...x}});
-  ic('turnH','turnH',{'icon-rotate':['get','r'],'icon-rotation-alignment':'map','icon-offset':[0,-13],'icon-size':['interpolate',['linear'],['zoom'],14,.5,18,1]});ic('vhaz','vhaz',{});ic('vskip','vskip',{});vReady=true;vDraw();layout();setTimeout(()=>document.querySelectorAll('#vmap .maplibregl-ctrl-attrib').forEach(e=>e.classList.remove('maplibregl-compact-show')),6000)})}
+  ic('turnH','turnH',{'icon-rotate':['get','r'],'icon-rotation-alignment':'map','icon-offset':[0,-13],'icon-size':['interpolate',['linear'],['zoom'],14,.5,18,1]});V.addSource('goal',{type:'geojson',data:fcP([])});V.addLayer({id:'goalL',type:'line',source:'goal',filter:['==','$type','LineString'],layout:R_,paint:{'line-color':'#e5383b','line-width':4,'line-dasharray':[.1,2]}});ic('goalP','goal',{'icon-anchor':'bottom','icon-size':['interpolate',['linear'],['zoom'],14,.6,18,1]});V.setFilter('goalP',['==','$type','Point']);ic('vhaz','vhaz',{});ic('vskip','vskip',{});vReady=true;vDraw();layout();setTimeout(()=>document.querySelectorAll('#vmap .maplibregl-ctrl-attrib').forEach(e=>e.classList.remove('maplibregl-compact-show')),6000)})}
 const fcP=a=>({type:'FeatureCollection',features:a}),feP=(p,q)=>({type:'Feature',properties:q,geometry:{type:'Point',coordinates:p}}),feL=(c,q)=>({type:'Feature',properties:q,geometry:{type:'LineString',coordinates:c}});
 function vImg(id,z,draw){if(V.hasImage(id))return;const c=document.createElement('canvas');c.width=c.height=z;const x=c.getContext('2d');draw(x,z);V.addImage(id,x.getImageData(0,0,z,z),{pixelRatio:2})}
 /* 경로를 지도 도로에 맞추기: 카카오 경로와 오픈스트리트맵 도로는 기준선이 달라 몇 m씩 벌어진다.
@@ -1624,10 +1629,12 @@ function vDraw(){if(!vReady||!nav)return;const rt=nav.rt,f=[];let s=0;for(let i=
  const B=[],raw=rt.dr||[],wOf=k=>{const m=rt.nm[idxAt(rt,k*10)+1]||'';return/고속|순환|대로$/.test(m)?15:!m||/길$/.test(m)?7:13};for(let k=rt.ds||0;k<(rt.dk||0);k++){if(raw[k]!==0)continue;const w=wOf(k);let e=k;while(e+1<rt.dk&&raw[e+1]===0&&wOf(e+1)===w)e++;if(e-k>=2)B.push(feL(dline(rt,Math.max(0,k*10-8),Math.min(rt.len,e*10+8)),{w:Math.min(w,e-k<9?7:w)}));k=e}V.getSource('rb').setData(fcP(B));
  const cs=store.get('camS','on')!=='off',bs=store.get('bumpS','on')!=='off';V.getSource('vhaz').setData(fcP(hazOf(rt).filter(q=>q.k===9?bs:cs).map(q=>{const b=q.k===9,id=b?'bump':'L'+q.lim;
   b?vImg(id,52,x=>{x.fillStyle='#f4c20d';x.strokeStyle='#111';x.lineWidth=3;x.beginPath();x.moveTo(26,5);x.lineTo(49,46);x.lineTo(3,46);x.closePath();x.fill();x.stroke()}):vImg(id,76,x=>{x.fillStyle='#fff';x.strokeStyle='#d32f2f';x.lineWidth=10;x.beginPath();x.arc(38,38,31,0,7);x.fill();x.stroke();x.fillStyle='#111';x.font='bold 30px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(q.lim||'!',38,40)});return feP(dat(rt,q.al),{i:id})})));
- vTurn(null);vSkip(null)}
+ vTurn(null);vSkip(null);vGoal()}
 function vSkip(a){if(!vReady)return;vImg('no',56,x=>{x.fillStyle='#c62828';x.strokeStyle='#fff';x.lineWidth=6;x.beginPath();x.arc(28,28,23,0,7);x.fill();x.stroke();x.lineCap='round';x.beginPath();x.moveTo(19,19);x.lineTo(37,37);x.moveTo(37,19);x.lineTo(19,37);x.stroke()});V.getSource('vskip').setData(fcP((a||[]).map(v=>feP(dat(nav.rt,v),{i:'no'}))))}
+// 도착지 핀. 길 끝과 도착지가 떨어져 있으면 점선으로 잇는다
+function vGoal(){const rt=nav.rt,q=nav.dest,p=[+q.x,+q.y],e=dat(rt,rt.len),m=meters(p,e);vImg('goal',108,x=>{x.shadowColor='rgba(0,0,0,.4)';x.shadowBlur=6;x.shadowOffsetY=2;x.fillStyle='#e5383b';x.strokeStyle='#fff';x.lineWidth=5;x.beginPath();x.moveTo(54,102);x.bezierCurveTo(46,80,20,66,20,40);x.arc(54,40,34,Math.PI,0);x.bezierCurveTo(88,66,62,80,54,102);x.closePath();x.fill();x.shadowColor='transparent';x.stroke();x.fillStyle='#fff';x.beginPath();x.arc(54,40,13,0,7);x.fill()});const ok=m<250;V.getSource('goal').setData(fcP([...(ok&&m>12?[feL([e,p],{})]:[]),feP(ok?p:e,{i:'goal'})]))}
 // 회전·출구 지점에 흰 화살표를 길 모양대로 그린다
-function vTurn(g){if(!vReady)return;if(!g||!nav){V.getSource('turn').setData(fcP([]));V.getSource('turnH').setData(fcP([]));return}const rt=nav.rt,L=isExit(g.type)?110:45,a=Math.max(0,(isRot(g.type)&&g.rb&&!g.rb.none?Math.min(g.al,g.rb.s0+15):g.al)-L),b=Math.min(rt.len,g.al+L),c=dline(rt,a,b);
+function vTurn(g){if(!vReady)return;if(!g||!nav||g.type===101){V.getSource('turn').setData(fcP([]));V.getSource('turnH').setData(fcP([]));return}const rt=nav.rt,L=isExit(g.type)?110:45,a=Math.max(0,(isRot(g.type)&&g.rb&&!g.rb.none?Math.min(g.al,g.rb.s0+15):g.al)-L),b=Math.min(rt.len,g.al+L),c=dline(rt,a,b);
  const hc=g.gl?GC[g.gl][1]:dcol(),hid='head'+hc;vImg(hid,72,x=>{x.fillStyle=hc;x.strokeStyle='#0a2a5c';x.lineWidth=6;x.lineJoin='round';x.beginPath();x.moveTo(36,6);x.lineTo(66,60);x.lineTo(36,46);x.lineTo(6,60);x.closePath();x.fill();x.stroke()});
  V.setPaintProperty('turn','line-color',g.gl?GC[g.gl][1]:dcol());V.getSource('turn').setData(fcP([feL(c,{})]));V.getSource('turnH').setData(fcP([feP(dat(rt,b),{i:hid,r:bearing(dat(rt,Math.max(0,b-8)),dat(rt,b))})]))}
 const isExit=t=>(t>=5&&t<=12)||(t>=42&&t<=49)||t===82||t===83;
@@ -1681,7 +1688,7 @@ function diagRows(){const g=st.gaps.slice().sort((a,b)=>a-b),a=st.acc,koV=voices
  const sec=v=>(v/1000).toFixed(1)+'초';
  return[['위치 수신',st.n+'회'],['측정 시간',st.t0?Math.round((st.last-st.t0)/1000)+'초':'없음'],['갱신 간격 (평균)',g.length?sec(avg(g)):'없음'],['갱신 간격 (최대)',g.length?sec(g[g.length-1]):'없음'],
  ['오차 (평균)',a.length?Math.round(avg(a))+'m':'없음'],['오차 (최대)',a.length?Math.round(Math.max(...a))+'m':'없음'],['위치 튐',st.jump+'회'],['속도 제공',st.n?Math.round(st.spd/st.n*100)+'%':'없음'],['방향 제공',st.n?Math.round(st.head/st.n*100)+'%':'없음'],
- ['한국어 음성',koV?'있음':'없음 (알림음 사용)'],['지도 표시',mapReady?'가능':'불가'],['안내 지도',vBad?'카카오맵 ('+vBad+')':vec()?'회전 지도':store.get('navMap','vec')==='vec'?'회전 지도 준비 안 됨 (카카오맵 사용)':'카카오맵'],['안내 상태',nav?`${nav.sim?'모의주행':'안내'} ${Math.round(nav.al)}m / 화면 ${Math.round(nav.show)}m / 따라가기 ${follow?'켜짐':'꺼짐'}`:'없음'],['오류 기록',errN+'회: '+errLog],['단속 자료',hazState],['경로의 충전소',nav?(nav.rt.evN==null?'찾는 중이거나 고속도로 없음':nav.rt.evN+'곳'):'안내 중 아님'],['최근 소리',sndLog],['무음 무시 설정',navigator.audioSession?navigator.audioSession.type:'지원 안 함'],['버전',VER+' (안내 음성 겹침 수정)'],['화면 크기',innerWidth+' x '+innerHeight],['오류',geoErr||'없음'],['브라우저',navigator.userAgent]]}
+ ['한국어 음성',koV?'있음':'없음 (알림음 사용)'],['지도 표시',mapReady?'가능':'불가'],['안내 지도',vBad?'카카오맵 ('+vBad+')':vec()?'회전 지도':store.get('navMap','vec')==='vec'?'회전 지도 준비 안 됨 (카카오맵 사용)':'카카오맵'],['안내 상태',nav?`${nav.sim?'모의주행':'안내'} ${Math.round(nav.al)}m / 화면 ${Math.round(nav.show)}m / 따라가기 ${follow?'켜짐':'꺼짐'}`:'없음'],['오류 기록',errN+'회: '+errLog],['단속 자료',hazState],['경로의 충전소',nav?(nav.rt.evN==null?'찾는 중이거나 고속도로 없음':nav.rt.evN+'곳'):'안내 중 아님'],['최근 소리',sndLog],['무음 무시 설정',navigator.audioSession?navigator.audioSession.type:'지원 안 함'],['버전',VER+' (상단 흐림 제거·도착지 확대)'],['화면 크기',innerWidth+' x '+innerHeight],['오류',geoErr||'없음'],['브라우저',navigator.userAgent]]}
 function drawDiag(){const l=$('diagList');l.textContent='';for(const[k,v]of diagRows()){const a=document.createElement('dt'),b=document.createElement('dd');a.textContent=k;b.textContent=v;l.append(a,b)}}
 
 /* ---------- 소리 ---------- */
@@ -2148,6 +2155,7 @@ function wantZoom(){const n=nav,v=fix.v*3.6,g=n.rt.guides.find(g=>g.al>n.show+2&
  // 평소에는 넓게 보고, 회전 200m 전과 고속도로 출구 600m 전부터 다가갈수록 크게. 지나면 바로 넓게 돌아온다
  const out=g=>isExit(g.type)&&v>45,skip=g=>g.type===300||g.type===301||g.type===84||g.type===85||(!isExit(g.type)&&!isUO(g.type)&&!isRot(g.type)&&g.type!==3&&Math.abs(turnAngle(g.type))<20);
  if(g&&!skip(g)){const d=g.al-n.show,B=isRot(g.type)&&g.rb&&!g.rb.none?g.rb:null;if(B){const e=B.s0-n.show;if(e<200)z=Math.max(z,Math.min(18.3,fit(Math.max(0,e)+B.r*2+22)))}else if(out(g)){if(d<600)z=Math.max(z,Math.min(17.4,fit(d+60)))}else if(d<200)z=Math.max(z,Math.min(18.3,fit(d+18)))}
+ {const e=n.rt.len-n.show;if(e<300)z=Math.max(z,Math.min(18.2,fit(Math.max(35,e)+20)))} // 도착지 300m 전부터 확대
  if(prev&&!skip(prev)&&n.show-prev.al<(out(prev)?70:25))z=Math.max(z,out(prev)?17:18);return z}
 function vFrame(p,dt,ez,car){if(!follow&&Date.now()-freeAt>15000)recenter();let rot;
  if(follow){const c=vCam,z=wantZoom()+zAdj,a=anchor(),W=innerWidth,H=innerHeight;c.vz+=((z-c.z)*4.5-c.vz*4.2)*dt;c.z+=c.vz*dt;cam.h=(cam.h+angDiff(cam.h,northUp?0:mk.h)*ez(2.8)+360)%360;
