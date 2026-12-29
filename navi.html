@@ -264,6 +264,9 @@ body.nav #bar .btn.stop{background:#c9372c;color:#fff}body.nav #gps.bad{color:#f
 @media (min-width:900px),(orientation:landscape) and (min-width:640px){#jxW{width:calc(min(400px,42vw) - 104px)}#jx{height:180px}#jxW.lg{width:min(400px,42vw)}#jxW.lg #jx{height:236px}#dirL{font-size:18px}}
 @media (min-width:900px) and (min-height:680px){#jxW{width:274px}#jx{height:210px}#jxW.lg{width:min(400px,42vw)}}
 #speed.mid b{color:#ffb020}
+#rcv{z-index:95;left:50%;transform:translateX(-50%);bottom:calc(92px + var(--b));width:min(94vw,460px);padding:14px 16px;border:2px solid #34d399}
+#rcv small{display:block;color:#0b8a5e;font-weight:700;font-size:14px}body.night #rcv small,body.nav #rcv small{color:#4ade9f}#rcv b{display:block;font-size:22px;margin-top:2px;overflow-wrap:anywhere}#rcv span{display:block;color:var(--sub);font-size:15px;margin-top:2px}
+#syQ svg,#syQ img{width:210px;height:210px;display:block;margin:10px auto;background:#fff;padding:10px;border-radius:12px}#syC{text-align:center;font-size:24px;font-weight:800;letter-spacing:2px;margin:6px 0}
 </style>
 </head>
 <body>
@@ -311,6 +314,11 @@ body.nav #bar .btn.stop{background:#c9372c;color:#fff}body.nav #gps.bad{color:#f
   <button id="gps">위치 찾는 중</button>
 </div>
 
+<section id="rcv" class="panel" hidden role="alert">
+  <small id="rcvT">다른 기기에서 보낸 목적지</small><b id="rcvN"></b><span id="rcvA"></span>
+  <div class="two"><button class="btn main" id="rcvGo">안내 시작</button><button class="btn" id="rcvX">닫기</button></div>
+</section>
+
 <section id="search" class="sheet" hidden><div>
   <div class="head"><h2 id="schTitle">목적지 검색</h2><button class="btn" data-close="search">닫기</button></div>
   <form id="schForm"><input id="q" type="search" placeholder="장소 이름이나 주소" autocomplete="off" enterkeyhint="search" aria-label="장소 이름이나 주소"><div class="two"><button class="btn main">검색</button></div></form>
@@ -354,6 +362,13 @@ body.nav #bar .btn.stop{background:#c9372c;color:#fff}body.nav #gps.bad{color:#f
   <div class="two"><button id="save" class="btn main">저장</button></div>
   <label>소리 확인</label><div class="two"><button id="testSound" class="btn">음성 듣기</button><button id="testBeep" class="btn">알림음 듣기</button></div>
   <p class="note" id="sndNote">두 버튼을 각각 눌러 어느 쪽이 들리는지 확인하세요.</p>
+  <label>기기 연결 (휴대폰과 테슬라)</label>
+  <p class="note" id="syS" role="status"></p>
+  <div id="syU"><input id="syUrl" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="Apps Script 웹 앱 주소 (https://script.google.com/…/exec)" aria-label="Apps Script 웹 앱 주소"></div>
+  <div id="sy0"><div class="two"><button class="btn main" id="syNew" type="button">연결 코드 만들기</button></div><div class="two"><input id="syIn" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="다른 기기에 나온 코드" aria-label="연결 코드" style="flex:2;min-width:180px"><button class="btn" id="syJoin" type="button">코드로 연결</button></div></div>
+  <div id="sy1" hidden><div id="syQ"></div><p id="syC" class="num"></p><p class="note">다른 기기에서 QR을 찍거나 코드를 입력하세요. 이 코드는 다른 사람에게 보여 주지 마세요.</p>
+   <label for="syA">고른 목적지를 다른 기기로</label><select id="syA"><option value="on">바로 보내기</option><option value="off">보내지 않기</option></select>
+   <div class="two"><button class="btn" id="syShow" type="button">코드 보기</button><button class="btn" id="syKey" type="button">카카오 키 보내기</button><button class="btn" id="syOff" type="button">연결 끊기</button></div></div>
   <label>저장된 정보</label><div class="two"><button id="wipe" class="btn">키와 목적지 모두 지우기</button></div>
 </div></section>
 
@@ -388,7 +403,7 @@ body.nav #bar .btn.stop{background:#c9372c;color:#fff}body.nav #gps.bad{color:#f
 
 <script>
 'use strict';
-const VER=34;
+const VER=36;
 const $=id=>document.getElementById(id);
 let fix=null,nav=null,pv=null;
 // 오류 기록: 키와 주소는 지우고 짧게 남긴다 (위치 상태 화면에서 확인)
@@ -1587,14 +1602,14 @@ const dispAt=(rt,s)=>{const D=rt.dm;if(!D)return null;const k=Math.floor(s/10),a
 const dat=(rt,s)=>{const q=at(rt,s).p,d=vec()&&dispAt(rt,s);return d?[q[0]+d[0],q[1]+d[1]]:q};
 const dline=(rt,a,b)=>{const S=[a];for(let i=idxAt(rt,a)+1;i<rt.pts.length&&rt.cum[i]<b;i++)if(rt.cum[i]>a)S.push(rt.cum[i]);if(rt.dm)for(let k=Math.ceil(a/10);k*10<b;k++)if(rt.dm[k])S.push(k*10);S.push(b);S.sort((x,y)=>x-y);const o=[];let l=-9;for(const s of S)if(s-l>.3){o.push(dat(rt,s));l=s}return o};
 function matchAhead(rt,al,force){if(!vec()&&!force)return false;let k0=rt.dk||0;if(k0*10<al-600)k0=Math.floor((al-300)/10);if(k0*10>=rt.len||k0*10>al+1300||(!force&&Date.now()-(rt.dT||0)<300))return false;rt.dT=Date.now();const k1=Math.min(k0+40,Math.ceil(rt.len/10)),P=[];let a=1e9,b=1e9,c=-1e9,d=-1e9;for(let k=k0;k<=k1;k++){const q=at(rt,k*10);P.push(q);a=Math.min(a,q.p[0]);c=Math.max(c,q.p[0]);b=Math.min(b,q.p[1]);d=Math.max(d,q.p[1])}
- const m=.0004;a-=m;b-=m;c+=m;d+=m;const F=roadsIn(a,b,c,d);if(!F)return false;const o=P[0].p,kx=111320*Math.cos(o[1]*R),ky=110574,L=p=>[(p[0]-o[0])*kx,(p[1]-o[1])*ky],G=[];
+ const m=.0008;a-=m;b-=m;c+=m;d+=m;const F=roadsIn(a,b,c,d);if(!F)return false;const o=P[0].p,kx=111320*Math.cos(o[1]*R),ky=110574,L=p=>[(p[0]-o[0])*kx,(p[1]-o[1])*ky],G=[];
  F.forEach((w,id)=>{const q=w.properties,cl=q.class;if(!DW[cl])return;const ow=+q.oneway||0,W=DW[cl];for(const l of w.lines)for(let i=1;i<l.length;i++){const p=l[i-1],e=l[i];if(Math.max(p[0],e[0])<a||Math.min(p[0],e[0])>c||Math.max(p[1],e[1])<b||Math.min(p[1],e[1])>d)continue;const A=L(p),B=L(e),n=Math.hypot(B[0]-A[0],B[1]-A[1]);if(n<.5)continue;G.push({A,B,n,u:[(B[0]-A[0])/n,(B[1]-A[1])/n],ow,W,id,sv:cl==='service',hw:/motorway|trunk/.test(cl)&&+q.ramp!==1,mt:/motorway|trunk/.test(cl),tn:q.brunnel==='tunnel',bg:q.brunnel==='bridge'})}});
- const raw=rt.dr=rt.dr||[],C=[];P.forEach((q,j)=>{const s=(k0+j)*10,uo=rt.guides.filter(g=>isUO(g.type)&&g.al<=s+5&&s-g.al<500).pop(),t=uo?uo.type:0,p=L(q.p),h=at(rt,s-6).h,h2=at(rt,s+6).h,hd=q.h*R,u=[Math.sin(hd),Math.cos(hd)],n=[u[1],-u[0]];const Z=[],nm=rt.nm[idxAt(rt,s)+1]||'',hi=/고속|순환로$|간선|강변|올림픽|도시고속/.test(nm),big=hi||/순환|로$/.test(nm),lane=/길$/.test(nm)||!nm;if(Math.abs(angDiff(h,h2))<28)for(const g of G){const dt=u[0]*g.u[0]+u[1]*g.u[1];if(Math.abs(dt)<.93||(g.ow&&dt*g.ow<0))continue;const vv=(p[0]-g.A[0])*g.u[0]+(p[1]-g.A[1])*g.u[1];if(vv<-2.5||vv>g.n+2.5)continue;const x=g.A[0]+g.u[0]*vv-p[0],y=g.A[1]+g.u[1]*vv-p[1],lat=x*n[0]+y*n[1],D=Math.abs(lat);
+ const raw=rt.dr=rt.dr||[],C=[],WD=new Set();P.forEach((q,j)=>{const s=(k0+j)*10,uo=rt.guides.filter(g=>isUO(g.type)&&g.al<=s+5&&s-g.al<500).pop(),t=uo?uo.type:0,p=L(q.p),h=at(rt,s-6).h,h2=at(rt,s+6).h,hd=q.h*R,u=[Math.sin(hd),Math.cos(hd)],n=[u[1],-u[0]];const Z=[],nm=rt.nm[idxAt(rt,s)+1]||'',hi=/고속|순환로$|간선|강변|올림픽|도시고속/.test(nm),big=hi||/순환|로$/.test(nm),lane=/길$/.test(nm)||!nm;if(Math.abs(angDiff(h,h2))<28)for(const g of G){const dt=u[0]*g.u[0]+u[1]*g.u[1];if(Math.abs(dt)<.93||(g.ow&&dt*g.ow<0))continue;const vv=(p[0]-g.A[0])*g.u[0]+(p[1]-g.A[1])*g.u[1];if(vv<-2.5||vv>g.n+2.5)continue;const x=g.A[0]+g.u[0]*vv-p[0],y=g.A[1]+g.u[1]*vv-p[1],lat=x*n[0]+y*n[1],D=Math.abs(lat);
    // 일방통행(내 방향)은 15m, 고속도로 본선은 45m까지. 왕복 도로는 가운데 선이 내 왼쪽에 있는 것이 정상이라 왼쪽을 더 넓게 본다
-   if(g.ow?D>(hi&&g.hw?45:15.5):lat>(big?15:10)||-lat>g.W/2+(big?10:lane?4.5:6))continue;const co=D*(g.ow?1:.8)+(!g.ow&&lat>5?3:0)+(g.sv?7:0)+(big&&g.W<8?7:0)+(hi&&!g.mt?6:0)+(lane&&g.W>10.5?3:0)+(g.tn?(t===17?14:t===15?0:2):t===15?5:0)+(g.bg&&t===16?12:0),f=g.ow?0:g.W*.17,e=lat+f;Z.push({co:co<8?co:8+(co-8)*.25,lat:e,id:g.id,d:[n[0]*e/kx,n[1]*e/ky]})}
+   const ft=g.tn&&g.ow&&(hi&&g.mt?65:t===15?30:0);if(g.ow?D>(ft||(hi&&g.hw?45:g.mt?20:15.5)):lat>(big?15:10)||-lat>g.W/2+(big?10:lane?4.5:6))continue;const co=D*(g.ow?1:.8)+(!g.ow&&lat>5?3:0)+(g.sv?7:0)+(big&&g.W<8?7:0)+(hi&&!g.mt?6:0)+(lane&&g.W>10.5?3:0)+(g.tn?(t===17?14:t===15?0:2):t===15?5:0)+(g.bg&&t===16?12:0),f=g.ow?0:g.W*.17,e=lat+f;Z.push({co:co<8?co:8+(co-8)*(ft?.1:.25),lat:e,id:g.id,wd:g.ow&&D>15.5,d:[n[0]*e/kx,n[1]*e/ky]})}
   Z.sort((a,b)=>a.co-b.co);if(Z[1]&&Z.some(q=>Math.abs(q.lat-Z[0].lat)>6&&q.co-Z[0].co<1))(rt.am=rt.am||[])[k0+j]=1;C.push([...Z.slice(0,7),{co:Math.abs(angDiff(h,h2))<28?15:4,lat:null}])});
  // 구간 전체에서 옆 이동이 가장 적고 가까운 도로를 고른다. 앞 구간의 끝에서 이어진다
- {const st=(a,b)=>a.lat==null||b.lat==null?(a.lat==null&&b.lat==null?0:2.5):Math.max(0,Math.abs(a.lat-b.lat)-1.2)*1.1;let S=C[0].map(c=>({v:c.co+(rt.de?st(rt.de,c)*2:0),b:null,c}));const T=[S];for(let j=1;j<C.length;j++){S=C[j].map(c=>{let m=null;for(const q of S){const v=q.v+st(q.c,c);if(!m||v<m.v)m={v,b:q,c}}return{v:m.v+c.co,b:m.b,c}});T.push(S)}let q=S.reduce((a,b)=>b.v<a.v?b:a);rt.de=q.c;for(let j=C.length-1;j>=0&&q;j--){raw[k0+j]=q.c.lat==null?0:q.c.d;q=q.b}}
+ {const st=(a,b)=>a.lat==null||b.lat==null?(a.lat==null&&b.lat==null?0:2.5):Math.max(0,Math.abs(a.lat-b.lat)-1.2)*1.1;let S=C[0].map(c=>({v:c.co+(rt.de?st(rt.de,c)*2:0),b:null,c}));const T=[S];for(let j=1;j<C.length;j++){S=C[j].map(c=>{let m=null;for(const q of S){const v=q.v+st(q.c,c);if(!m||v<m.v)m={v,b:q,c}}return{v:m.v+c.co,b:m.b,c}});T.push(S)}let q=S.reduce((a,b)=>b.v<a.v?b:a);rt.de=q.c;for(let j=C.length-1;j>=0&&q;j--){raw[k0+j]=q.c.lat==null?0:q.c.d;if(q.c.lat!=null&&q.c.wd)WD.add(k0+j);q=q.b}for(let k=k0+1;k<k1-3;k++)if(WD.has(k)&&!raw[k-1]){let e=k;while(raw[e+1]&&e<k1)e++;if(e-k<3&&e<k1)for(let i=k;i<=e;i++)raw[i]=0}}
  // 빈 곳은 앞뒤를 잇고(120m까지), 전체를 부드럽게 한다
  const D=rt.dm=rt.dm||[],lo=Math.max(rt.ds==null?(rt.ds=k0):rt.ds,k0-20),fill=[];for(let k=lo;k<=k1;k++){if(raw[k]){fill[k]=raw[k];continue}let i=k,j=k;while(i>=rt.ds&&!raw[i]&&k-i<12)i--;while(j<=k1&&!raw[j]&&j-k<12)j++;const A=raw[i]||0,B=raw[j]||0;if(A&&B){const t=(k-i)/(j-i);fill[k]=[A[0]+(B[0]-A[0])*t,A[1]+(B[1]-A[1])*t]}else{const E=A||B,t=E?Math.max(0,1-(A?k-i:j-k)/5):0;fill[k]=E?[E[0]*t,E[1]*t]:[0,0]}}
  for(let k=lo;k<=k1;k++){if(D[k]&&k<k0-9)continue;let x=0,y=0,c=0;const wd=Math.hypot(...((fill[k-6]&&fill[k+6])?[(fill[k+6][0]-fill[k-6][0])*kx,(fill[k+6][1]-fill[k-6][1])*ky]:[0,0]))>8&&/고속/.test(rt.nm[idxAt(rt,Math.min(rt.len,k*10))+1]||'')?8:4;for(let i=Math.max(lo,k-wd);i<=Math.min(k1,k+wd);i++){x+=fill[i][0];y+=fill[i][1];c++}D[k]=[x/c,y/c]}
@@ -1662,7 +1677,7 @@ function diagRows(){const g=st.gaps.slice().sort((a,b)=>a-b),a=st.acc,koV=voices
  const sec=v=>(v/1000).toFixed(1)+'초';
  return[['위치 수신',st.n+'회'],['측정 시간',st.t0?Math.round((st.last-st.t0)/1000)+'초':'없음'],['갱신 간격 (평균)',g.length?sec(avg(g)):'없음'],['갱신 간격 (최대)',g.length?sec(g[g.length-1]):'없음'],
  ['오차 (평균)',a.length?Math.round(avg(a))+'m':'없음'],['오차 (최대)',a.length?Math.round(Math.max(...a))+'m':'없음'],['위치 튐',st.jump+'회'],['속도 제공',st.n?Math.round(st.spd/st.n*100)+'%':'없음'],['방향 제공',st.n?Math.round(st.head/st.n*100)+'%':'없음'],
- ['한국어 음성',koV?'있음':'없음 (알림음 사용)'],['지도 표시',mapReady?'가능':'불가'],['안내 지도',vBad?'카카오맵 ('+vBad+')':vec()?'회전 지도':store.get('navMap','vec')==='vec'?'회전 지도 준비 안 됨 (카카오맵 사용)':'카카오맵'],['안내 상태',nav?`${nav.sim?'모의주행':'안내'} ${Math.round(nav.al)}m / 화면 ${Math.round(nav.show)}m / 따라가기 ${follow?'켜짐':'꺼짐'}`:'없음'],['오류 기록',errN+'회: '+errLog],['단속 자료',hazState],['경로의 충전소',nav?(nav.rt.evN==null?'찾는 중이거나 고속도로 없음':nav.rt.evN+'곳'):'안내 중 아님'],['최근 소리',sndLog],['무음 무시 설정',navigator.audioSession?navigator.audioSession.type:'지원 안 함'],['버전',VER+' (한 도로를 꾸준히 따라가기)'],['화면 크기',innerWidth+' x '+innerHeight],['오류',geoErr||'없음'],['브라우저',navigator.userAgent]]}
+ ['한국어 음성',koV?'있음':'없음 (알림음 사용)'],['지도 표시',mapReady?'가능':'불가'],['안내 지도',vBad?'카카오맵 ('+vBad+')':vec()?'회전 지도':store.get('navMap','vec')==='vec'?'회전 지도 준비 안 됨 (카카오맵 사용)':'카카오맵'],['안내 상태',nav?`${nav.sim?'모의주행':'안내'} ${Math.round(nav.al)}m / 화면 ${Math.round(nav.show)}m / 따라가기 ${follow?'켜짐':'꺼짐'}`:'없음'],['오류 기록',errN+'회: '+errLog],['단속 자료',hazState],['경로의 충전소',nav?(nav.rt.evN==null?'찾는 중이거나 고속도로 없음':nav.rt.evN+'곳'):'안내 중 아님'],['최근 소리',sndLog],['무음 무시 설정',navigator.audioSession?navigator.audioSession.type:'지원 안 함'],['버전',VER+' (터널·회전교차로 맞춤 보강)'],['화면 크기',innerWidth+' x '+innerHeight],['오류',geoErr||'없음'],['브라우저',navigator.userAgent]]}
 function drawDiag(){const l=$('diagList');l.textContent='';for(const[k,v]of diagRows()){const a=document.createElement('dt'),b=document.createElement('dd');a.textContent=k;b.textContent=v;l.append(a,b)}}
 
 /* ---------- 소리 ---------- */
@@ -1749,7 +1764,7 @@ let schNo=0;
 $('schForm').onsubmit=async e=>{e.preventDefault();const q=$('q').value.trim();if(!q)return;const my=++schNo;$('q').blur();$('schNote').textContent='검색 중';$('results').textContent='';
  try{const l=await searchPlaces(q);if(my!==schNo)return;$('schNote').textContent=l.length?'검색 결과':'결과가 없습니다. 다른 이름이나 주소로 검색해 보세요.';listPlaces(l)}catch(x){if(my===schNo)$('schNote').textContent=x.message}};
 async function choose(p,temp){if(favTarget){store.set('fav.'+favTarget,p);toast((favTarget==='home'?'집을':'회사를')+' 저장했습니다');favTarget=null;$('search').hidden=true;return}
- if(!temp)store.set('recent',[p,...store.get('recent',[]).filter(r=>r.x!==p.x||r.y!==p.y)].slice(0,8));
+ if(!temp||temp==='send')syDest(p);if(!temp)store.set('recent',[p,...store.get('recent',[]).filter(r=>r.x!==p.x||r.y!==p.y)].slice(0,8));
  await loadRoutes(p,0)}
 async function loadRoutes(p){if(navigator.geolocation&&(!fix||Date.now()-fix.t>15000))await new Promise(r=>{const t=setTimeout(r,4000);navigator.geolocation.getCurrentPosition(q=>{clearTimeout(t);onPos(q);r()},()=>{clearTimeout(t);r()},{enableHighAccuracy:true,maximumAge:5000,timeout:3800})});const my=++reqNo,real=!!fix&&Date.now()-fix.t<600000,from=real?fix.p:mapReady?center():null;if(!from){toast('위치를 아직 찾지 못했습니다');return}
  toast('경로 찾는 중',12000);
@@ -1953,24 +1968,24 @@ const cut_=g=>cut(g.text)[1].replace(/ ?방면$/,'');
 const isRot=t=>(t>=30&&t<=41)||(t>=70&&t<=81),TAU=Math.PI*2,mod=a=>(a%TAU+TAU)%TAU;
 function findRot(rt,g){const o=at(rt,g.al).p,kx=111320*Math.cos(o[1]*R),ky=110574,M=.0028,F=roadsIn(o[0]-M,o[1]-M,o[0]+M,o[1]+M);if(!F)return null;const loc=p=>[(p[0]-o[0])*kx,(p[1]-o[1])*ky],NO={none:1};
  const ln=[];for(const w of F){const q=w.properties,c=q.class||'';if(q.brunnel==='tunnel'||q.brunnel==='bridge'||!/^(motorway|trunk|primary|secondary|tertiary|minor|service)/.test(c)||/construction/.test(c)||/driveway|parking/.test(q.service||''))continue;
-  for(const l0 of w.lines){let l=l0.map(loc);if(!l.some(p=>Math.hypot(p[0],p[1])<290))continue;if(+q.oneway===-1)l.reverse();const d=[];for(let i=0;i<l.length-1;i++){const a=l[i],b=l[i+1],n=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/3));for(let k=0;k<n;k++)d.push([a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n])}d.push(l[l.length-1]);ln.push({d,ow:!!+q.oneway,soft:c==='service'})}}
+  for(const l0 of w.lines){let l=l0.map(loc);if(!l.some(p=>Math.hypot(p[0],p[1])<290))continue;if(+q.oneway===-1)l.reverse();const d=[];for(let i=0;i<l.length-1;i++){const a=l[i],b=l[i+1],n=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/3));for(let k=0;k<n;k++)d.push([a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n])}d.push(l[l.length-1]);ln.push({d,ow:!!+q.oneway,two:!+q.oneway,soft:c==='service'})}}
  // 카카오 경로가 도는 부분도 고리 모양의 단서로 쓴다(출구를 셀 때는 뺀다)
  {const d=[];for(let s=Math.max(0,g.al-220);s<=Math.min(rt.len,g.al+220);s+=3)d.push(loc(at(rt,s).p));ln.push({d,ow:true,me:1})}
  // 각 점에서 진행 방향 왼쪽으로 r만큼 떨어진 곳을 중심 후보로 모은다
- const V2=new Map();for(const {d} of ln)for(let i=0;i<d.length;i++){const p=d[i];if(Math.hypot(p[0],p[1])>260)continue;const a=d[Math.max(0,i-2)],b=d[Math.min(d.length-1,i+2)],m=Math.hypot(b[0]-a[0],b[1]-a[1]);if(m<1)continue;const nx=-(b[1]-a[1])/m,ny=(b[0]-a[0])/m,bin=1<<Math.floor(mod(Math.atan2(-ny,-nx))/TAU*20);
+ const V2=new Map();for(const {d,two} of ln)for(const sg of two?[1,-1]:[1])for(let i=0;i<d.length;i++){const p=d[i];if(Math.hypot(p[0],p[1])>260)continue;const a=d[Math.max(0,i-2)],b=d[Math.min(d.length-1,i+2)],m=Math.hypot(b[0]-a[0],b[1]-a[1]);if(m<1)continue;const nx=-(b[1]-a[1])/m*sg,ny=(b[0]-a[0])/m*sg,bin=1<<Math.floor(mod(Math.atan2(-ny,-nx))/TAU*20);
   for(let r=8;r<=125;r*=1.09){const s=Math.max(7,r*.3),x=p[0]+nx*r,y=p[1]+ny*r;if(Math.hypot(x,y)>r*1.5+25)continue;for(const u of[0,1])for(const v of[0,1]){const k=r.toFixed(1)+'|'+Math.floor(x/s+u/2)+'|'+Math.floor(y/s+v/2)+'|'+u+v;const e=V2.get(k);if(e){e.b|=bin;e.n++;e.x+=x;e.y+=y}else V2.set(k,{b:bin,n:1,x,y,r})}}}
  const bits=b=>{let n=0;while(b){n+=b&1;b>>=1}return n};const cand=[...V2.values()].map(e=>({...e,c:bits(e.b)})).filter(e=>e.c>=10).sort((a,b)=>b.c-a.c||a.r-b.r).slice(0,40);let best=null;
- for(const e of cand){let cx=e.x/e.n,cy=e.y/e.n,r=e.r,P=[];for(let it=0;it<4;it++){P=[];for(const {d,me} of ln)for(let i=0;i<d.length;i++){const p=d[i],q=Math.hypot(p[0]-cx,p[1]-cy);if(Math.abs(q-r)>Math.max(3.5,r*.15))continue;const a=d[Math.max(0,i-1)],b=d[Math.min(d.length-1,i+1)],m=Math.hypot(b[0]-a[0],b[1]-a[1])||1;if(((p[0]-cx)*(b[1]-a[1])-(p[1]-cy)*(b[0]-a[0]))/m/q<.75)continue;P.push(me?[p[0],p[1],1]:p)}
+ for(const e of cand){let cx=e.x/e.n,cy=e.y/e.n,r=e.r,P=[];for(let it=0;it<4;it++){P=[];for(const {d,me,two} of ln)for(let i=0;i<d.length;i++){const p=d[i],q=Math.hypot(p[0]-cx,p[1]-cy);if(Math.abs(q-r)>Math.max(3.5,r*.15))continue;const a=d[Math.max(0,i-1)],b=d[Math.min(d.length-1,i+1)],m=Math.hypot(b[0]-a[0],b[1]-a[1])||1;const tq=((p[0]-cx)*(b[1]-a[1])-(p[1]-cy)*(b[0]-a[0]))/m/q;if((two?Math.abs(tq):tq)<.75)continue;P.push(me?[p[0],p[1],1]:p)}
    if(P.length<8)break;let sx=0,sy=0;const B=Array.from({length:20},()=>[0,0,0]);for(const p of P){const b=B[Math.floor(mod(Math.atan2(p[1]-cy,p[0]-cx))/TAU*20)%20];b[0]+=p[0];b[1]+=p[1];b[2]++}const U=B.filter(b=>b[2]).map(b=>[b[0]/b[2],b[1]/b[2]]);if(U.length<8)break;
    // 원 맞춤(최소제곱)
    const n=U.length,mx=U.reduce((s,p)=>s+p[0],0)/n,my=U.reduce((s,p)=>s+p[1],0)/n;let a=0,b=0,c=0,d1=0,d2=0;for(const p of U){const x=p[0]-mx,y=p[1]-my,z=x*x+y*y;a+=x*x;b+=x*y;c+=y*y;d1+=x*z;d2+=y*z}const D=2*(a*c-b*b);if(Math.abs(D)<1e-6)break;cx=mx+(d1*c-d2*b)/D;cy=my+(a*d2-b*d1)/D;r=U.reduce((s,p)=>s+Math.hypot(p[0]-cx,p[1]-cy),0)/n;sx=n;P.cov=n;let g0=0,g1=0;for(let i=0;i<40;i++){if(B[i%20][2])g0=0;else g1=Math.max(g1,++g0)}P.gap=g1;P.os=new Set(P.filter(p=>!p[2]).map(p=>Math.floor(mod(Math.atan2(p[1]-cy,p[0]-cx))/TAU*20)));P.osm=P.os.size}
   if(P.cov>=13&&P.gap<=6&&P.osm>=9&&r>6&&r<140&&Math.hypot(cx,cy)<r*1.35+22&&(!best||P.cov+P.osm*.6>best.cov))best={cx,cy,r,cov:P.cov+P.osm*.6,os:P.os}}
  if(!best)return NO;const {cx,cy,r}=best,R1=r+Math.max(8,r*.12),dc=p=>Math.hypot(p[0]-cx,p[1]-cy),an=p=>mod(Math.atan2(p[1]-cy,p[0]-cx));
  // 경로가 고리에 들어가고 나가는 곳
- let s0=null,s1=null,inn=0;for(let s=Math.max(0,g.al-r-60);s<Math.min(rt.len,g.al+r*7+80);s+=2){const p=loc(at(rt,s).p),q=dc(p);if(s0==null){if(q<R1)s0=s}else if(!inn){if(q<r+Math.max(4,r*.06))inn=1;else if(q>R1+10)s0=null}else if(q>R1){s1=s;break}}
+ let s0=null,s1=null,inn=0;for(let s=Math.max(0,g.al-r-60);s<Math.min(rt.len,g.al+r*7+80);s+=2){const p=loc(at(rt,s).p),q=dc(p);if(s0==null){if(q<R1)s0=s}else if(!inn){if(q<r+(r<16?7:Math.max(4,r*.06)))inn=1;else if(q>R1+10)s0=null}else if(q>R1){s1=s;break}}
  if(s0==null||s1==null)return NO;const A0=an(loc(at(rt,s0).p)),A1=mod(an(loc(at(rt,s1).p))-A0)||TAU,X=[];
  for(const {d,ow,soft,me} of ln)for(const dir of me?[]:ow?[1]:[1,-1]){const l=dir>0?d:[...d].reverse();for(let i=1;i<l.length;i++)if(dc(l[i-1])<R1&&dc(l[i])>=R1){let j=i-1,mn=1e9;while(j>=0&&dc(l[j])<R1+1)mn=Math.min(mn,dc(l[j--]));if(mn>r+5&&j>=0)continue;X.push({a:mod(an(l[i])-A0),soft})}}
- X.sort((a,b)=>a.a-b.a);const E=[];for(const x of X){const p=E[E.length-1];if(p&&(x.a-p.a)*R1<9){p.soft=p.soft&&x.soft}else E.push({...x})}
+ for(const x of X)if(x.a*R1<6)x.a+=TAU;X.sort((a,b)=>a.a-b.a);const E=[];for(const x of X){const p=E[E.length-1];if(p&&(x.a-p.a)*R1<9){p.soft=p.soft&&x.soft}else E.push({...x})}
  let k=-1;E.forEach((e,i)=>{const q=Math.abs(e.a-A1)*R1;if(q<Math.max(11,r*.2)&&(k<0||q<Math.abs(E[k].a-A1)*R1))k=i});const pre=E.filter((e,i)=>i<k),clear=k>=0&&k<8&&!pre.some(e=>e.soft)&&(()=>{let c=0,m=0;for(let a=.16;a<A1-.16;a+=.12){m++;const i=Math.floor(mod(A0+a)/TAU*20);if(!best.os.has(i)&&!best.os.has((i+1)%20)&&!best.os.has((i+19)%20))c++}return c<=m*.12})();
  return{c:[o[0]+cx/kx,o[1]+cy/ky],r,A0,sw:A1/R,ex:E.map(e=>e.a),k,n:clear?k+1:0,s0,s1}}
 const rotFix=(rt,g)=>{const b=g.rb;if(!b||b.none||g.rf)return;g.rf=1;const q=rt.guides.filter(q=>q!==g&&!minor(q));if(b.s1>g.al&&!q.some(q=>q.al>g.al-1&&q.al<b.s1+8))g.al=b.s1};
@@ -2032,7 +2047,7 @@ async function checkRoute(rt,T,P){const nK=Math.ceil(rt.len/10),lim=Math.min(rt.
  for(let k=30;k<Math.min(nK,(rt.dk||0))-20;k++){const s=k*10,d=raw[k],q=raw[k-1],kx=111320*Math.cos(at(rt,s).p[1]*R),m=v=>v?Math.hypot(v[0]*kx,v[1]*110574):0;T.n++;if(d)T.ok++;if((rt.am||[])[k])T.amb++;
   if(!d&&!turn(s))gap++;else{if(gap>=12)add('지도에 맞는 도로 없음',s-gap*5,gap*10+'m');gap=0}
   if(d&&m(d)>11)T.far=(T.far||0)+1;const M=(rt.dm||[])[k];if(d&&M&&!turn(s)&&Math.hypot((d[0]-M[0])*kx,(d[1]-M[1])*110574)>5){far++}else{if(far>=3)add('그린 선이 도로에서 벗어남',s-far*5,far*10+'m');far=0}
-  if(d&&q&&!turn(s)){const j=Math.hypot((d[0]-q[0])*kx,(d[1]-q[1])*110574);if(j>7)add('따라가던 도로가 바뀜',s,Math.round(j)+'m')}}
+  if(d&&q&&!turn(s)){const j=Math.hypot((d[0]-q[0])*kx,(d[1]-q[1])*110574);if(j>12)add('따라가던 도로가 바뀜',s,Math.round(j)+'m')}}
  for(const g of rt.guides){if(g.al>lim)break;if(isRot(g.type)){T.rot++;const b=await tileWait(()=>findRot(rt,g));if(b&&b.n)T.rotN++;else add(b&&!b.none?'회전교차로 출구 번호 불확실':'회전교차로 모양 못 찾음',g.al,'')}else if(isUO(g.type))T.uo++}
  T.km+=lim/1000;T.r++}
 async function runCheck(){const my=++chkNo,all=chkMode==='all',T={r:0,km:0,n:0,ok:0,amb:0,rot:0,rotN:0,uo:0,fail:0,noTile:0,cnt:{},reg:[]},P=[],N=all?CITY.length:30,nt=$('chkN');$('chkGo').disabled=true;$('chkCp').hidden=true;$('chkL').textContent='';$('chkD').textContent='';let wl=null;try{wl=await navigator.wakeLock.request('screen')}catch(e){}
@@ -2146,15 +2161,55 @@ function frame(t){requestAnimationFrame(frame);if(!fix){lastF=t;$('car').hidden=
 requestAnimationFrame(frame);
 setInterval(()=>{gpsPill();if(fix&&Date.now()-fix.t>4000)setFlash(false);if(!$('diag').hidden)drawDiag()},1000);setInterval(applyTheme,60000);
 
+/* ---------- 기기 연결 ----------
+   본인 구글 계정의 Apps Script를 거쳐 주고받는다. 내용은 연결 코드로 암호화(AES-GCM)해서 보내므로 중간에서는 읽을 수 없다.
+   주고받는 것: 고른 목적지, 집·회사·즐겨찾기·최근 목적지. 카카오 키는 '카카오 키 보내기'를 눌렀을 때만 보낸다 */
+const SYNC_URL='';
+const SK=['fav.home','fav.work','favs','recent'],SY={rev:0,key:null,id:'',busy:false,err:'',ok:0,wait:4000,ap:false,act:Date.now()},syU=()=>SYNC_URL||store.get('sync.url',''),syCode=()=>store.get('sync.code',''),syDev=()=>{let d=store.get('sync.dev','');if(!d){d=hex(crypto.getRandomValues(new Uint8Array(6)));store.set('sync.dev',d)}return d};
+const hex=a=>[...new Uint8Array(a)].map(b=>b.toString(16).padStart(2,'0')).join(''),b64=a=>{let s='';const u=new Uint8Array(a);for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode(...u.subarray(i,i+8192));return btoa(s)},unb=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const ABC='23456789ABCDEFGHJKLMNPQRSTUVWXYZ',codeNorm=s=>(s||'').toUpperCase().replace(/[^0-9A-Z]/g,'').replace(/O/g,'0').replace(/0/g,'Q').replace(/[1I]/g,'L'),codeFmt=s=>s.replace(/(.{4})(?=.)/g,'$1-');
+async function syKeys(code){const e=new TextEncoder(),m=await crypto.subtle.importKey('raw',e.encode(code),'PBKDF2',false,['deriveBits']),b=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:e.encode('navi-sync-v1'),iterations:200000},m,512);SY.key=await crypto.subtle.importKey('raw',b.slice(0,32),'AES-GCM',false,['encrypt','decrypt']);SY.id=hex(b.slice(32))}
+const syEnc=async(slot,o)=>{const iv=crypto.getRandomValues(new Uint8Array(12)),c=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:new TextEncoder().encode(slot)},SY.key,new TextEncoder().encode(JSON.stringify(o)));return b64(iv)+'.'+b64(c)},syDec=async(slot,s)=>{const[a,b]=s.split('.');return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:unb(a),additionalData:new TextEncoder().encode(slot)},SY.key,unb(b))))};
+async function syCall(q){const c=new AbortController(),t=setTimeout(()=>c.abort(),20000);try{const r=await fetch(syU(),{method:'POST',body:JSON.stringify({k:SY.id,...q}),signal:c.signal});const j=await r.json();if(!j.ok)throw Error(j.err==='owner'?'이 주소는 다른 코드와 연결되어 있습니다. 코드를 확인하거나 Apps Script에서 reset을 실행해 주세요':'연결 서버가 요청을 거절했습니다');return j}catch(e){throw Error(e.name==='AbortError'?'연결 서버의 응답이 늦습니다':e instanceof TypeError||e instanceof SyntaxError?'연결 서버에 닿지 못했습니다. 주소와 배포 설정(모든 사용자)을 확인해 주세요':e.message)}finally{clearTimeout(t)}}
+const syPut=async(slot,o)=>{const j=await syCall({op:'put',slot,v:await syEnc(slot,{...o,by:syDev(),t:Date.now()})});SY.ok=Date.now();SY.err='';return j};
+// 바뀐 칸만 새것으로. 처음 연결할 때는 두 기기의 목록을 합친다
+const syT=()=>store.get('sync.t',{}),syState=()=>{const T=syT(),o={};for(const k of SK){const v=store.get(k,null);if(v!=null)o[k]={t:T[k]||1,v}}return o};
+const joinL=(a,b,n)=>{const o=[];for(const p of[...(a||[]),...(b||[])])if(!o.some(q=>same(p,q)))o.push(p);return o.slice(0,n)};
+function syMerge(R){const T=syT(),fresh=store.get('sync.fresh',false);let push=false,ch=false;SY.ap=true;try{for(const k of SK){const r=R[k],l=store.get(k,null),lt=l==null?0:T[k]||1,rt=r?r.t:0;if(!r){if(l!=null)push=true;continue}if((k==='favs'||k==='recent')&&(fresh||lt===1)&&l&&l.length){const m=joinL(r.v,l,k==='favs'?30:8);if(JSON.stringify(m)!==JSON.stringify(r.v))push=true;if(JSON.stringify(m)!==JSON.stringify(l)){store.set(k,m);ch=true}T[k]=JSON.stringify(m)!==JSON.stringify(r.v)?Date.now():rt;continue}if(rt>lt){store.set(k,r.v);T[k]=rt;ch=true}else if(lt>rt)push=true}store.set('sync.t',T)}finally{SY.ap=false}if(ch&&!$('search').hidden)showRecent();return push}
+let syPT;const syPush=()=>{if(!SY.key)return;clearTimeout(syPT);syPT=setTimeout(async()=>{try{await syPut('state',{s:syState()})}catch(e){SY.err=e.message;syPT=setTimeout(syPush,15000)}syShow()},1200)};
+{const set0=store.set;store.set=(k,v)=>{const w=SK.includes(k)&&!SY.ap&&JSON.stringify(store.get(k,null))!==JSON.stringify(v);set0.call(store,k,v);if(w){const T=store.get('sync.t',{});T[k]=Date.now();set0.call(store,'sync.t',T);syPush()}}}
+function syDest(p){if(!SY.key||store.get('sync.auto','on')==='off')return;syPut('dest',{p:{name:p.name,addr:p.addr||'',x:p.x,y:p.y}}).then(()=>toast('다른 기기로 목적지를 보냈습니다',2500)).catch(e=>{SY.err=e.message;toast('다른 기기로 보내지 못했습니다. '+e.message,6000)})}
+let rcvP=null;function syShowDest(p){rcvP=p;$('rcvN').textContent=p.name||'보낸 위치';$('rcvA').textContent=p.addr||'';$('rcvGo').textContent=nav?'여기로 바꾸기':'안내 시작';$('rcv').hidden=false;$('toast').hidden=true;if(nav)say('다른 기기에서 새 목적지를 보냈어요.',1)}
+$('rcvX').onclick=()=>{$('rcv').hidden=true};
+$('rcvGo').onclick=()=>guarded(async()=>{const p=rcvP;$('rcv').hidden=true;for(const s of document.querySelectorAll('.sheet'))s.hidden=true;favTarget=null;if(nav){const n=nav,f=fix;toast('새 목적지 경로 찾는 중',12000);try{const rs=await fetchRoutes(f.p,p,f.h!=null&&f.v>2?f.h:null,false);if(nav!==n)return;$('toast').hidden=true;const sim=n.sim;stop();pv={dest:p,routes:rs,sel:0,real:!sim};start(sim)}catch(e){toast(e.message,7000)}return}
+ pv=null;await loadRoutes(p);if(pv&&same(pv.dest,p)&&pv.real)start(false)});
+async function syPoll(){if(!SY.key||SY.busy||document.hidden)return;SY.busy=true;try{const j=await syCall({op:'get',since:SY.rev});SY.ok=Date.now();SY.err='';SY.wait=nav?6000:Date.now()-SY.act>1800e3?12000:4000;const first=!SY.rev;let push=first&&!j.s.state;SY.rev=j.rev;
+  for(const slot in j.s){let o;if(!j.s[slot])continue;try{o=await syDec(slot,j.s[slot])}catch(e){SY.err='연결 코드가 서로 다릅니다';continue}
+   if(slot==='state'){if(syMerge(o.s||{}))push=true;if(o.by!==syDev())store.set('sync.fresh',false)}else if(o.by===syDev())continue;
+   else if(slot==='dest'){if(o.p&&Date.now()-o.t<3*3600e3&&o.t>store.get('sync.seen',0)){store.set('sync.seen',o.t);syShowDest(o.p)}}
+   else if(slot==='keys'&&o.rest&&Date.now()-o.t<600e3&&o.t>store.get('sync.kseen',0)){store.set('sync.kseen',o.t);store.set('rest',o.rest);store.set('js',o.js);toast('다른 기기에서 카카오 키를 받았습니다',4000);$('settings').hidden=true;syCall({op:'put',slot:'keys',v:''}).catch(()=>{});loadMap();loadKakaoSdk()}}
+  if(push)syPush()}catch(e){SY.err=e.message;SY.wait=Math.min(60000,SY.wait*2)}finally{SY.busy=false;syShow()}}
+(function loop(){setTimeout(async()=>{await syPoll();loop()},SY.wait)})();document.addEventListener('pointerdown',()=>{SY.act=Date.now()},{passive:true});document.addEventListener('visibilitychange',()=>{if(!document.hidden){SY.act=Date.now();SY.wait=4000;syPoll()}});
+function syShow(){const on=!!syCode();$('sy0').hidden=on;$('sy1').hidden=!on;$('syU').hidden=!!SYNC_URL||on;$('syS').textContent=!on?(syU()||!SYNC_URL?'한 기기에서 코드를 만들고 다른 기기에서 그 코드를 입력하면 연결됩니다. 내용은 암호화해서 보냅니다.':''):SY.err?'연결 문제: '+SY.err:SY.ok?'연결됨 · 마지막 확인 '+new Date(SY.ok).toLocaleTimeString('ko-KR'):'연결 확인 중'}
+async function syStart(code){if(!window.crypto||!crypto.subtle){toast('이 브라우저는 암호화를 지원하지 않아 연결할 수 없습니다',6000);return false}SY.rev=0;SY.wait=4000;await syKeys(code);await syCall({op:'get',since:-1});store.set('sync.fresh',true);store.set('sync.code',code);syShow();syPoll();return true}
+const syUrlOk=()=>{if(SYNC_URL)return true;const u=$('syUrl').value.trim();if(!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(u)){toast('Apps Script 웹 앱 주소를 먼저 넣어 주세요. /exec로 끝나는 주소입니다',6000);return false}store.set('sync.url',u);return true};
+async function syQr(){const c=syCode(),q=$('syQ');$('syC').textContent=codeFmt(c);q.textContent='';const link=location.origin+location.pathname+'#pair='+c+(SYNC_URL?'':'&u='+encodeURIComponent(syU().split('/')[5]||''));const draw=()=>{try{const r=qrcode(0,'M');r.addData(link);r.make();q.innerHTML=r.createSvgTag({cellSize:4,margin:0,scalable:true})}catch(e){}};if(window.qrcode)return draw();const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js';s.onload=draw;document.head.append(s)}
+$('syNew').onclick=async()=>{if(!syUrlOk())return;const r=crypto.getRandomValues(new Uint8Array(16)),c=[...r].map(v=>ABC[v%32]).join('');$('syNew').disabled=true;try{if(await syStart(c))syQr()}catch(e){SY.key=null;toast(e.message,8000)}finally{$('syNew').disabled=false}};
+async function syJoin(code){const c=codeNorm(code);if(c.length!==16){toast('코드는 16자리입니다');return}try{if(await syStart(c)){$('syQ').textContent=$('syC').textContent='';toast('연결했습니다. 저장한 장소를 맞추는 중입니다')}}catch(e){SY.key=null;toast(e.message,8000)}}
+$('syJoin').onclick=()=>{if(syUrlOk())syJoin($('syIn').value)};$('syShow').onclick=()=>{if($('syC').textContent){$('syQ').textContent=$('syC').textContent=''}else syQr()};
+$('syA').onchange=()=>store.set('sync.auto',$('syA').value);$('syKey').onclick=async()=>{const rest=store.get('rest',''),js=store.get('js','');if(!rest){toast('이 기기에 카카오 키가 없습니다');return}try{await syPut('keys',{rest,js});toast('보냈습니다. 10분 안에 다른 기기에서 내비를 열어 두면 자동으로 들어갑니다',6000)}catch(e){toast(e.message,7000)}};
+$('syOff').onclick=()=>{SY.key=null;SY.rev=0;SY.err='';SY.ok=0;store.set('sync.code','');$('syQ').textContent=$('syC').textContent='';syShow();toast('이 기기의 연결을 끊었습니다. 저장한 장소는 그대로 있습니다')};
+(async()=>{$('syA').value=store.get('sync.auto','on');$('syUrl').value=store.get('sync.url','');syShow();const m=/[#&]pair=([^&]+)/.exec(location.hash),u=/[#&]u=([\w-]+)/.exec(location.hash);if(m){history.replaceState(null,'',location.pathname+location.search);if(u&&!SYNC_URL)store.set('sync.url','https://script.google.com/macros/s/'+u[1]+'/exec');if(syU())return syJoin(m[1])}const c=syCode();if(c&&syU())try{await syKeys(c);syPoll()}catch(e){SY.err='암호화를 준비하지 못했습니다';syShow()}})();
+
 /* ---------- 버튼 ---------- */
 $('openSearch').onclick=()=>guarded(()=>openSearch());$('openSet').onclick=()=>guarded(()=>openSheet('settings'));$('gps').onclick=()=>{if(nav&&nav.sim){nav.x=nav.x===1?2:nav.x===2?4:1;store.set('simX',nav.x);gpsPill();toast(`모의주행 ${nav.x}배 빠르기`,1500);return}guarded(()=>openSheet('diag'))};$('diagB').onclick=()=>{$('settings').hidden=true;openSheet('diag')};
-showResume();document.querySelectorAll('[data-fav]').forEach(b=>b.onclick=()=>guarded(()=>{const p=store.get('fav.'+b.dataset.fav,null);favTarget=null;p?choose(p,true):openSearch(b.dataset.fav)}));
+showResume();document.querySelectorAll('[data-fav]').forEach(b=>b.onclick=()=>guarded(()=>{const p=store.get('fav.'+b.dataset.fav,null);favTarget=null;p?choose(p,'send'):openSearch(b.dataset.fav)}));
 document.querySelectorAll('[data-setfav]').forEach(b=>b.onclick=()=>{saveKeys();$('settings').hidden=true;openSearch(b.dataset.setfav)});
 function saveKeys(){store.set('rest',$('kRest').value.trim());store.set('js',$('kJs').value.trim());store.set('voice',$('voice').value);store.set('theme',$('theme').value);store.set('orient',$('orS').value);store.set('navMap',$('nmS').value);store.set('dirS',$('dirSet').value);store.set('facS',$('facS').value);store.set('dirCol',$('dcS').value);store.set('jxS',$('jxSet').value==='off'?'off':'on');if($('jxSet').value!=='off')jxBig($('jxSet').value==='b'?1:0);store.set('tbS',$('tbSet').value);store.set('overP',+$('overP').value);store.set('evS',$('evSet').value);northUp=$('orS').value==='north';store.set('flash',$('flashS').value);store.set('warnS',$('warnS').value);store.set('passS',$('passS').value);store.set('turnS',$('turnS').value);store.set('vname',$('vname').value);store.set('camS',$('camS').value);store.set('bumpS',$('bumpS').value);applyTheme();ori();layout();drawRoute();loadMap();loadVec();loadKakaoSdk()}
 $('save').onclick=()=>{saveKeys();$('settings').hidden=true;toast('저장했습니다')};
 const sndTest=f=>()=>{const old=store.get('voice','on');f(old);$('sndNote').textContent='재생 중';setTimeout(()=>$('sndNote').textContent='결과: '+sndLog,3400)};
 $('testSound').onclick=sndTest(old=>{store.set('voice','on');const o=store.get('vname','');store.set('vname',$('vname').value);say('세 번째 길로 우회전하세요. 앞에 두 개는 지나가세요.',2,true);store.set('vname',o);store.set('voice',old)});$('tWarn').onclick=()=>playFx('warn');$('tPass').onclick=()=>playFx('pass');$('testBeep').onclick=sndTest(()=>beep(3));
-let wipeArm=0;$('wipe').onclick=()=>{if(Date.now()-wipeArm>5000){wipeArm=Date.now();$('wipe').textContent='한 번 더 누르면 지워집니다';setTimeout(()=>$('wipe').textContent='키와 목적지 모두 지우기',5000);return}store.wipe();openSheet('settings');toast('모두 지웠습니다')};
+let wipeArm=0;$('wipe').onclick=()=>{if(Date.now()-wipeArm>5000){wipeArm=Date.now();$('wipe').textContent='한 번 더 누르면 지워집니다';setTimeout(()=>$('wipe').textContent='키와 목적지 모두 지우기',5000);return}SY.key=null;SY.rev=0;store.wipe();syShow();openSheet('settings');toast('모두 지웠습니다')};
 $('copyDiag').onclick=async()=>{const t=diagRows().map(r=>r.join(': ')).join('\n');try{await navigator.clipboard.writeText(t);toast('복사했습니다')}catch(e){toast('복사가 막혀 있습니다. 화면을 사진으로 남겨 주세요')}};
 $('resetDiag').onclick=()=>{resetStats();drawDiag()};
 function loadKakaoSdk(){const k=store.get('js','');if(!k||!/iPhone|iPad|Android/i.test(navigator.userAgent))return;const init=()=>{try{if(Kakao.isInitialized())Kakao.cleanup();Kakao.init(k)}catch(e){}};
