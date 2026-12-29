@@ -407,7 +407,7 @@ body.nav #bar .btn.stop{background:#c9372c;color:#fff}body.nav #gps.bad{color:#f
 
 <script>
 'use strict';
-const VER=43;
+const VER=44;
 const $=id=>document.getElementById(id);
 let fix=null,nav=null,pv=null;
 // 오류 기록: 키와 주소는 지우고 짧게 남긴다 (위치 상태 화면에서 확인)
@@ -529,7 +529,7 @@ function setFlash(on,lim,now){const e=$('flash');if(on&&!warnOn){warnOn=true;if(
 let hazK='';function hazards(f){const n=nav,el=$('haz'),cs=store.get('camS','on'),bs=store.get('bumpS','on'),kmh=f.v*3.6;const L=hazOf(n.rt);if(!L.length||n.off>1){el.hidden=true;setFlash(false);return}
  const sec=cs!=='off'&&n.rt.sec.find(s=>n.al>=s.a&&n.al<s.b);
  if(sec){if(n.sec!==sec){n.sec=sec;n.secIn=n.al-sec.a<Math.max(150,f.v*4)?{t:Date.now(),al:n.al}:null}}else n.sec=null;
- const quiet=()=>Date.now()-lastSay>3500&&!(window.speechSynthesis&&speechSynthesis.speaking);
+ const quiet=()=>Date.now()>sayEnd+600&&Date.now()-lastSay>3500&&!(window.speechSynthesis&&speechSynthesis.speaking);
  const cam=cs!=='off'?L.find(h=>h.k!==9&&h.al>n.al):null,bp=bs!=='off'?L.find(h=>h.k===9&&h.al>n.al-3):null,fast_=/고속/.test(n.rt.nm[idxAt(n.rt,n.al)+1]||'')||f.v>24,reach=fast_?800:500;
  const cd=cam?Math.max(0,cam.al-n.al):1e9,bd=bp?Math.max(0,bp.al-n.al):1e9;let lim=0,over=false,o=null;
  if(cd<=reach){o={l:cam.lim||'단속',d:fmtD(cd),t:hazName(cam)};lim=cam.lim}
@@ -1681,7 +1681,7 @@ function diagRows(){const g=st.gaps.slice().sort((a,b)=>a-b),a=st.acc,koV=voices
  const sec=v=>(v/1000).toFixed(1)+'초';
  return[['위치 수신',st.n+'회'],['측정 시간',st.t0?Math.round((st.last-st.t0)/1000)+'초':'없음'],['갱신 간격 (평균)',g.length?sec(avg(g)):'없음'],['갱신 간격 (최대)',g.length?sec(g[g.length-1]):'없음'],
  ['오차 (평균)',a.length?Math.round(avg(a))+'m':'없음'],['오차 (최대)',a.length?Math.round(Math.max(...a))+'m':'없음'],['위치 튐',st.jump+'회'],['속도 제공',st.n?Math.round(st.spd/st.n*100)+'%':'없음'],['방향 제공',st.n?Math.round(st.head/st.n*100)+'%':'없음'],
- ['한국어 음성',koV?'있음':'없음 (알림음 사용)'],['지도 표시',mapReady?'가능':'불가'],['안내 지도',vBad?'카카오맵 ('+vBad+')':vec()?'회전 지도':store.get('navMap','vec')==='vec'?'회전 지도 준비 안 됨 (카카오맵 사용)':'카카오맵'],['안내 상태',nav?`${nav.sim?'모의주행':'안내'} ${Math.round(nav.al)}m / 화면 ${Math.round(nav.show)}m / 따라가기 ${follow?'켜짐':'꺼짐'}`:'없음'],['오류 기록',errN+'회: '+errLog],['단속 자료',hazState],['경로의 충전소',nav?(nav.rt.evN==null?'찾는 중이거나 고속도로 없음':nav.rt.evN+'곳'):'안내 중 아님'],['최근 소리',sndLog],['무음 무시 설정',navigator.audioSession?navigator.audioSession.type:'지원 안 함'],['버전',VER+' (회전교차로 방향·공개 충전소)'],['화면 크기',innerWidth+' x '+innerHeight],['오류',geoErr||'없음'],['브라우저',navigator.userAgent]]}
+ ['한국어 음성',koV?'있음':'없음 (알림음 사용)'],['지도 표시',mapReady?'가능':'불가'],['안내 지도',vBad?'카카오맵 ('+vBad+')':vec()?'회전 지도':store.get('navMap','vec')==='vec'?'회전 지도 준비 안 됨 (카카오맵 사용)':'카카오맵'],['안내 상태',nav?`${nav.sim?'모의주행':'안내'} ${Math.round(nav.al)}m / 화면 ${Math.round(nav.show)}m / 따라가기 ${follow?'켜짐':'꺼짐'}`:'없음'],['오류 기록',errN+'회: '+errLog],['단속 자료',hazState],['경로의 충전소',nav?(nav.rt.evN==null?'찾는 중이거나 고속도로 없음':nav.rt.evN+'곳'):'안내 중 아님'],['최근 소리',sndLog],['무음 무시 설정',navigator.audioSession?navigator.audioSession.type:'지원 안 함'],['버전',VER+' (안내 음성 겹침 수정)'],['화면 크기',innerWidth+' x '+innerHeight],['오류',geoErr||'없음'],['브라우저',navigator.userAgent]]}
 function drawDiag(){const l=$('diagList');l.textContent='';for(const[k,v]of diagRows()){const a=document.createElement('dt'),b=document.createElement('dd');a.textContent=k;b.textContent=v;l.append(a,b)}}
 
 /* ---------- 소리 ---------- */
@@ -1712,10 +1712,12 @@ const vScore=v=>(/premium|프리미엄|siri|neural|natural|online/i.test(v.name+
 const bestVoice=v=>v.find(x=>x.voiceURI===store.get('vname',''))||v.slice().sort((a,b)=>vScore(b)-vScore(a))[0];
 function fillVoices(){const s=$('vname'),v=voices();s.textContent='';s.append(new Option('자동 (가장 자연스러운 음성)',''));for(const x of v)s.append(new Option(x.name,x.voiceURI));s.value=v.some(x=>x.voiceURI===store.get('vname',''))?store.get('vname',''):''}
 // tap: 버튼을 누른 순간에 부르는 경우. 이때는 지연 없이 바로 말해야 아이폰이 허용한다
-function say(text,n=1,tap=false){const m=store.get('voice','on');if(m==='off'){sndLog='소리 끔';return}lastSay=Date.now();session();
+// sayEnd: 지금 말이 끝날 때(글자 수로 어림하고, 실제로 끝나면 바로 고친다). 이 시간까지는 다음 안내가 끼어들지 않는다
+let sayEnd=0;const sayLen=t=>(t.replace(/[^가-힣0-9A-Za-z]/g,'').length+(t.match(/\d/g)||[]).length)/5.4*1000+500;
+function say(text,n=1,tap=false){const m=store.get('voice','on');if(m==='off'){sndLog='소리 끔';return}lastSay=Date.now();sayEnd=lastSay+(m==='beep'?600:sayLen(text));session();
  if(m==='beep'||!window.speechSynthesis){beep(n);return}
  try{const S=speechSynthesis,v=voices(),busy=S.speaking||S.pending,u=new SpeechSynthesisUtterance(text);curU=u;u.lang='ko-KR';const best=bestVoice(v);if(best)u.voice=best;u.rate=1;u.pitch=1;u.volume=1;let st=0;sndLog='음성 요청함';
-  u.onstart=()=>{if(!st){st=1;sndLog='음성 재생'+(best?' ('+best.name+')':'')}};u.onend=()=>{if(st===1)sndLog=sndLog.replace('음성 재생','음성 완료')};
+  u.onstart=()=>{if(!st){st=1;sndLog='음성 재생'+(best?' ('+best.name+')':'')}};u.onend=()=>{if(curU===u)sayEnd=Math.min(sayEnd,Date.now());if(st===1)sndLog=sndLog.replace('음성 재생','음성 완료')};
   u.onerror=e=>{if(curU===u&&!st&&e.error!=='canceled'&&e.error!=='interrupted'){st=2;beep(n,'음성 오류('+e.error+') → ')}};
   const go=()=>{if(curU!==u)return;if(S.paused)S.resume();S.speak(u)};
   if(busy){S.cancel();tap?go():setTimeout(go,80)}else go();
@@ -2121,16 +2123,18 @@ if(od)$('what').textContent=(od.n>1?od.n+'번째 길로 ':'이번 길로 ')+brie
  // 제공 소요 시간(신호 대기 등 포함)에 맞춰 남은 시간을 비례 조정
  const tot=rt.time[rt.time.length-1]||1,left=(tot-at(rt,n.al).time)/tot*rt.dur;
  $('eta').textContent=clock(left)+' 도착';$('rest').textContent=`${fmtD(rt.len-n.al)} · ${fmtT(left)} 남음`;
- const steps=f.v>19?[2000,1000,400,200,100]:f.v>11?[1000,300,200,80]:[300,200,60];let hit=null;for(const s of steps)if(d<=s&&!g.said[s]){g.said[s]=1;hit=s}
- if(hit&&d>25&&n.off===0){const last=hit<=100,then=h&&h.al-g.al<200&&h.type!==101?` 그다음 바로 ${h.type===1?'좌회전':h.type===2?'우회전':h.text}이에요.`.replace(/([가-힣])이에요/,(m,c)=>(c.charCodeAt(0)-44032)%28?m:c+'예요'):'';
-  const to=hit>=300?(/^(.{2,24}?) ?방면으로/.exec(g.text)||[])[1]:'',tw=to?to.replace(/[,·]/g,' ')+' 방면, ':'';let t;if(od&&hit<=200)t=od.n===1?(last?`이번 길로 ${act(g)}.`:`바로 다음 길로 ${act(g)}.`):`${nth(od.n)} 길로 ${act(g)}. 앞에 ${cnt(od.n-1)}는 지나가세요.`;
+ const steps=f.v>19?[2000,1000,400,200,100]:f.v>11?[1000,300,200,80]:[300,200,60];let hit=null;for(const s of steps)if(d<=s&&!g.said[s])hit=s;
+ // 앞 안내가 끝난 뒤에 말한다. 회전교차로는 모양을 확인할 때까지(4초) 기다린다. 너무 가까워지면 더 미루지 않는다
+ if(hit){const now=Date.now(),lim=Math.max(18,f.v*1.6),same=n.spG===g,wait=isRot(g.type)&&!g.rb&&now-(g.wt=g.wt||now)<4000||now<sayEnd+(same&&hit<=100?1500:250);if(wait&&d>lim)hit=null;else{for(const s of steps)if(d<=s)g.said[s]=1;if((same&&now<sayEnd)||(hit>100&&g.sd&&d>g.sd*.62))hit=null}}
+ if(hit&&d>25&&n.off===0){const last=hit<=100&&(n.spG===g||d<45),then=h&&h.al-g.al<200&&h.type!==101?` 그다음 바로 ${h.type===1?'좌회전':h.type===2?'우회전':h.text}이에요.`.replace(/([가-힣])이에요/,(m,c)=>(c.charCodeAt(0)-44032)%28?m:c+'예요'):'';
+  const to=hit>=300?(/^(.{2,24}?) ?방면으로/.exec(g.text)||[])[1]:'',tw=to?to.replace(/[,·]/g,' ')+' 방면, ':'';let t;if(od&&hit<=200)t=od.n===1?(last?`이번 길로 ${act(g)}.`:`바로 다음 길로 ${act(g)}.`):`${nth(od.n)} 길로 ${act(g)}.${g.cn?'':(g.cn=1,` 앞에 ${cnt(od.n-1)}는 지나가세요.`)}`;
   else t=g.type===101?(last?'곧 목적지예요.':`${spoken(d)} 앞이 목적지예요.`):last?`이제 ${act(g)}.`:`${spoken(d)} 앞에서 ${tw}${act(g)}.`;
-  if(rn){const e=nth(rn)+' 출구로 나가세요';t=last?`이제 회전교차로예요. ${e}.`:`${spoken(d)} 앞 회전교차로에서 ${tw}${e}.${hit<=300&&rn>1?` 앞에 ${cnt(rn-1)}는 지나가세요.`:''}`}
+  if(rn){const e=nth(rn)+' 출구로 나가세요';t=last?`이제 회전교차로예요. ${e}.`:`${spoken(d)} 앞 회전교차로에서 ${tw}${e}.${hit<=300&&rn>1&&!g.cn?(g.cn=1,` 앞에 ${cnt(rn-1)}는 지나가세요.`):''}`}
   const tip=laneTip(g);if(tip&&!last&&!g.tip&&(hotNow(g,d)||(hit===1000&&ex))){g.tip=1;t+=` ${tip} 차로로 이동하세요.`}
   if(g.gl&&hit<=1000&&!last)t+=` 바닥의 ${GC[g.gl][0]} 유도선을 따라가세요.`;
   if(/톨게이트가 있어요/.test(t))t=last?'곧 톨게이트예요.':`${spoken(d)} 앞에 톨게이트가 있어요.`;
   if(g.type===300||g.type===84||g.type===85){const q=(rt.fac||[]).find(q=>q.g===g),c=q&&store.get('facS','on')==='on'&&!last&&facC(q);if(c)t+=` ${c[0].replace('·',' 또는 ')}${c[0]==='하이패스'?'는':'은'} 바닥의 ${GC[c[1]][0]} 유도선을 따라가세요.`}
-  say(t+(hit<=200&&(last||!(od&&od.n>1))?then:''),hit<=200?2:1)}
+  n.spG=g;g.sd=d;say(t+(hit<=200&&(last||!(od&&od.n>1))?then:''),hit<=200?2:1)}
  mapFit(n);drawDir(g,d);navLine();hazards(f);place();infoCard();tbar()}
 
 /* ---------- 화면 갱신 ---------- */
