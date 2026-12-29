@@ -380,7 +380,7 @@ body.nav #bar .btn.stop{background:#c9372c;color:#fff}body.nav #gps.bad{color:#f
   <div class="head"><h2>전기차 충전소</h2><button class="btn" data-close="evl">닫기</button></div>
   <div class="chips" id="evTab"><button data-e="way">가는 길</button><button data-e="near">내 주변</button></div>
   <p class="note" id="evNote" role="status"></p><div id="evRes"></div>
-  <p class="note">이름과 위치는 카카오 장소 검색입니다. 빈 자리와 고장 여부는 나오지 않고, 주민이나 직원만 쓰는 곳이 섞여 있을 수 있습니다. 대수가 안 적힌 곳은 정보가 없는 것입니다.</p>
+  <p class="note">빈 자리와 고장 여부는 나오지 않습니다. 이용 제한이 없다고 등록된 곳도 주차장 운영 시간이나 현장 사정으로 못 쓸 수 있습니다. 대수가 안 적힌 곳은 정보가 없는 것입니다.</p>
 </div></section>
 
 <section id="chk" class="sheet" hidden><div>
@@ -407,7 +407,7 @@ body.nav #bar .btn.stop{background:#c9372c;color:#fff}body.nav #gps.bad{color:#f
 
 <script>
 'use strict';
-const VER=42;
+const VER=43;
 const $=id=>document.getElementById(id);
 let fix=null,nav=null,pv=null;
 // 오류 기록: 키와 주소는 지우고 짧게 남긴다 (위치 상태 화면에서 확인)
@@ -1681,7 +1681,7 @@ function diagRows(){const g=st.gaps.slice().sort((a,b)=>a-b),a=st.acc,koV=voices
  const sec=v=>(v/1000).toFixed(1)+'초';
  return[['위치 수신',st.n+'회'],['측정 시간',st.t0?Math.round((st.last-st.t0)/1000)+'초':'없음'],['갱신 간격 (평균)',g.length?sec(avg(g)):'없음'],['갱신 간격 (최대)',g.length?sec(g[g.length-1]):'없음'],
  ['오차 (평균)',a.length?Math.round(avg(a))+'m':'없음'],['오차 (최대)',a.length?Math.round(Math.max(...a))+'m':'없음'],['위치 튐',st.jump+'회'],['속도 제공',st.n?Math.round(st.spd/st.n*100)+'%':'없음'],['방향 제공',st.n?Math.round(st.head/st.n*100)+'%':'없음'],
- ['한국어 음성',koV?'있음':'없음 (알림음 사용)'],['지도 표시',mapReady?'가능':'불가'],['안내 지도',vBad?'카카오맵 ('+vBad+')':vec()?'회전 지도':store.get('navMap','vec')==='vec'?'회전 지도 준비 안 됨 (카카오맵 사용)':'카카오맵'],['안내 상태',nav?`${nav.sim?'모의주행':'안내'} ${Math.round(nav.al)}m / 화면 ${Math.round(nav.show)}m / 따라가기 ${follow?'켜짐':'꺼짐'}`:'없음'],['오류 기록',errN+'회: '+errLog],['단속 자료',hazState],['경로의 충전소',nav?(nav.rt.evN==null?'찾는 중이거나 고속도로 없음':nav.rt.evN+'곳'):'안내 중 아님'],['최근 소리',sndLog],['무음 무시 설정',navigator.audioSession?navigator.audioSession.type:'지원 안 함'],['버전',VER+' (아이콘 새 파일)'],['화면 크기',innerWidth+' x '+innerHeight],['오류',geoErr||'없음'],['브라우저',navigator.userAgent]]}
+ ['한국어 음성',koV?'있음':'없음 (알림음 사용)'],['지도 표시',mapReady?'가능':'불가'],['안내 지도',vBad?'카카오맵 ('+vBad+')':vec()?'회전 지도':store.get('navMap','vec')==='vec'?'회전 지도 준비 안 됨 (카카오맵 사용)':'카카오맵'],['안내 상태',nav?`${nav.sim?'모의주행':'안내'} ${Math.round(nav.al)}m / 화면 ${Math.round(nav.show)}m / 따라가기 ${follow?'켜짐':'꺼짐'}`:'없음'],['오류 기록',errN+'회: '+errLog],['단속 자료',hazState],['경로의 충전소',nav?(nav.rt.evN==null?'찾는 중이거나 고속도로 없음':nav.rt.evN+'곳'):'안내 중 아님'],['최근 소리',sndLog],['무음 무시 설정',navigator.audioSession?navigator.audioSession.type:'지원 안 함'],['버전',VER+' (회전교차로 방향·공개 충전소)'],['화면 크기',innerWidth+' x '+innerHeight],['오류',geoErr||'없음'],['브라우저',navigator.userAgent]]}
 function drawDiag(){const l=$('diagList');l.textContent='';for(const[k,v]of diagRows()){const a=document.createElement('dt'),b=document.createElement('dd');a.textContent=k;b.textContent=v;l.append(a,b)}}
 
 /* ---------- 소리 ---------- */
@@ -1986,7 +1986,7 @@ function findRot(rt,g){const o=at(rt,g.al).p,kx=111320*Math.cos(o[1]*R),ky=11057
   if(P.cov>=13&&P.gap<=6&&P.osm>=9&&r>6&&r<140&&Math.hypot(cx,cy)<r*1.35+22&&(!best||P.cov+P.osm*.6>best.cov))best={cx,cy,r,cov:P.cov+P.osm*.6,os:P.os}}
  if(!best)return NO;const {cx,cy,r}=best,R1=r+Math.max(8,r*.12),dc=p=>Math.hypot(p[0]-cx,p[1]-cy),an=p=>mod(Math.atan2(p[1]-cy,p[0]-cx));
  // 경로가 고리에 들어가고 나가는 곳
- let s0=null,s1=null,inn=0;for(let s=Math.max(0,g.al-r-60);s<Math.min(rt.len,g.al+r*7+80);s+=2){const p=loc(at(rt,s).p),q=dc(p);if(s0==null){if(q<R1)s0=s}else if(!inn){if(q<r+(r<16?7:Math.max(4,r*.06)))inn=1;else if(q>R1+10)s0=null}else if(q>R1){s1=s;break}}
+ let s0=null,s1=null,inn=0;for(let s=Math.max(0,g.al-r*7-90);s<Math.min(rt.len,g.al+r*7+80);s+=2){const p=loc(at(rt,s).p),q=dc(p);if(s0==null){if(q<R1)s0=s}else if(!inn){if(q<r+(r<16?7:Math.max(4,r*.06)))inn=1;else if(q>R1+10)s0=null}else if(q>R1){if(s<g.al-Math.max(25,r)){s0=null;inn=0;continue}s1=s;break}}
  if(s0==null||s1==null)return NO;const A0=an(loc(at(rt,s0).p)),A1=mod(an(loc(at(rt,s1).p))-A0)||TAU,X=[];
  for(const {d,ow,soft,me} of ln)for(const dir of me?[]:ow?[1]:[1,-1]){const l=dir>0?d:[...d].reverse();for(let i=1;i<l.length;i++)if(dc(l[i-1])<R1&&dc(l[i])>=R1){let j=i-1,mn=1e9;while(j>=0&&dc(l[j])<R1+1)mn=Math.min(mn,dc(l[j--]));if(mn>r+5&&j>=0)continue;X.push({a:mod(an(l[i])-A0),soft})}}
  for(const x of X)if(x.a*R1<6)x.a+=TAU;X.sort((a,b)=>a.a-b.a);const E=[];for(const x of X){const p=E[E.length-1];if(p&&(x.a-p.a)*R1<9){p.soft=p.soft&&x.soft}else E.push({...x})}
@@ -1998,7 +1998,7 @@ function drawRot(g,d){const el=$('jxW');if(store.get('jxS','on')==='off'||d>500|
  const rt=nav.rt,B=g.rb&&!g.rb.none?g.rb:null,key='R'+g.al+'|'+(B?1:g.rb?0:2)+dcol()+isNight()+innerWidth+el.className;el.hidden=false;if(key===jxKey)return true;jxKey=key;
  const{x,W,H,u}=jxCanvas(el),sm=u<1,nt=isNight(),col=dcol(),cl=turnAngle(g.type)*R,r=B?B.r:16,rw=Math.max(r<18?7:r<32?9:12,r*.17);
  // 들어가는 방향이 화면 위쪽이 되도록 중심 기준으로 돌린다
- const o=B?B.c:[0,0],kx=111320*Math.cos(o[1]*R),e1=B?at(rt,B.s0).p:0,hd=B?bearing(e1,B.c)*R:0,S=Math.sin(hd),C=Math.cos(hd),loc=p=>{const e=(p[0]-o[0])*kx,n=(p[1]-o[1])*110574;return[e*C-n*S,e*S+n*C]};
+ const o=B?B.c:[0,0],kx=111320*Math.cos(o[1]*R),e1=B?at(rt,B.s0).p:0,hd=B?bearing(at(rt,Math.max(0,B.s0-24)).p,e1)*R:0,S=Math.sin(hd),C=Math.cos(hd),loc=p=>{const e=(p[0]-o[0])*kx,n=(p[1]-o[1])*110574;return[e*C-n*S,e*S+n*C]};
  const R2=r+rw/2+15,bk=R2*2.7,ht=R2*1.95,D=Math.hypot(bk,ht),st=ht/D,ct=bk/D,f=Math.min(W*.37,H*.66)*D/R2,P=(X,Y,Z=0)=>{const y=Y+bk,q=ht-Z,z=Math.max(.1,y*ct+q*st);return[W/2+X/z*f,H*.5+(q*ct-y*st)/z*f,z]};
  const near=D*.28,far=D*6,K=kit(x,P,near,far,nt),asp=nt?'#353b42':'#55595e',lim=R2*3.4,sc=Math.max(1,r/26);
  let G=x.createLinearGradient(0,0,0,H);G.addColorStop(0,nt?'#2b3b33':'#bdd2a8');G.addColorStop(1,nt?'#1a2921':'#82a969');x.fillStyle=G;x.fillRect(0,0,W,H);
@@ -2074,14 +2074,21 @@ $('evB').onclick=$('evH').onclick=()=>guarded(openEv);
 document.querySelectorAll('#evTab button').forEach(b=>b.onclick=()=>{evMode=b.dataset.e;evFind()});
 const evPriv=/아파트|빌라|오피스텔|기숙사|맨션|연립|관사/,evAsk=async(p,r,pg)=>{const j=await kapi(`https://dapi.kakao.com/v2/local/search/keyword.json?query=${encodeURIComponent('전기차충전소')}&size=15&page=${pg}&sort=distance&x=${p[0]}&y=${p[1]}&radius=${r}`);return{end:!j.meta||j.meta.is_end,a:(j.documents||[]).filter(d=>/충전|차저/.test(d.place_name+(d.category_name||''))&&!/수소|가스|LPG/i.test(d.place_name)&&!evPriv.test(d.place_name)).map(d=>({name:d.place_name,addr:d.road_address_name||d.address_name||'',x:+d.x,y:+d.y}))}};
 const evInfo=p=>{const n=EVN.filter(q=>meters([q[0]/1e4,q[1]/1e4],[p.x,p.y])<70).reduce((s,q)=>s+q[2],0),w=evRow([p.name]),nc=n+(w?+w[4]||0:0);return w||nc?evTxt({q:w?Math.max(+w[3],nc):0,nc}).replace('전기차 충전소 · ',''):''};
-async function evFind(){const my=++evNo,box=$('evRes'),nt=$('evNote'),way=evMode==='way'&&nav;$('evTab').hidden=!nav;document.querySelectorAll('#evTab button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.e===(way?'way':'near')));box.textContent='';nt.textContent='찾는 중';let L=[];
+// 누구나 쓸 수 있는 곳만: 한국환경공단 자료에서 이용 제한이 없는 충전소(evpub.json) + 카카오 검색 결과 중 공공·상업 시설
+let evPub=null,evDate='';async function loadPub(){if(evPub)return evPub;const r=await fetch('evpub.json');if(!r.ok)throw Error();const j=await r.json();evDate=j.date;return evPub=j.s.map(a=>({x:a[0]/1e5,y:a[1]/1e5,name:a[2],addr:a[3],pub:1,info:[a[5]?`NACS ${a[5]}대`+(a[6]?` 최대 ${a[6]}kW`:''):'',a[4]?`완속 ${a[4]}대`:'',a[7]===''?'24시간':a[7]==='?'?'시간 확인 필요':a[7]].filter(Boolean).join(' · ')}))}
+const evOpen=/공영|주차장|주차타워|주차빌딩|공원|주민센터|행정복지|복지센터|시청|구청|군청|도청|면사무소|읍사무소|휴게소|쉼터|주유소|마트|백화점|쇼핑|아울렛|시장|터미널|환승|도서관|박물관|미술관|체육|경기장|보건소|병원|농협|우체국|한국전력|한전|슈퍼차저/,evApt=new Map(),evKey=a=>(a||'').replace(/\s/g,'').replace(/^.*?(시|군|구)(?=[가-힣])/,'').slice(-14);
+// 카카오에서 같은 주소이거나 이름이 겹치는 아파트가 바로 곁에 있으면 단지 안 충전소로 본다
+async function isApt(p){const k=p.x+','+p.y;if(evApt.has(k))return evApt.get(k);const j=await kapi(`https://dapi.kakao.com/v2/local/search/keyword.json?query=${encodeURIComponent('아파트')}&size=15&sort=distance&x=${p.x}&y=${p.y}&radius=300`),n=p.name.replace(/\s|전기차|충전소/g,'');const v=(j.documents||[]).some(d=>/아파트|주거시설/.test(d.category_name||'')&&!/상가/.test(d.place_name)&&((p.addr&&(d.road_address_name===p.addr||d.address_name===p.addr))||(b=>b.length>2&&n.includes(b))(d.place_name.replace(/\s|아파트/g,''))));evApt.set(k,v);return v}
+async function evFilter(L,pub){const near=(p,q)=>Math.abs(p.y-q.y)<.0007&&meters([p.x,p.y],[q.x,q.y])<60,K=[],W=[];let hid=0;for(const p of L){if(p.info){K.push(p);continue}if(pub.some(q=>near(p,q)||(p.addr&&q.addr===p.addr)))continue;if(evOpen.test(p.name))W.push(p);else hid++}
+ for(let i=0;i<W.length;i+=5)await Promise.all(W.slice(i,i+5).map(async p=>{let a=false;try{a=await isApt(p)}catch(e){}if(a)hid++;else K.push(p)}));return{K,hid}}
+async function evFind(){const my=++evNo,box=$('evRes'),nt=$('evNote'),way=evMode==='way'&&nav;$('evTab').hidden=!nav;document.querySelectorAll('#evTab button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.e===(way?'way':'near')));box.textContent='';nt.textContent='찾는 중';let L=[],pub=[],hid=0,pubErr=false;try{pub=await loadPub()}catch(e){pubErr=true}if(my!==evNo)return;
  try{if(way){const n=nav,rt=n.rt,al=n.al,P=[];for(let s=al+500;s<Math.min(rt.len,al+15000);s+=1100)P.push(at(rt,s).p);if(!P.length)P.push(at(rt,rt.len).p);let err=null,ok=0;for(let i=0;i<P.length;i+=5)await Promise.all(P.slice(i,i+5).map(async p=>{try{L.push(...(await evAsk(p,700,1)).a);ok++}catch(e){err=e}}));if(!ok&&err)throw err;
-   L=L.map(p=>{const q=nearest(rt,[p.x,p.y],al);return{...p,al:q.along,off:q.d,d:q.along-al}}).filter(p=>p.off<=300&&p.d>150);
+   L=L.map(p=>{const q=nearest(rt,[p.x,p.y],al);return{...p,al:q.along,off:q.d,d:q.along-al}}).filter(p=>p.off<=300&&p.d>150);{let a=1e9,b=1e9,c=-1e9,d=-1e9;for(let s=al;s<=Math.min(rt.len,al+15300);s+=100){const q=at(rt,s).p;a=Math.min(a,q[0]);c=Math.max(c,q[0]);b=Math.min(b,q[1]);d=Math.max(d,q[1])}pub=pub.filter(p=>p.x>a-.005&&p.x<c+.005&&p.y>b-.004&&p.y<d+.004).map(p=>{const q=nearest(rt,[p.x,p.y],al);return{...p,al:q.along,off:q.d,d:q.along-al}}).filter(p=>p.off<=300&&p.d>150&&p.d<15300)}{const r=await evFilter(L,pub);hid=r.hid;L=[...pub,...r.K]}
    for(const f of rt.fac||[])if(f.ev&&f.xy&&f.al>al+300&&!L.some(p=>meters([p.x,p.y],f.xy)<350))L.push({name:evName(f)||'고속도로 충전소',addr:'고속도로 휴게시설',x:f.xy[0],y:f.xy[1],al:f.al,off:0,d:f.al-al,info:evTxt(f)})}
-  else{const p=fix?fix.p:mapReady?center():null;if(!p)throw Error('위치를 아직 찾지 못했습니다');let r=await evAsk(p,5000,1);L=r.a;if(!r.end)L.push(...(await evAsk(p,5000,2)).a);if(!L.length)L=(await evAsk(p,20000,1)).a;L=L.map(q=>({...q,d:meters(p,[q.x,q.y])}))}
+  else{const p=fix?fix.p:mapReady?center():null;if(!p)throw Error('위치를 아직 찾지 못했습니다');let r=await evAsk(p,5000,1);L=r.a;if(!r.end)L.push(...(await evAsk(p,5000,2)).a);if(!L.length)L=(await evAsk(p,20000,1)).a;{const r0=L.length&&Math.max(...L.map(q=>meters(p,[q.x,q.y])))||0,N=pub.map(q=>({...q,d:Math.abs(q.y-p[1])>.2||Math.abs(q.x-p[0])>.25?1e9:meters(p,[q.x,q.y])})).filter(q=>q.d<20000).sort((a,b)=>a.d-b.d).slice(0,60),r=await evFilter(L,N);hid=r.hid;L=[...N,...r.K.map(q=>({...q,d:meters(p,[q.x,q.y])}))]}}
  }catch(e){if(my===evNo)nt.textContent=e.message;return}
  if(my!==evNo)return;L.sort((a,b)=>a.d-b.d);const U=[];for(const p of L){const s=U.find(q=>meters([q.x,q.y],[p.x,p.y])<35);if(s){if(s.name!==p.name)s.more=(s.more||0)+1}else U.push(p)}
- nt.textContent=U.length?(way?'앞으로 지나갈 순서입니다. 누르면 바로 그곳으로 안내합니다.':nav?'가까운 순서(직선거리)입니다. 누르면 바로 그곳으로 안내합니다.':'가까운 순서(직선거리)입니다.'):way?'가는 길 가까이에서 찾지 못했습니다. 내 주변을 눌러 보세요.':'가까운 곳에서 찾지 못했습니다.';
+ const tail=(hid?` 아파트 단지이거나 누구나 쓸 수 있는지 확인되지 않은 ${hid}곳은 뺐습니다.`:'')+(pubErr?' 공개 충전소 자료(evpub.json)를 읽지 못해 일부만 나옵니다.':evDate?` 한국환경공단 자료 ${evDate} 기준이며, 현장 사정에 따라 다를 수 있습니다.`:'');nt.textContent=U.length?(way?'앞으로 지나갈 순서입니다. 누르면 바로 그곳으로 안내합니다.':nav?'가까운 순서(직선거리)입니다. 누르면 바로 그곳으로 안내합니다.':'가까운 순서(직선거리)입니다.'):way?'가는 길 가까이에서 찾지 못했습니다. 내 주변을 눌러 보세요.':'가까운 곳에서 찾지 못했습니다.';nt.textContent+=tail;
  for(const p of U.slice(0,30)){const b=document.createElement('button'),s=document.createElement('span'),n=document.createElement('b'),m=document.createElement('small'),d=document.createElement('em'),i=p.info||evInfo(p);b.className='item';b.type='button';n.textContent=p.name+(p.more?` 외 ${p.more}곳`:'');s.append(n);if(i){const q=document.createElement('small');q.className='q';q.textContent=i;s.append(q)}m.textContent=(way&&p.off>30?`길에서 ${Math.round(p.off/10)*10}m · `:'')+p.addr;s.append(m);d.textContent=fmtD(p.d)+(way?' 앞':'');b.append(s,d);b.onclick=()=>evGo({name:p.name,addr:p.addr,x:p.x,y:p.y});box.append(b)}}
 // 안내 중에 고르면 원래 목적지를 기억해 두고 충전소로 바꾼다. 경로를 찾은 뒤에 바꾸므로 실패해도 지금 안내는 계속된다
 async function evGo(p){if(!nav){favTarget=null;$('evl').hidden=true;return choose(p,true)}const n=nav,f=fix;toast('충전소 경로 찾는 중',12000);
