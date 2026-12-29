@@ -247,6 +247,17 @@ body.nav #bar .btn.stop{background:#c9372c;color:#fff}body.nav #gps.bad{color:#f
  #arrow,#sign.near #arrow{width:62px;height:62px}.maplibregl-ctrl-bottom-right{bottom:0}
 }
 @media (min-width:900px) and (min-height:680px){#jxW{width:294px}#jx{height:210px}#jxW.lg{width:min(400px,42vw)}#then svg{width:28px;height:28px}}
+#infoI.ev{background:#0e9f6e}#infoI svg{width:26px;height:26px}#infoE{font-size:13px;color:var(--sub);margin-top:2px;word-break:keep-all;line-height:1.3}
+/* 속도 크게, 회전교차로 카드 */
+#left{width:94px}#speed{padding:7px 0 9px}#speed b{font-size:46px;letter-spacing:-1px}#speed small{font-size:13px;margin-top:1px;display:block}
+#left.row #speed{width:88px}#left.row #speed b{font-size:42px}
+#dirC.ro svg{height:54px;width:54px!important}#arrow.ro,#sign.near #arrow.ro{width:66px;height:66px;margin:-6px -4px -6px -8px}#dirC.ro{padding:5px 10px 5px}
+#dirC.ro b{font-size:15px}
+@media (min-width:900px),(orientation:landscape) and (min-width:640px){#jxW{width:calc(min(400px,42vw) - 104px)}#jxW.lg{width:min(400px,42vw)}#arrow.ro,#sign.near #arrow.ro{width:80px;height:80px}#dirC.ro svg{height:80px;width:80px!important}#dirC.ro b{font-size:20px}#speed b{font-size:48px}}
+@media (min-width:900px) and (min-height:680px){#left{width:116px}#speed b{font-size:60px}#speed small{font-size:15px}#jxW{width:274px}#jxW.lg{width:min(400px,42vw)}}
+#side #evB{width:46px;min-height:46px;border-radius:23px;padding:0;display:grid;place-items:center;color:#34d399}body:not(.nav) #side #evB{display:none}
+#resume{display:flex;gap:8px;margin-top:8px}#resume button{min-height:52px;border-radius:12px;font-weight:700;font-size:16px;padding:0 14px}#resGo{flex:1;background:var(--sign);color:#fff;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#resX{background:var(--bg);color:var(--sub)}
+#evRes .item small.q{color:#0b8a5e;font-weight:700}body.night #evRes .item small.q{color:#4ade9f}#evRes .item em{color:var(--ink);font-weight:800;font-size:18px}
 </style>
 </head>
 <body>
@@ -257,7 +268,8 @@ body.nav #bar .btn.stop{background:#c9372c;color:#fff}body.nav #gps.bad{color:#f
 
 <section id="home" class="panel">
   <div id="homeRow"><button id="openSearch">어디로 갈까요?</button><button id="openSet">설정</button></div>
-  <div id="favs"><button data-fav="home">집</button><button data-fav="work">회사</button></div>
+  <div id="favs"><button data-fav="home">집</button><button data-fav="work">회사</button><button id="evH">충전소</button></div>
+  <div id="resume" hidden><button id="resGo"></button><button id="resX" aria-label="이어가기 지우기">지우기</button></div>
 </section>
 
 <section id="sign" class="panel" hidden aria-live="off">
@@ -269,7 +281,7 @@ body.nav #bar .btn.stop{background:#c9372c;color:#fff}body.nav #gps.bad{color:#f
 <div id="left" hidden><div id="speed"><b class="num" id="kmh">0</b><small>km/h</small></div>
 <section id="haz" class="panel" hidden><div id="hazLim" class="num"></div><div><div id="hazD" class="num"></div><div id="hazT"></div></div></section></div>
 <div id="tbar" hidden aria-hidden="true"><canvas id="tbC"></canvas><i></i></div>
-<section id="info" class="panel" hidden><div id="infoI"></div><div><div id="infoD" class="num"></div><span id="infoC" class="gl"></span></div></section>
+<section id="info" class="panel" hidden><div id="infoI"></div><div><div id="infoD" class="num"></div><div id="infoE" class="num" hidden></div><span id="infoC" class="gl"></span></div></section>
 <section id="bar" class="panel" hidden>
   <button id="menu" aria-label="설정"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
   <div class="eta"><div id="eta" class="num"></div><div id="rest" class="num"></div></div>
@@ -288,6 +300,7 @@ body.nav #bar .btn.stop{background:#c9372c;color:#fff}body.nav #gps.bad{color:#f
 <div id="side">
   <button id="recenter" hidden>내 위치로</button>
   <div id="zoom"><button id="zIn" aria-label="지도 확대">+</button><button id="zOut" aria-label="지도 축소">−</button></div>
+  <button id="evB" aria-label="전기차 충전소 찾기"><svg viewBox="0 0 24 24"><path d="M13.5 2 5 13.5h6L10 22l9-12h-6.2Z" fill="currentColor"/></svg></button>
   <button id="orient" hidden></button>
   <button id="gps">위치 찾는 중</button>
 </div>
@@ -320,6 +333,8 @@ body.nav #bar .btn.stop{background:#c9372c;color:#fff}body.nav #gps.bad{color:#f
   <p class="note">경로 색: <b style="color:#e53935">빨강</b> 정체, <b style="color:#f57c00">주황</b> 지체, <b style="color:#b38f00">노랑</b> 서행, <b style="color:#16a34a">초록</b> 원활, <b style="color:#2f7de1">파랑</b> 정보 없음</p>
   <label for="jxSet">진입·출구·회전교차로 그림</label><select id="jxSet"><option value="s">작은 창</option><option value="b">큰 창</option><option value="off">끄기 (간단한 그림)</option></select>
   <p class="note">도로 모양 자료로 그린 그림입니다. 차로 수와 주변 모습은 실제와 다를 수 있습니다.</p>
+  <label for="evSet">고속도로 전기차 충전소</label><select id="evSet"><option value="on">화면과 소리</option><option value="show">화면만</option><option value="off">끄기</option></select>
+  <p class="note">급속 대수는 한국도로공사 자료(2026년 7월 말), NACS 대수는 한국환경공단 자료(2026년 12월)입니다. NACS가 안 나와도 없다는 뜻은 아닙니다. 빈 자리나 고장 여부는 나오지 않습니다.</p>
   <label for="tbSet">남은 길 교통 막대</label><select id="tbSet"><option value="on">켜기</option><option value="off">끄기</option></select>
   <label for="dcS">갈 방향 색</label><select id="dcS"><option value="y">노란색</option><option value="p">분홍색 (분홍 유도선과 헷갈릴 수 있음)</option><option value="c">하늘색</option><option value="w">흰색</option></select>
   <label for="nmS">안내 중 지도</label><select id="nmS"><option value="vec">회전 지도 (글자가 바로 서고 부드러움)</option><option value="kakao">카카오맵 (회전하면 글자도 함께 돌아감)</option></select>
@@ -330,6 +345,13 @@ body.nav #bar .btn.stop{background:#c9372c;color:#fff}body.nav #gps.bad{color:#f
   <label>소리 확인</label><div class="two"><button id="testSound" class="btn">음성 듣기</button><button id="testBeep" class="btn">알림음 듣기</button></div>
   <p class="note" id="sndNote">두 버튼을 각각 눌러 어느 쪽이 들리는지 확인하세요.</p>
   <label>저장된 정보</label><div class="two"><button id="wipe" class="btn">키와 목적지 모두 지우기</button></div>
+</div></section>
+
+<section id="evl" class="sheet" hidden><div>
+  <div class="head"><h2>전기차 충전소</h2><button class="btn" data-close="evl">닫기</button></div>
+  <div class="chips" id="evTab"><button data-e="way">가는 길</button><button data-e="near">내 주변</button></div>
+  <p class="note" id="evNote" role="status"></p><div id="evRes"></div>
+  <p class="note">이름과 위치는 카카오 장소 검색입니다. 빈 자리와 고장 여부는 나오지 않고, 주민이나 직원만 쓰는 곳이 섞여 있을 수 있습니다. 대수가 안 적힌 곳은 정보가 없는 것입니다.</p>
 </div></section>
 
 <section id="diag" class="sheet" hidden><div>
@@ -348,7 +370,7 @@ body.nav #bar .btn.stop{background:#c9372c;color:#fff}body.nav #gps.bad{color:#f
 
 <script>
 'use strict';
-const VER=21;
+const VER=25;
 const $=id=>document.getElementById(id);
 let fix=null,nav=null,pv=null;
 // 오류 기록: 키와 주소는 지우고 짧게 남긴다 (위치 상태 화면에서 확인)
@@ -1226,7 +1248,7 @@ const FLD=`2중부|마장|R|p|
 호남지|유성|S|l|
 호남지|유성|T|b|
 호남지|유성|T||o`;
-const FN={R:['휴게소','휴게'],S:['졸음쉼터','쉼터'],T:['톨게이트','TG']},one=a=>{const s=new Set(a.filter(Boolean));return s.size===1?[...s][0]:''};
+const FN={E:['','충전'],R:['휴게소','휴게'],S:['졸음쉼터','쉼터'],T:['톨게이트','TG']},one=a=>{const s=new Set(a.filter(Boolean));return s.size===1?[...s][0]:''};
 const kwd=async(q,p,r)=>(await kapi(`https://dapi.kakao.com/v2/local/search/keyword.json?query=${encodeURIComponent(q)}&size=5${p?`&x=${p[0]}&y=${p[1]}&radius=${r}`:''}`)).documents||[];
 // 안내를 시작하면 경로의 고속도로에 있는 시설을 카카오 장소 검색으로 찾아, 경로 오른쪽 가까이에 있는 것만 쓴다
 async function loadFac(rt){if(rt.fac)return;rt.fac=[];const L=[...new Set(rt.nm.filter(n=>/고속/.test(n)).map(gNorm))];
@@ -1238,7 +1260,257 @@ async function loadFac(rt){if(rt.fac)return;rt.fac=[];const L=[...new Set(rt.nm.
  const todo=[...new Set(F.filter(q=>(q[2]==='S'||q[2]==='R')&&lineOk(q[0])).map(q=>q[1]+'|'+q[2]))].slice(0,60);
  for(let i=0;i<todo.length;i+=4){if(!nav||nav.rt!==rt)return;await Promise.all(todo.slice(i,i+4).map(async t=>{const[n,k]=t.split('|');if(k==='R'&&rt.fac.some(f=>f.k==='R'&&f.n.includes(n)))return;try{for(const d of await kwd(n+FN[k][0])){const nm=d.place_name.replace(/\s/g,'');if(!nm.includes(n)||!nm.includes(k==='S'?'쉼터':'휴게소'))continue;const p=[+d.x,+d.y],q=nearest(rt,p);if(q.d>(k==='S'?70:220))continue;const o=at(rt,q.along),side=angDiff(o.h,bearing(o.p,p));if(side<0||!/고속/.test(rt.nm[idxAt(rt,q.along)+1]||''))continue;
    if(!rt.fac.some(f=>f.k===k&&Math.abs(f.al-q.along)<700))rt.fac.push({k,al:q.along,n,c:one(F.filter(z=>z[1]===n&&z[2]===k&&lineOk(z[0])).map(z=>z[3]))});break}}catch(e){}}))}
- rt.fac.sort((a,b)=>a.al-b.al)}
+ rt.fac.sort((a,b)=>a.al-b.al);if(store.get('evS','on')!=='off')await loadEv(rt)}
+// 출처: 한국도로공사 휴게소 전기차 충전소 현황(2026-07-31) 이름|방향|종류|급속 대수|테슬라 대수
+const EVQ=`강릉|강릉|R|9|
+강릉|인천|R|9|
+강천산|광주|R|6|
+강천산|대구|R|5|
+거창|광주|R|8|
+거창|대구|R|7|
+건천|부산|R|5|
+건천|서울|R|4|
+경산|서울|R|10|
+경주|부산|R|9|
+고성공룡나라|대전|R|9|
+고성공룡나라|통영|R|9|
+고창고인돌|목포|R|16|
+고창고인돌|서울|R|10|
+곡성|순천|R|4|
+곡성|천안|R|4|
+공주|당진|R|6|
+공주|대전|R|6|
+관촌|광양|R|2|
+관촌|전주|R|2|
+괴산|양평|R|6|
+괴산|창원|R|12|
+구리|일산|R|1|
+구리남양주||R|1|
+구정|삼척|R|7|
+구정|속초|R|3|
+군산|목포|R|8|
+군산|서울|R|11|
+군위|부산|R|5|
+군위|춘천|R|4|
+금강|부산|R|9|
+금산인삼랜드|대전|R|11|
+금산인삼랜드|통영|R|12|
+금왕|제천|R|5|
+금왕|평택|R|7|
+기흥|복합|R|1|
+기흥|부산|R|9|
+김제|새만금|R|8|
+김제|전주|R|7|
+김천|부산|R|6|
+김천|서울|R|13|
+김포||S|1|
+김해금관가야||R|10|
+남성주참외|양평|R|5|
+남성주참외|창원|R|9|
+남원|광주|R|2|
+남원|대구|R|2|
+남한강||R|12|
+내린천||R|23|
+논공|광주|R|6|
+논공|대구|R|10|
+단양팔경|부산|R|11|
+단양팔경|춘천|R|10|
+대천|목포|R|6|
+대천|서울|R|4|
+덕유산|대전|R|9|
+덕유산|통영|R|10|
+덕평||R|16|
+동명|부산|R|8|
+동명|춘천|R|4|
+동해|삼척|R|4|
+마장||R|16|
+망향|부산|R|7|
+매송|목포|R|9|
+매송|서울|R|9|
+면천|당진|R|6|
+면천|상주|R|6|
+문경|양평|R|12|
+문경|창원|R|9|
+문막|강릉|R|6|
+문막|인천|R|8|
+문산|순천|R|16|
+문의청남대|영덕|R|3|
+문의청남대|청주|R|3|
+밀양영남루|울산|R|8|
+밀양영남루|함양|R|8|
+백양사|순천|R|6|
+백양사|천안|R|6|
+벌곡|논산|R|8|
+벌곡|대전|R|5|
+보성녹차|순천|R|6|
+보성녹차|영암|R|6|
+부안고려청자|목포|R|8|
+부안고려청자|서울|R|8|
+부여백제|공주|R|1|
+부여백제|서천|R|1|
+사천|부산|R|5|
+사천|순천|R|5|
+산청|대전|R|5|
+산청|통영|R|7|
+서부산|순천|R|4|
+서산|목포|R|6|
+서산|서울|R|5|
+서서울|서울|S|1|
+서여주|양평|R|7|
+서여주|창원|R|4|
+서울만남|부산|R|5|
+서울하이패스센터||R|1|
+서천|목포|R|8|
+서천|서울|R|12|
+서하남||R|3|
+선산|양평|R|6|
+선산|창원|R|7|
+섬진강|부산|R|8|
+섬진강|순천|R|9|
+성남||S|2|
+성주|양평|R|12|
+성주|창원|R|7|
+속리산|청주|R|6|
+순천|순천|R|3|
+시흥하늘||R|8|
+신탄진|서울|R|11|
+신풍|당진|R|6|
+신풍|대전|R|6|
+안동|부산|R|7|
+안동|춘천|R|9|
+안산||R|19|
+안성|부산|R|9|
+안성|서울|R|12|
+안성맞춤|제천|R|4|
+안성맞춤|평택|R|6|
+양산|서울|R|8|
+언양|서울|R|16|
+여산|순천|R|5|
+여주|강릉|R|10|
+여주|인천|R|6|
+영광|목포|R|3|
+영산|창원|R|5|
+영천|대구|R|14|
+영천|포항|R|13|
+예산|당진|R|4|
+예산|대전|R|6|
+오수|순천|R|13|
+오수|완주|R|8|
+오창|남이|R|7|
+오창|하남|R|6|
+옥계|속초|R|5|
+옥산|부산|R|6|
+옥천|부산|R|9|
+옥천|서울|R|7|
+옥천만남||R|6|
+와촌|포항|R|10|
+완주|익산|R|3|
+완주|장수|R|3|
+외동|부산|R|12|
+외동|포항|R|13|
+용인|강릉|R|14|
+용인|인천|R|4|
+울주|울산|R|8|
+울주|함양|R|4|
+원주|부산|R|5|
+원주|춘천|R|8|
+음성|남이|R|12|
+음성|하남|R|10|
+의성|영덕|R|4|
+의성|청주|R|4|
+의왕|일산|R|4|
+이서|순천|R|11|
+이서|천안|R|11|
+이천|남이|R|7|
+이천쌀|하남|R|11|
+익산미륵사지|순천|R|7|
+익산미륵사지|천안|R|14|
+입장거봉포도|서울|R|8|
+장유|서부산|R|5|
+장흥정남진||R|7|
+정읍녹두장군|순천|R|3|
+정읍녹두장군|천안|R|7|
+주암|순천|R|4|
+주암|천안|R|3|
+죽암|부산|R|5|
+죽암|서울|R|6|
+죽전|서울|R|8|
+지리산|광주|R|4|
+지리산|대구|R|4|
+진안마이산|익산|R|4|
+진안마이산|장수|R|5|
+진영|부산|R|37|8
+진영|순천|R|17|
+진주|부산|R|14|
+처인||R|36|
+천등산|제천|R|7|
+천등산|평택|R|5|
+천안삼거리|서울|R|6|
+천안호두|부산|R|7|
+청송|영덕|R|4|
+청송|청주|R|3|
+청주|서울|R|9|
+청통|대구|R|10|
+추풍령|부산|R|14|
+추풍령|서울|R|7|
+춘천|부산|R|7|
+춘향|순천|R|8|
+춘향|완주|R|8|
+충주|양평|R|14|
+충주|창원|R|7|
+치악|부산|R|8|
+치악|춘천|R|11|
+칠곡|부산|R|23|
+칠곡|서울|R|8|
+칠서|양평|R|10|
+통도사|부산|R|10|
+평사|부산|R|11|
+평창|강릉|R|12|
+평창|인천|R|17|8
+평택||R|22|
+하남드림||R|1|
+함안|부산|R|11|
+함안|순천|R|12|
+함양|대전|R|5|
+함양|통영|R|6|
+함평나비|광주|R|8|
+함평나비|무안|R|6|
+함평천지|목포|R|5|
+함평천지|서울|R|8|
+행담도||R|28|8
+현풍|대구|R|4|
+현풍|창원|R|4|
+홍성|목포|R|4|
+홍성|서울|R|10|
+홍천|서울|R|7|
+홍천|양양|R|6|
+홍천강|춘천|R|5|
+화서|영덕|R|8|
+화성|목포|R|10|
+화성|서울|R|13|
+황간|부산|R|5|
+황간|서울|R|6|
+황전|순천|R|5|
+황전|완주|R|5|
+횡성|강릉|R|13|
+횡성|인천|R|6|`.split('\n').map(s=>s.split('|'));
+// 출처: 한국환경공단 전기자동차 충전소 정보(2026-12-29 기준 공개본) 경도,위도,NACS 단자가 있는 충전기 수. 전부는 아님
+const EVN='1264820,351313,3 1265123,350376,1 1265560,363737,5 1265578,363748,7 1265655,367437,4 1265670,367340,1 1265798,365532,4 1265818,365537,1 1266259,361301,1 1266282,361313,6 1266348,377200,1 1266727,354612,1 1266747,354698,8 1268470,366186,4 1268636,355999,5 1268810,371423,3 1268965,358394,6 1269039,358417,7 1269291,376028,2 1269309,347203,1 1269812,375585,1 1270199,374828,1 1270241,358032,6 1270254,358014,6 1270341,374833,1 1270865,374834,1 1271026,360490,6 1271069,374690,1 1271083,374693,2 1271439,370144,4 1271805,368543,2 1272389,372479,1 1272412,372461,1 1272657,350762,1 1272743,362184,3 1272753,369681,7 1272757,369698,5 1273093,355403,1 1273485,367162,4 1274184,364252,7 1274190,364277,2 1274253,357778,5 1274306,364959,4 1274454,350086,1 1274546,351533,1 1274812,370205,6 1274841,370211,5 1274952,361539,1 1274979,361539,5 1275700,372394,2 1275703,372381,1 1275784,372790,1 1275803,372793,2 1275901,369687,6 1275901,369707,2 1277585,355520,2 1277601,355519,1 1277670,378127,3 1278173,372974,1 1278279,377129,1 1278365,370230,7 1278393,370235,1 1278691,364470,3 1279218,364443,2 1279293,374346,4 1279317,374346,1 1279371,353344,1 1279387,353341,2 1279395,370617,1 1279578,368310,1 1279884,370765,1 1280004,362015,4 1280044,377573,1 1280059,377591,1 1280495,372533,2 1280575,357061,2 1280588,357084,2 1281205,351591,3 1281346,374633,1 1281499,366206,1 1281527,351721,3 1281529,366198,1 1281632,361308,3 1281656,361293,6 1282492,362774,2 1282535,350560,1 1282610,360076,3 1282632,350518,1 1282865,379165,2 1282881,379153,1 1283168,358683,3 1283200,358570,1 1283437,352949,1 1283478,352938,1 1284022,357644,2 1284285,360205,6 1284306,360121,1 1284357,357017,1 1284380,357022,1 1284450,364108,1 1284527,376057,1 1284955,354293,1 1284972,353703,3 1285750,362661,1 1286424,365530,1 1286636,354898,1 1286642,354920,1 1287182,352799,8 1287745,359519,3 1287939,352114,5 1288047,377592,1 1288071,377579,1 1288096,358788,3 1288519,377217,6 1288537,377232,10 1288600,359945,1 1288654,358852,3 1290031,352685,4 1290037,352703,4 1290411,360520,3 1290455,360532,1 1290608,376151,1 1290734,376018,4 1291310,355102,2 1291415,355972,6 1291927,357245,1 1292854,356723,4 1292884,356735,3 1293642,362801,6 1293715,362641,8'.split(' ').map(s=>s.split(',').map(Number));
+// 이름과 방향이 분명하게 맞을 때만 대수를 쓴다
+function evRow(names){for(const raw of names){const s=raw.replace(/만남의\s*광장/,'만남').replace(/서울\s+만남/,'서울만남'),m=/([가-힣A-Za-z0-9]+)\s*(휴게소|졸음쉼터|쉼터)(.*)$/.exec(s);if(!m)continue;const b=m[1].replace(/(복지|복합|간이|자연|프리미엄|하이패스)$/,''),S=m[2]!=='휴게소',c=EVQ.filter(q=>(q[2]==='S')===S&&(q[0]===b||q[0]===m[1])),tail=m[3];const d=c.filter(q=>q[1]&&tail.includes(q[1]));if(d.length===1)return d[0];if(c.length===1&&(!c[0][1]||!/[가-힣]+방[향면]/.test(tail)))return c[0]}return null}
+// 고속도로를 따라가며 휴게소와 충전소를 찾아, 경로 오른쪽 가까이에 있는 것만 쓴다. 고속도로 밖 충전소는 넣지 않는다
+async function loadEv(rt){const hw=s=>/고속/.test(rt.nm[idxAt(rt,s)+1]||''),Q=[],E=[];let last=-1e9;for(let s=0;s<rt.len;s+=500)if(hw(s)&&s-last>=12000){last=s;Q.push(at(rt,Math.min(rt.len,s+5000)).p)}if(!Q.length){rt.evN=0;return}
+ const put=(c,e)=>{const q=nearest(rt,c);if(q.d>280||!hw(q.along))return;const o=at(rt,q.along);if(q.d>12&&angDiff(o.h,bearing(o.p,c))<0)return;E.push({al:q.along,xy:c,...e})};
+ const seen=new Set();let bad=0;for(let i=0;i<Q.length;i+=3){if(!nav||nav.rt!==rt)return;await Promise.all(Q.slice(i,i+3).flatMap(p=>['휴게소','휴게소 전기차충전소'].map(async w=>{for(let pg=1;pg<=2;pg++)try{const j=await kapi(`https://dapi.kakao.com/v2/local/search/keyword.json?query=${encodeURIComponent(w)}&size=15&page=${pg}&x=${p[0]}&y=${p[1]}&radius=9000`);for(const d of j.documents||[]){const id=d.id||d.place_name+d.x;if(seen.has(id))continue;const ch=/충전소|차저/.test(d.place_name+(d.category_name||''))&&!/수소|가스|LPG/i.test(d.place_name);if(!ch&&!/휴게소/.test(d.place_name))continue;seen.add(id);put([+d.x,+d.y],{nm:d.place_name,ch})}if(!j.meta||j.meta.is_end)break}catch(e){bad++;logErr('충전소 '+e.message);break}})))}
+ let X0=1e9,X1=-1e9,Y0=1e9,Y1=-1e9;for(const p of rt.pts){X0=Math.min(X0,p[0]);X1=Math.max(X1,p[0]);Y0=Math.min(Y0,p[1]);Y1=Math.max(Y1,p[1])}
+ for(const[a,b,n]of EVN){const x=a/1e4,y=b/1e4;if(x>X0-.01&&x<X1+.01&&y>Y0-.01&&y<Y1+.01)put([x,y],{nc:n})}
+ E.sort((a,b)=>a.al-b.al);const G=[];for(const e of E){let g=G[G.length-1];if(!g||e.al-g.end>600){g={al:e.al,end:e.al,xy:e.xy,a:[],nc:0,ch:0};G.push(g)}g.end=e.al;if(e.nm)g.a.push(e.nm);if(e.nc)g.nc+=e.nc;if(e.ch)g.ch=1}
+ for(const g of G){g.al=(g.al+g.end)/2;const r=rt.fac.filter(f=>(f.k==='R'||f.k==='S')&&!f.ev&&Math.abs(f.al-g.al)<900).sort((a,b)=>Math.abs(a.al-g.al)-Math.abs(b.al-g.al))[0],w=evRow(r&&r.n?[...g.a,r.n+FN[r.k][0]]:g.a);if(!w&&!g.nc&&!g.ch)continue;const nc=g.nc+(w?+w[4]||0:0),v={ev:1,xy:g.xy,nc,q:w?Math.max(+w[3],nc):0};if(r){Object.assign(r,v);continue}
+  const m=/([가-힣A-Za-z0-9]+?)\s*휴게소/.exec(g.a.find(n=>/휴게소/.test(n))||'');rt.fac.push({k:'E',al:g.al,n:w?w[0]+(w[2]==='S'?'졸음쉼터':'휴게소'):m?m[1]+'휴게소':'',c:'',...v})}
+ for(const f of rt.fac)if(f.k==='S'&&!f.ev){const w=evRow([f.n+'졸음쉼터']);if(w)Object.assign(f,{ev:1,nc:0,q:+w[3]})}
+ rt.fac.sort((a,b)=>a.al-b.al);rt.evN=rt.fac.filter(f=>f.ev).length}
+const evTxt=f=>(f.q?`급속 ${f.q}대`:'전기차 충전소')+(f.nc?` · NACS ${f.nc}대`:'');
+const evNext=(rt,f)=>rt.fac.find(q=>q.ev&&q.al>f.al+1),evName=f=>f.k==='R'?(f.n?f.n+' ':'')+'휴게소':f.k==='S'?(f.n?f.n+' ':'')+'졸음쉼터':f.n;
 const facC=f=>f.k==='T'?(opt().hi?f.c&&['하이패스',f.c]:f.c2?['통행권·정산',f.c2]:f.c&&['하이패스',f.c]):f.c&&['들어가는 길',f.c];
 function place(){const s=$('sign'),l=$('left'),x=$('jxW'),w=isWide(),on=!x.hidden,lg=x.classList.contains('lg'),y=s.offsetTop+s.offsetHeight+10,x0=s.offsetLeft;
  l.classList.toggle('row',on&&lg&&!w);
@@ -1249,10 +1521,12 @@ function jxTap(){jxBig(store.get('jxBig',0)?0:1);if(nav&&fix)guide(fix)}
 // 남은 길 전체의 막힘을 세로 막대로. 아래가 지금 위치, 위가 목적지
 let tbK='';function tbar(){const e=$('tbar'),n=nav,rt=n.rt,sd=$('side'),top=isWide()?20:$('sign').offsetTop+(!$('jxW').hidden?1e4:6),bot=sd.offsetTop-26;e.hidden=store.get('tbS','on')==='off'||bot-top<90;if(e.hidden)return;const h=Math.min(330,bot-top);e.style.top=bot-h+'px';e.style.height=h+'px';
  const k=h+'|'+Math.round(n.al/Math.max(5,(rt.len-n.al)/h))+'|'+rt.len;if(k===tbK)return;tbK=k;const c=$('tbC'),H=Math.round(h*2),L=Math.max(1,rt.len-n.al);c.width=8;c.height=H;const x=c.getContext('2d');for(let i=Math.max(1,idxAt(rt,n.al));i<rt.pts.length;i++){const a=Math.max(n.al,rt.cum[i-1]),b=rt.cum[i];if(b<=a)continue;x.fillStyle=TC[rt.ts[i]]||'#8a939b';const y=H-(b-n.al)/L*H;x.fillRect(0,y,8,(b-a)/L*H+1)}}
-function infoCard(f0){const el=$('info'),n=nav,m=store.get('facS','on');const f=m==='off'||!n.rt.fac?null:n.rt.fac.filter(f=>f.al>n.al&&f.al-n.al<=(f.k==='T'?1000:2000)).sort((a,b)=>a.al-b.al)[0];if(!f){el.hidden=true;return}const d=f.al-n.al,c=facC(f);
- $('infoI').textContent=FN[f.k][1];$('infoD').textContent=`${f.n?f.n+' ':''}${FN[f.k][0]} ${fmtD(d)}`;$('infoC').hidden=!c;if(c){$('infoC').textContent=`${c[0]} ${GC[c[1]][0]} 유도선`;$('infoC').style.background=GC[c[1]][1]}el.hidden=false;
+function infoCard(f0){const el=$('info'),n=nav,m=store.get('facS','on');const es=store.get('evS','on'),F=n.rt.fac||[];
+ if(es==='on'){const e=F.find(f=>f.ev&&!f.evSaid&&f.al>n.al&&f.al-n.al<=5000);if(e&&e.al-n.al>500&&Date.now()-lastSay>4000&&!(window.speechSynthesis&&speechSynthesis.speaking)){e.evSaid=1;const x=evNext(n.rt,e);say(`${spoken(e.al-n.al)} 앞 ${evName(e)?evName(e)+'에 ':'에 '}${e.q?`급속 충전기 ${e.q}대가`:'전기차 충전소가'} 있어요.${e.nc?` 낙스 단자는 ${e.nc}대예요.`:''}${x?` 그다음 충전소는 ${spoken(x.al-e.al)} 더 가야 해요.`:''}`.replace('앞 에','앞에'),1)}}
+ const f=F.filter(f=>f.al>n.al&&f.al-n.al<=(f.ev&&es!=='off'?3000:f.k==='T'?1000:f.k==='E'?0:m==='off'?0:2000)&&(m!=='off'||(f.ev&&es!=='off'))).sort((a,b)=>a.al-b.al)[0];if(!f){el.hidden=true;return}const d=f.al-n.al,c=facC(f);
+ $('infoI').textContent=FN[f.k][1];const ev=f.ev&&es!=='off';$('infoI').classList.toggle('ev',!!ev);$('infoD').textContent=`${ev?evName(f)||'충전소':`${f.n?f.n+' ':''}${FN[f.k][0]}`} ${fmtD(d)}`;$('infoE').hidden=!ev;if(ev){$('infoI').innerHTML='<svg viewBox="0 0 24 24"><path d="M13.5 2 5 13.5h6L10 22l9-12h-6.2Z" fill="currentColor"/></svg>';const x=evNext(n.rt,f);$('infoE').textContent=evTxt(f)+(x?` · 다음은 ${fmtD(x.al-f.al)} 뒤`:'')}$('infoC').hidden=!c;if(c){$('infoC').textContent=`${c[0]} ${GC[c[1]][0]} 유도선`;$('infoC').style.background=GC[c[1]][1]}el.hidden=false;
  const q=$('left'),jw=$('jxW'),on=!jw.hidden,w=isWide(),row=q.classList.contains('row');el.hidden=row&&!$('haz').hidden;const dn=on&&!row&&!w,rt_=on&&w,bs=rt_?(jw.classList.contains('lg')?q:$('sign')):q;el.style.left=(dn?q.offsetLeft:bs.offsetLeft+bs.offsetWidth+8)+'px';el.style.top=(dn?q.offsetTop+q.offsetHeight+8:bs.offsetTop)+'px';el.style.maxWidth=dn?innerWidth-q.offsetLeft*2-162+'px':'';
- if(m==='on'&&!f.said&&f.k!=='T'&&d>300&&Date.now()-lastSay>4000&&!(window.speechSynthesis&&speechSynthesis.speaking)){f.said=1;say(`${spoken(d)} 앞에 ${f.n?f.n+' ':''}${FN[f.k][0]}가 있어요.${c?` 들어가려면 ${GC[c[1]][0]} 유도선을 따라가세요.`:''}`,1)}}
+ if(m==='on'&&!f.said&&f.k!=='T'&&f.k!=='E'&&d<=2000&&d>300&&Date.now()-lastSay>4000&&!(window.speechSynthesis&&speechSynthesis.speaking)){f.said=1;say(`${spoken(d)} 앞에 ${f.n?f.n+' ':''}${FN[f.k][0]}가 있어요.${c?` 들어가려면 ${GC[c[1]][0]} 유도선을 따라가세요.`:''}`,1)}}
 
 /* ---------- 안내용 회전 지도 (MapLibre + OpenStreetMap) ---------- */
 let V=null,vReady=false,vNight=null,vNo=0,vCam={z:18,vz:0};
@@ -1346,7 +1620,7 @@ function diagRows(){const g=st.gaps.slice().sort((a,b)=>a-b),a=st.acc,koV=voices
  const sec=v=>(v/1000).toFixed(1)+'초';
  return[['위치 수신',st.n+'회'],['측정 시간',st.t0?Math.round((st.last-st.t0)/1000)+'초':'없음'],['갱신 간격 (평균)',g.length?sec(avg(g)):'없음'],['갱신 간격 (최대)',g.length?sec(g[g.length-1]):'없음'],
  ['오차 (평균)',a.length?Math.round(avg(a))+'m':'없음'],['오차 (최대)',a.length?Math.round(Math.max(...a))+'m':'없음'],['위치 튐',st.jump+'회'],['속도 제공',st.n?Math.round(st.spd/st.n*100)+'%':'없음'],['방향 제공',st.n?Math.round(st.head/st.n*100)+'%':'없음'],
- ['한국어 음성',koV?'있음':'없음 (알림음 사용)'],['지도 표시',mapReady?'가능':'불가'],['안내 지도',vBad?'카카오맵 ('+vBad+')':vec()?'회전 지도':store.get('navMap','vec')==='vec'?'회전 지도 준비 안 됨 (카카오맵 사용)':'카카오맵'],['안내 상태',nav?`${nav.sim?'모의주행':'안내'} ${Math.round(nav.al)}m / 화면 ${Math.round(nav.show)}m / 따라가기 ${follow?'켜짐':'꺼짐'}`:'없음'],['오류 기록',errN+'회: '+errLog],['단속 자료',hazState],['최근 소리',sndLog],['무음 무시 설정',navigator.audioSession?navigator.audioSession.type:'지원 안 함'],['버전',VER+' (작은 상세 창, 차선 바꿀 때 색)'],['화면 크기',innerWidth+' x '+innerHeight],['오류',geoErr||'없음'],['브라우저',navigator.userAgent]]}
+ ['한국어 음성',koV?'있음':'없음 (알림음 사용)'],['지도 표시',mapReady?'가능':'불가'],['안내 지도',vBad?'카카오맵 ('+vBad+')':vec()?'회전 지도':store.get('navMap','vec')==='vec'?'회전 지도 준비 안 됨 (카카오맵 사용)':'카카오맵'],['안내 상태',nav?`${nav.sim?'모의주행':'안내'} ${Math.round(nav.al)}m / 화면 ${Math.round(nav.show)}m / 따라가기 ${follow?'켜짐':'꺼짐'}`:'없음'],['오류 기록',errN+'회: '+errLog],['단속 자료',hazState],['경로의 충전소',nav?(nav.rt.evN==null?'찾는 중이거나 고속도로 없음':nav.rt.evN+'곳'):'안내 중 아님'],['최근 소리',sndLog],['무음 무시 설정',navigator.audioSession?navigator.audioSession.type:'지원 안 함'],['버전',VER+' (충전소 찾기 단추)'],['화면 크기',innerWidth+' x '+innerHeight],['오류',geoErr||'없음'],['브라우저',navigator.userAgent]]}
 function drawDiag(){const l=$('diagList');l.textContent='';for(const[k,v]of diagRows()){const a=document.createElement('dt'),b=document.createElement('dd');a.textContent=k;b.textContent=v;l.append(a,b)}}
 
 /* ---------- 소리 ---------- */
@@ -1403,7 +1677,10 @@ const isUO=t=>t>=14&&t<=17;
 // 지하차도(15)·고가(14)로 들어가기, 옆길(17·16)로 가기
 const uoIcon=(t,c)=>{const S=`fill="none" stroke-linecap="round" stroke-linejoin="round"`;return t===15?`<path d="M12 88V46Q12 18 50 18T88 46V88" stroke="${c}" stroke-width="7" ${S} opacity=".75"/><path d="M50 32V80M32 62 50 82 68 62" stroke="${c}" stroke-width="11" ${S}/>`:t===14?`<path d="M8 88H38L78 48" stroke="${c}" stroke-width="7" ${S} opacity=".75"/><path d="M30 66 74 22M46 20H76V50" stroke="${c}" stroke-width="11" ${S}/>`:`<path d="M10 90V60Q10 40 30 40T50 60V90" stroke="${c}" stroke-width="6" ${S} opacity=".5"/><path d="M74 90V20M58 36 74 18 90 36" stroke="${c}" stroke-width="11" ${S}/>`};
 function fitSvg(s){try{const b=s.getBBox();if(!b.width&&!b.height)return;const z=Math.max(b.width,b.height)+16;s.setAttribute('viewBox',`${b.x+b.width/2-z/2} ${b.y+b.height/2-z/2} ${z} ${z}`)}catch(e){}}
-function drawArrow(t){arrow0(t);fitSvg($('arrow'))}
+function rotIcon(sw,num,c){sw=Math.max(35,Math.min(325,sw));const r=27,a=(180-sw)*R,p=(q,o=0)=>[50+q*Math.sin(a+o),50-q*Math.cos(a+o)].map(v=>v.toFixed(1)).join(' '),S=`fill="none" stroke-linecap="round" stroke-linejoin="round"`;
+ return`<circle cx="50" cy="50" r="${r}" stroke="${c}" stroke-width="9" opacity=".3" fill="none"/><path d="M50 104V${50+r}A${r} ${r} 0 ${sw>180?1:0} 0 ${p(r)}L${p(48)}" stroke="${c}" stroke-width="11" ${S}/><path d="M${p(43,.36)}L${p(60)}L${p(43,-.36)}Z" fill="${c}" stroke="${c}" stroke-width="5" stroke-linejoin="round"/>`+(num?`<text x="50" y="51" fill="${c}" font-size="33" font-weight="900" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif">${num}</text>`:'')}
+const rotSw=g=>g&&g.rb&&!g.rb.none?g.rb.sw:g?((180-turnAngle(g.type))%360+360)%360||360:180;
+function drawArrow(t,g){if(isRot(t)&&g)$('arrow').innerHTML=rotIcon(rotSw(g),g.rb&&g.rb.n||0,'#fff');else arrow0(t);$('arrow').classList.toggle('ro',isRot(t));fitSvg($('arrow'))}
 function arrow0(t){const s=$('arrow'),W='stroke="#fff" stroke-width="11" fill="none" stroke-linecap="round" stroke-linejoin="round"';if(isUO(t)){s.innerHTML=uoIcon(t,'#fff');return}
  if(t===101||t===1000){s.innerHTML='<path d="M50 92C28 62 22 52 22 38a28 28 0 0 1 56 0c0 14-6 24-28 54Z" fill="#fff"/><circle cx="50" cy="38" r="11" fill="#1d4fb8"/>';return}
  if(t===3){s.innerHTML=`<path d="M70 90V38a20 20 0 0 0-40 0v32" ${W}/><path d="M14 56 30 74 46 56" ${W}/>`;return}
@@ -1418,7 +1695,7 @@ let guardFn=null,passUntil=0;
 function guarded(fn){if(moving()&&Date.now()>passUntil){guardFn=fn;$('guard').hidden=false}else fn()}
 $('guardNo').onclick=()=>{$('guard').hidden=true;guardFn=null};
 $('guardYes').onclick=()=>{$('guard').hidden=true;passUntil=Date.now()+120000;const f=guardFn;guardFn=null;f&&f()};
-function openSheet(id){$(id).hidden=false;if(id==='settings'){$('kRest').value=store.get('rest','');$('kJs').value=store.get('js','');$('voice').value=store.get('voice','on');$('theme').value=store.get('theme','night');$('orS').value=store.get('orient','head');$('nmS').value=store.get('navMap','vec');$('dirSet').value=store.get('dirS','on');$('facS').value=store.get('facS','on');$('dcS').value=store.get('dirCol','y');$('jxSet').value=store.get('jxS','on')==='off'?'off':store.get('jxBig',0)?'b':'s';$('tbSet').value=store.get('tbS','on');$('flashS').value=store.get('flash','on');$('warnS').value=store.get('warnS','on');$('passS').value=store.get('passS','on');$('myOrigin').textContent=location.origin;$('turnS').value=store.get('turnS','road');fillVoices();$('camS').value=store.get('camS','on');$('bumpS').value=store.get('bumpS','on')}if(id==='diag')drawDiag()}
+function openSheet(id){$(id).hidden=false;if(id==='settings'){$('kRest').value=store.get('rest','');$('kJs').value=store.get('js','');$('voice').value=store.get('voice','on');$('theme').value=store.get('theme','night');$('orS').value=store.get('orient','head');$('nmS').value=store.get('navMap','vec');$('dirSet').value=store.get('dirS','on');$('facS').value=store.get('facS','on');$('dcS').value=store.get('dirCol','y');$('jxSet').value=store.get('jxS','on')==='off'?'off':store.get('jxBig',0)?'b':'s';$('tbSet').value=store.get('tbS','on');$('evSet').value=store.get('evS','on');$('flashS').value=store.get('flash','on');$('warnS').value=store.get('warnS','on');$('passS').value=store.get('passS','on');$('myOrigin').textContent=location.origin;$('turnS').value=store.get('turnS','road');fillVoices();$('camS').value=store.get('camS','on');$('bumpS').value=store.get('bumpS','on')}if(id==='diag')drawDiag()}
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>{$(b.dataset.close).hidden=true;favTarget=null});
 function openSearch(t){favTarget=t||null;$('schTitle').textContent=t==='home'?'집 지정':t==='work'?'회사 지정':'목적지 검색';$('q').value='';$('search').hidden=false;showRecent();$('q').focus()}
 function showRecent(){const f=store.get('favs',[]),r=store.get('recent',[]);$('schNote').textContent=f.length||r.length?'':'장소 이름이나 주소를 입력하세요. 지도를 길게 눌러도 됩니다.';$('results').textContent='';
@@ -1491,9 +1768,9 @@ const hotNow=(g,d)=>g.hot||(g.hot=d<=(isExit(g.type)?Math.max(700,Math.min(1500,
 function drawDir(g,d){const el=$('dirC');if(!g||!nav||store.get('dirS','on')==='off'){el.hidden=true;return}const t=g.type;let all,me;const hot=hotNow(g,d),OFF='#8d969d',MC=hot?dcol():OFF;
  if(countable(t)){if(!g.dr&&Date.now()-(g.drT||0)>500){g.drT=Date.now();g.dr=dirsAt(nav.rt,g)}const a=turnAngle(t);me=Math.abs(a)<30?'s':a<0?'l':'r';all=g.dr?g.dr.all:[me]}
  else if(t===3){me='u';all=['u']}else if(isExit(t)){me=[5,8,11,43,46,48,82].includes(t)?'xl':'xr';all=me==='xl'?['xl','s']:['s','xr']}else if(isUO(t)){me=t===14||t===15?'a':'b';all=['a','b']}else{me='i';all=['i']}
- const k=g.al+'|'+t+all.join('')+(g.gl||'')+dcol()+hot;if(k!==dirKey){dirKey=k;const W=62,n=all.length;let s='';all.forEach((x,i)=>{const o=i*W;if(i)s+=`<path d="M${o} 7V59" stroke="#aeb6bc" stroke-width="2.5" stroke-dasharray="8 7"/>`;
-   s+=isUO(t)?`<g transform="translate(${o+6} 8) scale(.5)">${x==='a'?uoIcon(t===16?14:t===17?15:t,x===me?MC:hot?'#6d757c':OFF):`<path d="M50 90V18M30 38 50 16 70 38" stroke="${x===me?MC:hot?'#6d757c':OFF}" stroke-width="14" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`}</g>`:x==='i'?`<g transform="translate(${o+4} 6) scale(.54)">${$('arrow').innerHTML.replace(/#fff/g,MC).replace(/#1d4fb8/g,'#1b2126')}</g>`:`<path transform="translate(${o} 0)" d="${dCell[x]}" stroke="${x===me?(hot&&g.gl?GC[g.gl][1]:MC):hot?'#6d757c':OFF}" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`});$('dirS').setAttribute('viewBox',`0 0 ${n*W} 66`);$('dirS').style.width=n*W+'px';$('dirS').innerHTML=s}
- $('dirD').textContent=fmtD(d);el.classList.toggle('on',hot);el.style.left=anchor().x+'px';el.hidden=false}
+ const k=g.al+'|'+(isRot(t)&&g.rb?g.rb.n||0:'')+t+all.join('')+(g.gl||'')+dcol()+hot;if(k!==dirKey){dirKey=k;const W=62,n=all.length;let s='';all.forEach((x,i)=>{const o=i*W;if(i)s+=`<path d="M${o} 7V59" stroke="#aeb6bc" stroke-width="2.5" stroke-dasharray="8 7"/>`;
+   s+=isUO(t)?`<g transform="translate(${o+6} 8) scale(.5)">${x==='a'?uoIcon(t===16?14:t===17?15:t,x===me?MC:hot?'#6d757c':OFF):`<path d="M50 90V18M30 38 50 16 70 38" stroke="${x===me?MC:hot?'#6d757c':OFF}" stroke-width="14" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`}</g>`:x==='i'?`<g transform="translate(${o+4} 6) scale(.54)">${$('arrow').innerHTML.replace(/#fff/g,MC).replace(/#1d4fb8/g,'#1b2126')}</g>`:`<path transform="translate(${o} 0)" d="${dCell[x]}" stroke="${x===me?(hot&&g.gl?GC[g.gl][1]:MC):hot?'#6d757c':OFF}" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`});$('dirS').setAttribute('viewBox',`0 0 ${n*W} 66`);$('dirS').style.width=n*W+'px';$('dirS').innerHTML=s;const ro=isRot(t);if(ro){$('dirS').innerHTML=rotIcon(rotSw(g),g.rb&&g.rb.n||0,MC)}$('dirC').classList.toggle('ro',ro)}
+ $('dirD').textContent=fmtD(d);el.classList.toggle('on',hot);el.style.left=anchor().x+'px';el.hidden=false;if(isRot(t))fitSvg($('dirS'))}
 let roadsKey='';
 function drawRoads(o,g,d){const el=$('roads');if(o&&o.n<2)o=null;el.hidden=!o;if(!o){roadsKey='';return}const r=turnAngle(g.type)>0?1:-1,rows=o.n,H=46*rows,x=r>0?22:62,tx=r>0?70:14,key=rows+'|'+r,sv=$('roadsSvg'),tb=$('roadsTxt');
  if(key!==roadsKey){roadsKey=key;const S='fill="none" stroke-linecap="round" stroke-linejoin="round"';sv.setAttribute('viewBox','0 0 84 '+H);sv.style.height=H+'px';let q='';
@@ -1580,13 +1857,13 @@ function findRot(rt,g){const o=at(rt,g.al).p,kx=111320*Math.cos(o[1]*R),ky=11057
  for(const {d,ow,soft} of ln)for(const dir of ow?[1]:[1,-1]){const l=dir>0?d:[...d].reverse();for(let i=1;i<l.length;i++)if(dc(l[i-1])<R1&&dc(l[i])>=R1){let j=i-1,mn=1e9;while(j>=0&&dc(l[j])<R1+1)mn=Math.min(mn,dc(l[j--]));if(mn>r+5&&j>=0)continue;X.push({a:mod(an(l[i])-A0),soft})}}
  X.sort((a,b)=>a.a-b.a);const E=[];for(const x of X){const p=E[E.length-1];if(p&&(x.a-p.a)*R1<9){p.soft=p.soft&&x.soft}else E.push({...x})}
  let k=-1;E.forEach((e,i)=>{const q=Math.abs(e.a-A1)*R1;if(q<Math.max(11,r*.2)&&(k<0||q<Math.abs(E[k].a-A1)*R1))k=i});const pre=E.filter((e,i)=>i<k),clear=k>=0&&k<8&&!pre.some(e=>e.soft);
- return{c:[o[0]+cx/kx,o[1]+cy/ky],r,A0,ex:E.map(e=>e.a),k,n:clear?k+1:0,s0,s1}}
+ return{c:[o[0]+cx/kx,o[1]+cy/ky],r,A0,sw:A1/R,ex:E.map(e=>e.a),k,n:clear?k+1:0,s0,s1}}
 const rotOf=(rt,g)=>{if(!g.rb&&Date.now()-(g.rbT||0)>400){g.rbT=Date.now();try{g.rb=findRot(rt,g)}catch(e){logErr('회전교차로 '+e.message);g.rb={none:1}}}return g.rb};
 function drawRot(g,d){const el=$('jxW');if(store.get('jxS','on')==='off'||d>500||d<3){el.hidden=true;return false}
  const cv=$('jx'),rt=nav.rt,B=g.rb&&!g.rb.none?g.rb:null,key='R'+g.al+'|'+(B?1:g.rb?0:2)+dcol()+isNight()+innerWidth+el.className;el.hidden=false;if(key===jxKey)return true;jxKey=key;
  const lg=el.classList.contains('lg'),cw=cv.clientWidth||360,ch=cv.clientHeight||196,u=cw<200?.74:1,W=cw/u,H=ch/u,dp=Math.min(3,devicePixelRatio||1);cv.width=cw*dp;cv.height=ch*dp;const x=cv.getContext('2d');x.scale(dp*u,dp*u);const nt=isNight(),col=dcol(),cl=turnAngle(g.type)*R,r=B?B.r:16,rw=r<18?7:r<32?9:12;
  // 들어가는 방향이 화면 위쪽이 되도록 중심 기준으로 돌린다
- const o=B?B.c:[0,0],kx=111320*Math.cos(o[1]*R),e0=B?at(rt,Math.max(0,B.s0-25)).p:0,e1=B?at(rt,B.s0).p:0,hd=B?bearing(e0,e1)*R:0,S=Math.sin(hd),C=Math.cos(hd),loc=p=>{const e=(p[0]-o[0])*kx,n=(p[1]-o[1])*110574;return[e*C-n*S,e*S+n*C]};
+ const o=B?B.c:[0,0],kx=111320*Math.cos(o[1]*R),e1=B?at(rt,B.s0).p:0,hd=B?bearing(e1,B.c)*R:0,S=Math.sin(hd),C=Math.cos(hd),loc=p=>{const e=(p[0]-o[0])*kx,n=(p[1]-o[1])*110574;return[e*C-n*S,e*S+n*C]};
  const R2=r+rw/2+16,bk=R2*2.5,ht=R2*2,D=Math.hypot(bk,ht),st=ht/D,ct=bk/D,f=Math.min(W*.36,H*.62)*D/R2,P=(X,Y,Z=0)=>{const y=Y+bk,q=ht-Z,z=y*ct+q*st;return[W/2+X/z*f,H*.49+(q*ct-y*st)/z*f,z]};
  let G=x.createLinearGradient(0,0,0,H);G.addColorStop(0,nt?'#26352c':'#b4cf9b');G.addColorStop(1,nt?'#1b2a20':'#86ab6c');x.fillStyle=G;x.fillRect(0,0,W,H);
  const poly=(L,c)=>{x.fillStyle=c;x.beginPath();L.forEach((p,i)=>{const q=P(p[0],p[1]);i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1])});x.closePath();x.fill()};
@@ -1610,12 +1887,33 @@ function drawRot(g,d){const el=$('jxW');if(store.get('jxS','on')==='off'||d>500|
 /* ---------- 안내 ---------- */
 let wake;async function keepAwake(){try{if(navigator.wakeLock&&nav)wake=await navigator.wakeLock.request('screen')}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)keepAwake()});
-function start(sim){$('upd').hidden=true;const rt=pv.routes[pv.sel];nav={rt,dest:pv.dest,sim,al:0,show:0,off:0,rr:0,busy:false,upd:Date.now(),snapped:true};pv=null;reqNo++;
+function start(sim){const rz=store.get('resume',null);if(rz&&same(rz,pv.dest))store.set('resume',null);$('upd').hidden=true;const rt=pv.routes[pv.sel];nav={rt,dest:pv.dest,sim,al:0,show:0,off:0,rr:0,busy:false,upd:Date.now(),snapped:true};pv=null;reqNo++;
  $('preview').hidden=true;$('side').hidden=false;$('home').hidden=true;$('sign').hidden=$('bar').hidden=$('left').hidden=false;tbK=thenK='';jxBig();document.body.classList.add('nav');$('orient').hidden=false;follow=true;$('recenter').hidden=true;cam.h=at(rt,1).h;zAdj=vec()?store.get('zAdj',0):0;lvT=0;mk=null;layout();vCam={z:18,vz:0};if(mapReady)K.setCenter(LL(rt.pts[0]));drawRoute();keepAwake();loadFac(rt);say(`안내를 시작할게요. 목적지까지 ${fmtT(rt.dur)} 정도 걸려요.`,1,true);
  if(sim){let s=0;nav.timer=setInterval(()=>{const i=idxAt(rt,s),d=rt.cum[i+1]-rt.cum[i],t=rt.time[i+1]-rt.time[i],v=Math.max(5,Math.min(30,t>0?d/t:12));s=Math.min(rt.len,s+v);const q=at(rt,s);if(nav)take({p:q.p,acc:5,v,h:q.h,t:Date.now()})},1000);take({p:rt.pts[0],acc:5,v:0,h:cam.h,t:Date.now()})}
  else{const n=nav;setTimeout(()=>{if(nav===n&&fix&&fix.v<1)toast('차가 움직이면 화면도 따라 움직입니다. 집에서 시험하려면 종료한 뒤 모의주행을 누르세요.',9000)},8000);navigate(fix)}}
-function stop(){if(!nav)return;const sim=nav.sim;clearInterval(nav.timer);nav=null;mk=null;if(sim){fix=realFix;lastRaw=null}try{speechSynthesis.cancel()}catch(e){}if(wake)wake.release().catch(()=>{});document.body.classList.remove('nav');$('left').hidden=$('tbar').hidden=$('jxW').hidden=$('info').hidden=$('dirC').hidden=$('roads').hidden=$('haz').hidden=$('sign').hidden=$('bar').hidden=$('orient').hidden=true;$('home').hidden=false;setFlash(false);layout();drawRoute();recenter()}
-$('stop').onclick=stop;
+function stop(keep){if(!nav)return;const sim=nav.sim;clearInterval(nav.timer);nav=null;mk=null;if(sim){fix=realFix;lastRaw=null}if(keep!==true)try{speechSynthesis.cancel()}catch(e){}if(wake)wake.release().catch(()=>{});document.body.classList.remove('nav');$('left').hidden=$('tbar').hidden=$('jxW').hidden=$('info').hidden=$('dirC').hidden=$('roads').hidden=$('haz').hidden=$('sign').hidden=$('bar').hidden=$('orient').hidden=true;$('home').hidden=false;showResume();setFlash(false);layout();drawRoute();recenter()}
+$('stop').onclick=()=>stop();
+/* ---------- 충전소 찾기 ---------- */
+const showResume=()=>{const p=store.get('resume',null);$('resume').hidden=!p;if(p)$('resGo').textContent='이어서 가기: '+p.name};
+$('resGo').onclick=()=>guarded(()=>{const p=store.get('resume',null);if(p)choose(p,true)});$('resX').onclick=()=>{store.set('resume',null);showResume()};
+let evMode='near',evNo=0;
+function openEv(){$('evl').hidden=false;$('evl').scrollTop=0;evMode=nav?'way':'near';evFind()}
+$('evB').onclick=$('evH').onclick=()=>guarded(openEv);
+document.querySelectorAll('#evTab button').forEach(b=>b.onclick=()=>{evMode=b.dataset.e;evFind()});
+const evPriv=/아파트|빌라|오피스텔|기숙사|맨션|연립|관사/,evAsk=async(p,r,pg)=>{const j=await kapi(`https://dapi.kakao.com/v2/local/search/keyword.json?query=${encodeURIComponent('전기차충전소')}&size=15&page=${pg}&sort=distance&x=${p[0]}&y=${p[1]}&radius=${r}`);return{end:!j.meta||j.meta.is_end,a:(j.documents||[]).filter(d=>/충전|차저/.test(d.place_name+(d.category_name||''))&&!/수소|가스|LPG/i.test(d.place_name)&&!evPriv.test(d.place_name)).map(d=>({name:d.place_name,addr:d.road_address_name||d.address_name||'',x:+d.x,y:+d.y}))}};
+const evInfo=p=>{const n=EVN.filter(q=>meters([q[0]/1e4,q[1]/1e4],[p.x,p.y])<70).reduce((s,q)=>s+q[2],0),w=evRow([p.name]),nc=n+(w?+w[4]||0:0);return w||nc?evTxt({q:w?Math.max(+w[3],nc):0,nc}).replace('전기차 충전소 · ',''):''};
+async function evFind(){const my=++evNo,box=$('evRes'),nt=$('evNote'),way=evMode==='way'&&nav;$('evTab').hidden=!nav;document.querySelectorAll('#evTab button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.e===(way?'way':'near')));box.textContent='';nt.textContent='찾는 중';let L=[];
+ try{if(way){const n=nav,rt=n.rt,al=n.al,P=[];for(let s=al+500;s<Math.min(rt.len,al+15000);s+=1100)P.push(at(rt,s).p);if(!P.length)P.push(at(rt,rt.len).p);let err=null,ok=0;for(let i=0;i<P.length;i+=5)await Promise.all(P.slice(i,i+5).map(async p=>{try{L.push(...(await evAsk(p,700,1)).a);ok++}catch(e){err=e}}));if(!ok&&err)throw err;
+   L=L.map(p=>{const q=nearest(rt,[p.x,p.y],al);return{...p,al:q.along,off:q.d,d:q.along-al}}).filter(p=>p.off<=300&&p.d>150);
+   for(const f of rt.fac||[])if(f.ev&&f.xy&&f.al>al+300&&!L.some(p=>meters([p.x,p.y],f.xy)<350))L.push({name:evName(f)||'고속도로 충전소',addr:'고속도로 휴게시설',x:f.xy[0],y:f.xy[1],al:f.al,off:0,d:f.al-al,info:evTxt(f)})}
+  else{const p=fix?fix.p:mapReady?center():null;if(!p)throw Error('위치를 아직 찾지 못했습니다');let r=await evAsk(p,5000,1);L=r.a;if(!r.end)L.push(...(await evAsk(p,5000,2)).a);if(!L.length)L=(await evAsk(p,20000,1)).a;L=L.map(q=>({...q,d:meters(p,[q.x,q.y])}))}
+ }catch(e){if(my===evNo)nt.textContent=e.message;return}
+ if(my!==evNo)return;L.sort((a,b)=>a.d-b.d);const U=[];for(const p of L){const s=U.find(q=>meters([q.x,q.y],[p.x,p.y])<35);if(s){if(s.name!==p.name)s.more=(s.more||0)+1}else U.push(p)}
+ nt.textContent=U.length?(way?'앞으로 지나갈 순서입니다. 누르면 바로 그곳으로 안내합니다.':nav?'가까운 순서(직선거리)입니다. 누르면 바로 그곳으로 안내합니다.':'가까운 순서(직선거리)입니다.'):way?'가는 길 가까이에서 찾지 못했습니다. 내 주변을 눌러 보세요.':'가까운 곳에서 찾지 못했습니다.';
+ for(const p of U.slice(0,30)){const b=document.createElement('button'),s=document.createElement('span'),n=document.createElement('b'),m=document.createElement('small'),d=document.createElement('em'),i=p.info||evInfo(p);b.className='item';b.type='button';n.textContent=p.name+(p.more?` 외 ${p.more}곳`:'');s.append(n);if(i){const q=document.createElement('small');q.className='q';q.textContent=i;s.append(q)}m.textContent=(way&&p.off>30?`길에서 ${Math.round(p.off/10)*10}m · `:'')+p.addr;s.append(m);d.textContent=fmtD(p.d)+(way?' 앞':'');b.append(s,d);b.onclick=()=>evGo({name:p.name,addr:p.addr,x:p.x,y:p.y});box.append(b)}}
+// 안내 중에 고르면 원래 목적지를 기억해 두고 충전소로 바꾼다. 경로를 찾은 뒤에 바꾸므로 실패해도 지금 안내는 계속된다
+async function evGo(p){if(!nav){favTarget=null;$('evl').hidden=true;return choose(p,true)}const n=nav,f=fix;toast('충전소 경로 찾는 중',12000);
+ try{const rs=await fetchRoutes(f.p,p,f.h!=null&&f.v>2?f.h:null,false);if(nav!==n)return;$('evl').hidden=true;if(!n.ev)store.set('resume',n.dest);const sim=n.sim;stop();pv={dest:p,routes:rs,sel:0,real:!sim};start(sim);nav.ev=1;toast('충전소로 안내합니다. 도착하거나 종료하면 원래 목적지로 이어서 갈 수 있습니다.',6000)}catch(e){if(nav===n)toast(e.message,7000)}}
 $('go').onclick=()=>guarded(()=>start(false));$('sim').onclick=()=>start(true);
 function navigate(f){const n=nav,rt=n.rt,win=Math.max(300,f.v*20);
  const dt=n.ft?Math.min(10,Math.max(0,(f.t-n.ft)/1000)):0;n.ft=f.t;let q=snap(rt,f,n.al,dt,n.al-80,n.al+win);const lim=Math.max(40,Math.min(90,f.acc*1.5));
@@ -1624,7 +1922,7 @@ function navigate(f){const n=nav,rt=n.rt,win=Math.max(300,f.v*20);
  if(q.d<=lim){n.al=q.along;n.off=wrong?n.off+1:0;n.snapped=true}else{n.off++;n.snapped=q.d<lim*1.5}
  if(f.acc<100&&n.off>=(wrong&&q.d<=lim?5:3))reroute();
  else if(!n.sim&&Date.now()-n.upd>300000&&rt.len-n.al>2000&&n.off===0)reroute(true);
- if(rt.len-n.al<30||(rt.len-n.al<70&&f.v<1.5&&q.d<60&&!n.sim)){say('목적지에 도착했어요. 수고하셨어요.',3);toast('목적지에 도착했습니다. 안내를 종료합니다',7000);stop();return}
+ if(rt.len-n.al<30||(rt.len-n.al<70&&f.v<1.5&&q.d<60&&!n.sim)){say('목적지에 도착했어요. 수고하셨어요.',3);toast('목적지에 도착했습니다. 안내를 종료합니다',7000);stop(true);return}
  guide(f)}
 async function reroute(quiet){const n=nav,now=Date.now();if(n.busy||now-n.rr<15000||n.sim)return;n.busy=true;n.rr=now;if(!quiet){toast('경로를 벗어나 다시 찾는 중');say('길을 벗어났어요. 다시 찾아볼게요.')}
  try{const f=fix,rs=await fetchRoutes(f.p,n.dest,f.h!=null&&f.v>2?f.h:null,false);if(nav!==n)return;
@@ -1634,13 +1932,13 @@ async function reroute(quiet){const n=nav,now=Date.now();if(n.busy||now-n.rr<150
  catch(e){if(nav===n){n.upd=Date.now()-240000;if(!quiet)toast(e.message)}}finally{n.busy=false}}
 const minor=g=>g.type===0||g.type===301;
 let thenK='';function guide(f){const n=nav,rt=n.rt,next=rt.guides.filter(g=>g.al>n.al+5&&!minor(g)),g=next[0];if(!g)return;const d=g.al-n.al;
- $('dist').textContent=fmtD(d);$('what').textContent=g.type===101?'목적지 도착':brief(g);$('toT').textContent=g.type===101?n.dest.name:cut(g.text)[1];$('toT').hidden=!$('toT').textContent;if(n.arrow!==g.type){n.arrow=g.type;drawArrow(g.type)}
+ $('dist').textContent=fmtD(d);$('what').textContent=g.type===101?'목적지 도착':brief(g);$('toT').textContent=g.type===101?n.dest.name:cut(g.text)[1];$('toT').hidden=!$('toT').textContent;const ak=g.type+'|'+(isRot(g.type)?g.al+'|'+(g.rb?g.rb.n||0:'-'):'');if(isRot(g.type)&&d<1500)rotOf(rt,g);if(n.arrow!==ak){n.arrow=ak;drawArrow(g.type,g)}
  if(countable(g.type)&&d<1500&&!g.sr&&store.get('turnS','road')==='road'){const q=at(rt,g.al).p,m=.004;roadsIn(q[0]-m,q[1]-m,q[0]+m,q[1]+m)} // 회전 지점 주변 도로 자료를 미리 받는다
  const ex=isExit(g.type),od=order(g),near=d<=(ex?600:220),sg=$('sign');sg.classList.toggle('near',near);sg.classList.toggle('exit',ex);if(ex&&d<4000&&!g.glT&&Date.now()-(g.glW||0)>20000)glFind(rt,g);const ro=isRot(g.type)&&d<1500?rotOf(rt,g):null,rn=ro&&ro.n||0,jx=isRot(g.type)?drawRot(g,d):(isJx(g.type)||g.gl)&&drawJx(g,d);if(rn)$('what').textContent=`회전교차로 ${rn}번째 출구`;if(!jx)$('jxW').hidden=true;if(jx)$('roads').hidden=true;else if(ex&&d<=1000)drawExit(g,d);else if(isUO(g.type)&&d<=500)drawUO(g,d);else drawRoads(od,g,d);sg.classList.toggle('big',!$('roads').hidden);
  if(d<=(ex?700:260)){if(n.tg!==g){n.tg=g;vTurn(g)}}else if(n.tg&&n.al>n.tg.al+40){n.tg=null;vTurn(null)}
 if(od)$('what').textContent=(od.n>1?od.n+'번째 길로 ':'이번 길로 ')+brief(g);
  if(n.gid!==g){if(n.gid)drawSkip(rt,null);n.gid=g}
- const h=next[1];$('then').hidden=!h||!$('roads').hidden||!$('jxW').hidden;if(h){const k=h.type+'|'+fmtD(h.al-g.al);if(k!==thenK){thenK=k;const A=$('arrow'),o=A.innerHTML;drawArrow(h.type);$('then').innerHTML=`<small>다음</small><svg viewBox="${A.getAttribute('viewBox')}">${A.innerHTML}</svg><span class="num">${fmtD(h.al-g.al)}</span>`;A.innerHTML=o;fitSvg(A)}}
+ const h=next[1];$('then').hidden=!h||!$('roads').hidden||!$('jxW').hidden;if(h){const k=h.type+'|'+fmtD(h.al-g.al);if(k!==thenK){thenK=k;const A=$('arrow'),o=A.innerHTML;drawArrow(h.type,h);$('then').innerHTML=`<small>다음</small><svg viewBox="${A.getAttribute('viewBox')}">${A.innerHTML}</svg><span class="num">${fmtD(h.al-g.al)}</span>`;A.innerHTML=o;A.classList.toggle('ro',isRot(g.type));fitSvg(A)}}
  // 제공 소요 시간(신호 대기 등 포함)에 맞춰 남은 시간을 비례 조정
  const tot=rt.time[rt.time.length-1]||1,left=(tot-at(rt,n.al).time)/tot*rt.dur;
  $('eta').textContent=clock(left)+' 도착';$('rest').textContent=`${fmtD(rt.len-n.al)} · ${fmtT(left)} 남음`;
@@ -1695,9 +1993,9 @@ setInterval(()=>{gpsPill();if(fix&&Date.now()-fix.t>4000)setFlash(false);if(!$('
 
 /* ---------- 버튼 ---------- */
 $('openSearch').onclick=()=>guarded(()=>openSearch());$('openSet').onclick=()=>guarded(()=>openSheet('settings'));$('gps').onclick=()=>guarded(()=>openSheet('diag'));
-document.querySelectorAll('[data-fav]').forEach(b=>b.onclick=()=>guarded(()=>{const p=store.get('fav.'+b.dataset.fav,null);favTarget=null;p?choose(p,true):openSearch(b.dataset.fav)}));
+showResume();document.querySelectorAll('[data-fav]').forEach(b=>b.onclick=()=>guarded(()=>{const p=store.get('fav.'+b.dataset.fav,null);favTarget=null;p?choose(p,true):openSearch(b.dataset.fav)}));
 document.querySelectorAll('[data-setfav]').forEach(b=>b.onclick=()=>{saveKeys();$('settings').hidden=true;openSearch(b.dataset.setfav)});
-function saveKeys(){store.set('rest',$('kRest').value.trim());store.set('js',$('kJs').value.trim());store.set('voice',$('voice').value);store.set('theme',$('theme').value);store.set('orient',$('orS').value);store.set('navMap',$('nmS').value);store.set('dirS',$('dirSet').value);store.set('facS',$('facS').value);store.set('dirCol',$('dcS').value);store.set('jxS',$('jxSet').value==='off'?'off':'on');if($('jxSet').value!=='off')jxBig($('jxSet').value==='b'?1:0);store.set('tbS',$('tbSet').value);northUp=$('orS').value==='north';store.set('flash',$('flashS').value);store.set('warnS',$('warnS').value);store.set('passS',$('passS').value);store.set('turnS',$('turnS').value);store.set('vname',$('vname').value);store.set('camS',$('camS').value);store.set('bumpS',$('bumpS').value);applyTheme();ori();layout();drawRoute();loadMap();loadVec();loadKakaoSdk()}
+function saveKeys(){store.set('rest',$('kRest').value.trim());store.set('js',$('kJs').value.trim());store.set('voice',$('voice').value);store.set('theme',$('theme').value);store.set('orient',$('orS').value);store.set('navMap',$('nmS').value);store.set('dirS',$('dirSet').value);store.set('facS',$('facS').value);store.set('dirCol',$('dcS').value);store.set('jxS',$('jxSet').value==='off'?'off':'on');if($('jxSet').value!=='off')jxBig($('jxSet').value==='b'?1:0);store.set('tbS',$('tbSet').value);store.set('evS',$('evSet').value);northUp=$('orS').value==='north';store.set('flash',$('flashS').value);store.set('warnS',$('warnS').value);store.set('passS',$('passS').value);store.set('turnS',$('turnS').value);store.set('vname',$('vname').value);store.set('camS',$('camS').value);store.set('bumpS',$('bumpS').value);applyTheme();ori();layout();drawRoute();loadMap();loadVec();loadKakaoSdk()}
 $('save').onclick=()=>{saveKeys();$('settings').hidden=true;toast('저장했습니다')};
 const sndTest=f=>()=>{const old=store.get('voice','on');f(old);$('sndNote').textContent='재생 중';setTimeout(()=>$('sndNote').textContent='결과: '+sndLog,3400)};
 $('testSound').onclick=sndTest(old=>{store.set('voice','on');const o=store.get('vname','');store.set('vname',$('vname').value);say('세 번째 길로 우회전하세요. 앞에 두 개는 지나가세요.',2,true);store.set('vname',o);store.set('voice',old)});$('tWarn').onclick=()=>playFx('warn');$('tPass').onclick=()=>playFx('pass');$('testBeep').onclick=sndTest(()=>beep(3));
