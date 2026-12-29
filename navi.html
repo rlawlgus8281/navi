@@ -140,6 +140,7 @@ dt{color:var(--sub)}dd{margin:0;text-align:right;overflow-wrap:anywhere}
   <label for="camS">단속카메라</label><select id="camS"><option value="on">화면과 소리</option><option value="show">화면만</option><option value="off">끄기</option></select>
   <label for="bumpS">과속방지턱</label><select id="bumpS"><option value="on">화면과 소리</option><option value="show">화면만</option><option value="off">끄기</option></select>
   <p class="note" id="hazSrc"></p>
+  <label for="view">지도 보기</label><select id="view"><option value="2d">2D (평면)</option><option value="3d">3D (입체)</option></select>
   <label for="theme">화면</label><select id="theme"><option value="auto">자동 (18시~7시 어둡게)</option><option value="day">밝게</option><option value="night">어둡게</option></select>
   <label>즐겨찾기</label><div class="two"><button class="btn" data-setfav="home">집 지정</button><button class="btn" data-setfav="work">회사 지정</button></div>
   <div class="two"><button id="save" class="btn main">저장</button><button id="testSound" class="btn">소리 확인</button></div>
@@ -276,14 +277,16 @@ function hazards(f){const n=nav,el=$('haz'),cs=store.get('camS','on'),bs=store.g
 /* ---------- 지도 ---------- */
 let map=null,mapReady=false,carMk,pinMk,styleNo=0;
 const blank=n=>({version:8,sources:{},layers:[{id:'bg',type:'background',paint:{'background-color':n?'#17201c':'#e6ebe8'}}]});
+const is2d=()=>store.get('view','2d')==='2d';
 const isNight=()=>{const t=store.get('theme','auto'),h=new Date().getHours();return t==='night'||(t==='auto'&&(h>=18||h<7))};
-let nightNow=null;
+let nightNow=null,viewNow=null;
 async function loadStyle(night){const urls=night?['dark','liberty']:['liberty'];
  for(const u of urls){try{const r=await fetch('https://tiles.openfreemap.org/styles/'+u);if(!r.ok)continue;const s=await r.json();
   for(const l of s.layers||[])if(l.type==='symbol'&&l.layout&&JSON.stringify(l.layout['text-field']||'').includes('name'))l.layout['text-field']=['coalesce',['get','name:ko'],['get','name']];
+  if(is2d())for(const l of s.layers||[])if(l.type==='fill-extrusion')l.paint={...l.paint,'fill-extrusion-height':0,'fill-extrusion-base':0};
   return s}catch(e){}}
  toast('배경 지도를 불러오지 못했습니다. 경로와 안내는 계속 쓸 수 있습니다');return blank(night)}
-async function applyTheme(){const n=isNight();document.body.classList.toggle('night',n);if(!map||nightNow===n)return;nightNow=n;const my=++styleNo,s=await loadStyle(n);if(my!==styleNo)return;
+async function applyTheme(){const n=isNight();document.body.classList.toggle('night',n);if(!map||(nightNow===n&&viewNow===is2d()))return;nightNow=n;viewNow=is2d();map.touchPitch[is2d()?'disable':'enable']();map.dragRotate.enable();map.setMaxPitch(is2d()?0:60);const my=++styleNo,s=await loadStyle(n);if(my!==styleNo)return;
  mapReady=false;map.setStyle(s,{diff:false});map.once('style.load',()=>{mapReady=true;addLayers();drawRoute()})}
 function addLayers(){if(map.getSource('route'))return;const e={type:'FeatureCollection',features:[]};
  map.addSource('alts',{type:'geojson',data:e});map.addSource('route',{type:'geojson',data:e});map.addSource('haz',{type:'geojson',data:e});
@@ -348,14 +351,29 @@ function diagRows(){const g=st.gaps.slice().sort((a,b)=>a-b),a=st.acc,koV=voices
  const sec=v=>(v/1000).toFixed(1)+'초';
  return[['위치 수신',st.n+'회'],['측정 시간',st.t0?Math.round((st.last-st.t0)/1000)+'초':'없음'],['갱신 간격 (평균)',g.length?sec(avg(g)):'없음'],['갱신 간격 (최대)',g.length?sec(g[g.length-1]):'없음'],
  ['오차 (평균)',a.length?Math.round(avg(a))+'m':'없음'],['오차 (최대)',a.length?Math.round(Math.max(...a))+'m':'없음'],['위치 튐',st.jump+'회'],['속도 제공',st.n?Math.round(st.spd/st.n*100)+'%':'없음'],['방향 제공',st.n?Math.round(st.head/st.n*100)+'%':'없음'],
- ['한국어 음성',koV?'있음':'없음 (알림음 사용)'],['지도 표시',map?'가능':'불가'],['단속 자료',hazState],['화면 크기',innerWidth+' x '+innerHeight],['오류',geoErr||'없음'],['브라우저',navigator.userAgent]]}
+ ['한국어 음성',koV?'있음':'없음 (알림음 사용)'],['지도 표시',map?'가능':'불가'],['단속 자료',hazState],['최근 소리',sndLog],['버전','3 (소리 수정, 2D)'],['화면 크기',innerWidth+' x '+innerHeight],['오류',geoErr||'없음'],['브라우저',navigator.userAgent]]}
 function drawDiag(){const l=$('diagList');l.textContent='';for(const[k,v]of diagRows()){const a=document.createElement('dt'),b=document.createElement('dd');a.textContent=k;b.textContent=v;l.append(a,b)}}
 
 /* ---------- 소리 ---------- */
 let ac;const voices=()=>window.speechSynthesis?speechSynthesis.getVoices().filter(v=>/^ko/i.test(v.lang)):[];
-function beep(n=1){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();for(let i=0;i<n;i++){const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.22;o.frequency.value=880;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.35,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.18);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.2)}}catch(e){}}
-function say(text,n=1){const m=store.get('voice','on');if(m==='off')return;const v=voices();if(m==='beep'||!v.length){beep(n);lastSay=Date.now();return}
- try{lastSay=Date.now();speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='ko-KR';u.voice=v[0];u.rate=1.05;speechSynthesis.speak(u)}catch(e){beep(n)}}
+let sndLog='아직 없음',unlocked=false,curU=null;
+// 아이폰: 무음 스위치와 무관하게 재생하도록 요청하고, 첫 터치 때 소리와 음성을 미리 허용받는다
+function audioOn(){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+ try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume().catch(()=>{})}catch(e){}}
+function unlock(){audioOn();if(unlocked)return;unlocked=true;
+ try{if(ac){const s=ac.createBufferSource();s.buffer=ac.createBuffer(1,1,22050);s.connect(ac.destination);s.start(0)}}catch(e){}
+ try{if(window.speechSynthesis&&!speechSynthesis.speaking){const u=new SpeechSynthesisUtterance(' ');u.volume=0;u.lang='ko-KR';speechSynthesis.speak(u)}}catch(e){}}
+['touchend','click'].forEach(k=>document.addEventListener(k,unlock,{capture:true,passive:true}));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&unlocked)audioOn()});
+function beep(n=1){try{audioOn();const go=()=>{for(let i=0;i<n;i++){const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+.03+i*.22;o.frequency.value=880;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.5,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.18);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.2)}sndLog='알림음 재생'};
+ if(ac.state==='running')go();else ac.resume().then(go,()=>{sndLog='알림음 막힘'})}catch(e){sndLog='알림음 오류'}}
+function say(text,n=1){const m=store.get('voice','on');if(m==='off'){sndLog='소리 끔';return}lastSay=Date.now();const v=voices();
+ if(m==='beep'||!window.speechSynthesis){beep(n);return}
+ try{const S=speechSynthesis,busy=S.speaking||S.pending,u=new SpeechSynthesisUtterance(text);curU=u;u.lang='ko-KR';if(v.length)u.voice=v[0];u.rate=1.05;u.volume=1;let ok=false;
+  u.onstart=()=>{ok=true;sndLog='음성 재생'};u.onerror=e=>{if(curU===u&&!ok&&e.error!=='canceled'&&e.error!=='interrupted'){ok=true;sndLog='음성 오류: '+e.error;beep(n)}};
+  const go=()=>{if(curU!==u)return;try{S.resume()}catch(e){}S.speak(u)};
+  if(busy){S.cancel();setTimeout(go,80)}else go(); // 취소 직후 바로 말하면 사파리가 무시하는 경우가 있다
+  setTimeout(()=>{if(curU===u&&!ok){ok=true;sndLog='음성 응답 없음, 알림음으로 대체';S.cancel();beep(n)}},2000)}catch(e){sndLog='음성 오류';beep(n)}}
 const spoken=m=>m>=1000?(Math.round(m/100)/10)+'킬로미터':Math.max(50,Math.round(m/50)*50)+'미터';
 
 /* ---------- 화살표 ---------- */
@@ -375,7 +393,7 @@ let guardFn=null,passUntil=0;
 function guarded(fn){if(moving()&&Date.now()>passUntil){guardFn=fn;$('guard').hidden=false}else fn()}
 $('guardNo').onclick=()=>{$('guard').hidden=true;guardFn=null};
 $('guardYes').onclick=()=>{$('guard').hidden=true;passUntil=Date.now()+120000;const f=guardFn;guardFn=null;f&&f()};
-function openSheet(id){$(id).hidden=false;if(id==='settings'){$('kRest').value=store.get('rest','');$('kJs').value=store.get('js','');$('voice').value=store.get('voice','on');$('theme').value=store.get('theme','auto');$('camS').value=store.get('camS','on');$('bumpS').value=store.get('bumpS','on')}if(id==='diag')drawDiag()}
+function openSheet(id){$(id).hidden=false;if(id==='settings'){$('kRest').value=store.get('rest','');$('kJs').value=store.get('js','');$('voice').value=store.get('voice','on');$('theme').value=store.get('theme','auto');$('view').value=store.get('view','2d');$('camS').value=store.get('camS','on');$('bumpS').value=store.get('bumpS','on')}if(id==='diag')drawDiag()}
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>{$(b.dataset.close).hidden=true;favTarget=null});
 function openSearch(t){favTarget=t||null;$('schTitle').textContent=t==='home'?'집 지정':t==='work'?'회사 지정':'목적지 검색';$('q').value='';$('search').hidden=false;showRecent();$('q').focus()}
 function showRecent(){const r=store.get('recent',[]);$('schNote').textContent=r.length?'최근 목적지':'장소 이름이나 주소를 입력하세요. 지도를 길게 눌러도 됩니다.';listPlaces(r)}
@@ -444,7 +462,7 @@ function frame(t){requestAnimationFrame(frame);if(t-lastF<50||!map||!fix)return;
  carMk.setLngLat(p).setRotation(h);if(!carMk._on){carMk.addTo(map);carMk._on=1}
  if(nav){if(!follow&&Date.now()-freeAt>15000)recenter();if(follow){const v=fix.v*3.6,g=nav.rt.guides.find(g=>g.al>nav.al+5&&!minor(g)),near=g&&g.al-nav.al<200;
    const z=near?17.2:v<40?16.8:v<70?16.1:v<95?15.3:14.6;cam.z+=(z-cam.z)*Math.min(1,dt*.9);cam.h=(cam.h+angDiff(cam.h,northUp?0:h)*Math.min(1,dt*3)+360)%360;
-   const wide=innerWidth>=900||(innerWidth>innerHeight&&innerHeight<520);map.jumpTo({center:p,zoom:cam.z,bearing:cam.h,pitch:northUp?0:48,padding:{top:northUp?0:innerHeight*.38,bottom:0,left:wide?Math.min(430,innerWidth*.44):0,right:0}})}}
+   const wide=innerWidth>=900||(innerWidth>innerHeight&&innerHeight<520);map.jumpTo({center:p,zoom:cam.z,bearing:cam.h,pitch:northUp||is2d()?0:48,padding:{top:northUp?0:innerHeight*.38,bottom:0,left:wide?Math.min(430,innerWidth*.44):0,right:0}})}}
  else if(!centered&&!pv){centered=true;recenter()}}
 requestAnimationFrame(frame);
 setInterval(()=>{gpsPill();if(!$('diag').hidden)drawDiag()},1000);setInterval(applyTheme,60000);
@@ -453,9 +471,9 @@ setInterval(()=>{gpsPill();if(!$('diag').hidden)drawDiag()},1000);setInterval(ap
 $('openSearch').onclick=()=>guarded(()=>openSearch());$('openSet').onclick=()=>guarded(()=>openSheet('settings'));$('gps').onclick=()=>guarded(()=>openSheet('diag'));
 document.querySelectorAll('[data-fav]').forEach(b=>b.onclick=()=>guarded(()=>{const p=store.get('fav.'+b.dataset.fav,null);favTarget=null;p?choose(p,true):openSearch(b.dataset.fav)}));
 document.querySelectorAll('[data-setfav]').forEach(b=>b.onclick=()=>{saveKeys();$('settings').hidden=true;openSearch(b.dataset.setfav)});
-function saveKeys(){store.set('rest',$('kRest').value.trim());store.set('js',$('kJs').value.trim());store.set('voice',$('voice').value);store.set('theme',$('theme').value);store.set('camS',$('camS').value);store.set('bumpS',$('bumpS').value);drawRoute();applyTheme();loadKakaoSdk()}
+function saveKeys(){store.set('rest',$('kRest').value.trim());store.set('js',$('kJs').value.trim());store.set('voice',$('voice').value);store.set('theme',$('theme').value);store.set('view',$('view').value);store.set('camS',$('camS').value);store.set('bumpS',$('bumpS').value);drawRoute();applyTheme();loadKakaoSdk()}
 $('save').onclick=()=>{saveKeys();$('settings').hidden=true;toast('저장했습니다')};
-$('testSound').onclick=()=>{store.set('voice',$('voice').value);say('300미터 앞 우회전입니다',2);if($('voice').value==='on'&&!voices().length)toast('이 기기에 한국어 음성이 없어 알림음으로 안내합니다')};
+$('testSound').onclick=()=>{unlock();store.set('voice',$('voice').value);say('300미터 앞 우회전입니다',2);setTimeout(()=>toast('소리 상태: '+sndLog),2600)};
 let wipeArm=0;$('wipe').onclick=()=>{if(Date.now()-wipeArm>5000){wipeArm=Date.now();$('wipe').textContent='한 번 더 누르면 지워집니다';setTimeout(()=>$('wipe').textContent='키와 목적지 모두 지우기',5000);return}store.wipe();openSheet('settings');toast('모두 지웠습니다')};
 $('copyDiag').onclick=async()=>{const t=diagRows().map(r=>r.join(': ')).join('\n');try{await navigator.clipboard.writeText(t);toast('복사했습니다')}catch(e){toast('복사가 막혀 있습니다. 화면을 사진으로 남겨 주세요')}};
 $('resetDiag').onclick=()=>{resetStats();drawDiag()};
