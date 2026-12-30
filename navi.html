@@ -333,7 +333,7 @@ body.sh #top.hz{width:376px;padding:3px 10px 3px 2px}body.sh #top #haz{flex-dire
 #pvH button{width:46px;height:46px;flex:none;display:grid;place-items:center;border-radius:12px;color:var(--ink)}#oFav[aria-pressed=true]{color:#f0a500}#oFav[aria-pressed=true] path{fill:currentColor}
 #prio,#opts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 0 6px;padding:0;overflow:visible}#prio button,#opts button{padding:0 2px;font-size:15px;white-space:nowrap;min-height:44px}
 #prio{gap:0;background:var(--bg);border-radius:12px;padding:3px}#prio button{border:0;border-radius:10px;min-height:40px;background:none;color:var(--sub)}#prio button[aria-pressed=true]{background:var(--card);color:var(--accent);box-shadow:0 1px 4px rgba(0,0,0,.18)}
-#opts{margin-bottom:10px}
+#opts{margin-bottom:10px;grid-template-columns:repeat(3,minmax(0,1fr))}
 #routes .route{display:grid;grid-template-columns:auto 1fr;align-items:baseline;gap:2px 10px}#routes .route b{font-size:23px}#routes .route em{font-style:normal;font-weight:700;font-size:15px;white-space:nowrap}#routes .route small{grid-column:1/-1;margin:0;font-size:14px;line-height:1.35}
 #routes:not(.one) .route{flex:1 0 168px;grid-template-columns:1fr}#routes:not(.one) .route em{font-size:14px}
 #routes.one .route{padding:11px 14px}#routes.one .route b{font-size:28px}#routes.one .route em{font-size:18px;text-align:right}
@@ -393,7 +393,7 @@ body.sh #top.hz{width:376px;padding:3px 10px 3px 2px}body.sh #top #haz{flex-dire
 <section id="preview" class="panel" hidden>
   <div id="pvH"><div><h3 id="pvName"></h3><p id="pvA"></p></div><button id="oFav" aria-label="즐겨찾기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 4 2.5 5.1 5.6.8-4 4 .9 5.6-5-2.7-5 2.7.9-5.6-4-4 5.6-.8Z"/></svg></button><button id="pvClose" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
   <div class="chips" id="prio"><button data-p="RECOMMEND">추천</button><button data-p="TIME">최단시간</button><button data-p="DISTANCE">최단거리</button><button data-p="BIG">큰길우선</button></div>
-  <div class="chips" id="opts"><button id="oToll">유료 제외</button><button id="oHi">하이패스</button><button id="oVia">+ 경유지</button><button id="oPark">주차장</button></div>
+  <div class="chips" id="opts"><button id="oToll">유료도로 제외</button><button id="oVia">+ 경유지</button><button id="oPark">근처 주차장</button></div>
   <div id="routes"></div><p id="pvNote" class="note" hidden></p>
   <div id="batR"><label for="batI">지금 <b id="batP"></b></label><input id="batI" type="range" min="1" max="100" step="1" aria-label="지금 배터리 퍼센트"><span id="batO"></span></div><p id="batN"></p>
   <div id="pvB"><button id="go" class="btn main">안내 시작</button><button id="sim" class="btn">모의주행</button><button id="kakao" class="btn">카카오내비로 열기</button></div>
@@ -445,6 +445,7 @@ body.sh #top.hz{width:376px;padding:3px 10px 3px 2px}body.sh #top #haz{flex-dire
   <label for="jxSet">진입·출구·회전교차로 그림</label><select id="jxSet"><option value="s">작은 창</option><option value="b">큰 창</option><option value="off">끄기 (간단한 그림)</option></select>
 
   <p class="note">회전교차로는 오픈스트리트맵의 실제 도로 모양으로 그립니다. 출구·진입과 지하차도·고가도로는 알아보기 쉽게 정해 둔 모양이라 차로 수와 주변 모습이 실제와 다를 수 있습니다.</p>
+  <label for="hiS">하이패스 단말기</label><select id="hiS"><option value="off">없음</option><option value="on">있음</option></select>
   <label for="evSet">고속도로 전기차 충전소</label><select id="evSet"><option value="on">화면과 소리</option><option value="show">화면만</option><option value="off">끄기</option></select>
   <p class="note">급속 대수는 한국도로공사 자료(2026년 7월 말), NACS 대수는 한국환경공단 자료(2026년 12월)입니다. NACS가 안 나와도 없다는 뜻은 아닙니다. 빈 자리나 고장 여부는 나오지 않습니다.</p>
   <div class="two"><button class="btn" id="diagB" type="button">위치 상태 보기</button><button class="btn" id="chkB" type="button">경로 자동 점검</button></div>
@@ -510,7 +511,7 @@ body.sh #top.hz{width:376px;padding:3px 10px 3px 2px}body.sh #top #haz{flex-dire
 
 <script>
 'use strict';
-const VER=66;
+const VER=67;
 const $=id=>document.getElementById(id);
 let fix=null,nav=null,pv=null;
 // 오류 기록: 키와 주소는 지우고 짧게 남긴다 (위치 상태 화면에서 확인)
@@ -1268,7 +1269,7 @@ function diagRows(){const g=st.gaps.slice().sort((a,b)=>a-b),a=st.acc,koV=voices
  const sec=v=>(v/1000).toFixed(1)+'초';
  return[['위치 수신',st.n+'회'],['측정 시간',st.t0?Math.round((st.last-st.t0)/1000)+'초':'없음'],['갱신 간격 (평균)',g.length?sec(avg(g)):'없음'],['갱신 간격 (최대)',g.length?sec(g[g.length-1]):'없음'],
  ['오차 (평균)',a.length?Math.round(avg(a))+'m':'없음'],['오차 (최대)',a.length?Math.round(Math.max(...a))+'m':'없음'],['위치 튐',st.jump+'회'],['속도 제공',st.n?Math.round(st.spd/st.n*100)+'%':'없음'],['방향 제공',st.n?Math.round(st.head/st.n*100)+'%':'없음'],
- ['한국어 음성',koV?'있음':'없음 (알림음 사용)'],['지도 표시',mapReady?'가능':'불가'],['안내 지도',vBad?'카카오맵 ('+vBad+')':vec()?'회전 지도':store.get('navMap','vec')==='vec'?'회전 지도 준비 안 됨 (카카오맵 사용)':'카카오맵'],['안내 상태',nav?`${nav.sim?'모의주행':'안내'} ${Math.round(nav.al)}m / 화면 ${Math.round(nav.show)}m / 따라가기 ${follow?'켜짐':'꺼짐'}`:'없음'],['오류 기록',errN+'회: '+errLog],['단속 자료',hazState],['경로의 충전소',nav?(nav.rt.evN==null?'찾는 중이거나 고속도로 없음':nav.rt.evN+'곳'):'안내 중 아님'],['최근 소리',sndLog],['무음 무시 설정',navigator.audioSession?navigator.audioSession.type:'지원 안 함'],['버전',VER+' (첫 화면과 경로 화면 편하게)'],['화면 크기',innerWidth+' x '+innerHeight],['오류',geoErr||'없음'],['브라우저',navigator.userAgent]]}
+ ['한국어 음성',koV?'있음':'없음 (알림음 사용)'],['지도 표시',mapReady?'가능':'불가'],['안내 지도',vBad?'카카오맵 ('+vBad+')':vec()?'회전 지도':store.get('navMap','vec')==='vec'?'회전 지도 준비 안 됨 (카카오맵 사용)':'카카오맵'],['안내 상태',nav?`${nav.sim?'모의주행':'안내'} ${Math.round(nav.al)}m / 화면 ${Math.round(nav.show)}m / 따라가기 ${follow?'켜짐':'꺼짐'}`:'없음'],['오류 기록',errN+'회: '+errLog],['단속 자료',hazState],['경로의 충전소',nav?(nav.rt.evN==null?'찾는 중이거나 고속도로 없음':nav.rt.evN+'곳'):'안내 중 아님'],['최근 소리',sndLog],['무음 무시 설정',navigator.audioSession?navigator.audioSession.type:'지원 안 함'],['버전',VER+' (하이패스를 설정으로 옮김)'],['화면 크기',innerWidth+' x '+innerHeight],['오류',geoErr||'없음'],['브라우저',navigator.userAgent]]}
 function drawDiag(){const l=$('diagList');l.textContent='';for(const[k,v]of diagRows()){const a=document.createElement('dt'),b=document.createElement('dd');a.textContent=k;b.textContent=v;l.append(a,b)}}
 
 /* ---------- 소리 ---------- */
@@ -1355,7 +1356,7 @@ let guardFn=null,passUntil=0;
 function guarded(fn){if(moving()&&Date.now()>passUntil){guardFn=fn;$('guard').hidden=false}else fn()}
 $('guardNo').onclick=()=>{$('guard').hidden=true;guardFn=null};
 $('guardYes').onclick=()=>{$('guard').hidden=true;passUntil=Date.now()+120000;const f=guardFn;guardFn=null;f&&f()};
-function openSheet(id){$(id).hidden=false;$(id).scrollTop=0;if(id==='settings'){$('kRest').value=store.get('rest','');$('kJs').value=store.get('js','');$('voice').value=store.get('voice','on');$('theme').value=store.get('theme','night');$('orS').value=store.get('orient','head');$('nmS').value=store.get('navMap','vec');$('dirSet').value=store.get('dirS','on');$('facS').value=store.get('facS','on');$('dcS').value=store.get('dirCol','y');$('jxSet').value=store.get('jxS','on')==='off'?'off':store.get('jxBig',0)?'b':'s';$('tbSet').value=store.get('tbS','on');$('batSet').value=store.get('batS','on');$('topSet').value=store.get('topS','on');$('carSet').value=store.get('car','rwd');{const k=store.get('batk',1),my=batMy();$('batKN').textContent=my?`지금은 ${my.src} 시트의 최근 주행 ${my.n}번(${my.km}km) 평균인 1km당 ${my.r.toFixed(2)}%로 계산합니다.`:k===1?'':`지금은 인증값보다 ${Math.abs(Math.round((k-1)*100))}% ${k>1?'더':'덜'} 쓰는 것으로 계산합니다.`}$('overP').value=String(store.get('overP',0));overNote();$('evSet').value=store.get('evS','on');$('flashS').value=store.get('flash','on');$('warnS').value=store.get('warnS','on');$('passS').value=store.get('passS','on');$('myOrigin').textContent=location.origin;$('turnS').value=store.get('turnS','road');fillVoices();$('camS').value=store.get('camS','on');$('bumpS').value=store.get('bumpS','on')}if(id==='diag')drawDiag()}
+function openSheet(id){$(id).hidden=false;$(id).scrollTop=0;if(id==='settings'){$('hiS').value=opt().hi?'on':'off';$('kRest').value=store.get('rest','');$('kJs').value=store.get('js','');$('voice').value=store.get('voice','on');$('theme').value=store.get('theme','night');$('orS').value=store.get('orient','head');$('nmS').value=store.get('navMap','vec');$('dirSet').value=store.get('dirS','on');$('facS').value=store.get('facS','on');$('dcS').value=store.get('dirCol','y');$('jxSet').value=store.get('jxS','on')==='off'?'off':store.get('jxBig',0)?'b':'s';$('tbSet').value=store.get('tbS','on');$('batSet').value=store.get('batS','on');$('topSet').value=store.get('topS','on');$('carSet').value=store.get('car','rwd');{const k=store.get('batk',1),my=batMy();$('batKN').textContent=my?`지금은 ${my.src} 시트의 최근 주행 ${my.n}번(${my.km}km) 평균인 1km당 ${my.r.toFixed(2)}%로 계산합니다.`:k===1?'':`지금은 인증값보다 ${Math.abs(Math.round((k-1)*100))}% ${k>1?'더':'덜'} 쓰는 것으로 계산합니다.`}$('overP').value=String(store.get('overP',0));overNote();$('evSet').value=store.get('evS','on');$('flashS').value=store.get('flash','on');$('warnS').value=store.get('warnS','on');$('passS').value=store.get('passS','on');$('myOrigin').textContent=location.origin;$('turnS').value=store.get('turnS','road');fillVoices();$('camS').value=store.get('camS','on');$('bumpS').value=store.get('bumpS','on')}if(id==='diag')drawDiag()}
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>{$(b.dataset.close).hidden=true;favTarget=null});
 // 자주 가는 장소: 홈 화면 단추, 이름 붙이기, 순서 바꾸기. label이 부르는 이름이다
 const favName=p=>p.label||p.name||'이름 없는 곳',favGo=p=>choose({name:favName(p),addr:p.addr||p.name||'',x:p.x,y:p.y},'send'),favSet=l=>{store.set('favs',l);favDraw()};
@@ -1387,13 +1388,13 @@ async function loadRoutes(p){if(navigator.geolocation&&(!fix||Date.now()-fix.t>1
  toast('경로 찾는 중',12000);
  try{const rs=await fetchRoutes(from,p,real&&fix.v>2?fix.h:null,!viaNow,viaNow);if(my!==reqNo)return;$('toast').hidden=true;$('search').hidden=true;pv={dest:p,routes:rs,sel:0,real,via:viaNow};showPreview()}
  catch(e){if(my===reqNo){toast(e.message,7000);$('schNote').textContent=e.message;if(pv)chips()}}}
-function chips(){const o=opt();document.querySelectorAll('#prio button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===o.p));$('oToll').setAttribute('aria-pressed',!!o.toll);$('oHi').setAttribute('aria-pressed',!!o.hi);const f=isFav(pv.dest);$('oFav').setAttribute('aria-pressed',f);$('oFav').setAttribute('aria-label',f?'즐겨찾기에서 빼기':'즐겨찾기에 넣기');$('oVia').setAttribute('aria-pressed',!!viaNow);$('oVia').textContent=viaNow?'경유지 빼기':'+ 경유지';const[a,b]=nmCut(pv.dest.name),sub=b||(pv.dest.addr&&pv.dest.addr!==pv.dest.name?pv.dest.addr:'');$('pvName').textContent=a;$('pvA').textContent=(viaNow?`경유: ${nmCut(viaNow.name||'고른 곳')[0]}`+(sub?' · ':''):'')+sub}
+function chips(){const o=opt();document.querySelectorAll('#prio button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===o.p));$('oToll').setAttribute('aria-pressed',!!o.toll);const f=isFav(pv.dest);$('oFav').setAttribute('aria-pressed',f);$('oFav').setAttribute('aria-label',f?'즐겨찾기에서 빼기':'즐겨찾기에 넣기');$('oVia').setAttribute('aria-pressed',!!viaNow);$('oVia').textContent=viaNow?'경유지 빼기':'+ 경유지';const[a,b]=nmCut(pv.dest.name),sub=b||(pv.dest.addr&&pv.dest.addr!==pv.dest.name?pv.dest.addr:'');$('pvName').textContent=a;$('pvA').textContent=(viaNow?`경유: ${nmCut(viaNow.name||'고른 곳')[0]}`+(sub?' · ':''):'')+sub}
 // 주소로 된 이름은 길 이름을 크게, 시·군·구는 작게 나눈다
 function nmCut(n){const m=/^((?:서울|부산|대구|인천|광주|대전|울산|세종|경기|강원|충북|충남|전북|전남|경북|경남|제주)\S*\s+(?:\S+[시군구]\s+){0,2})(\S.*)$/.exec(n||'');return m?[m[2],m[1].trim()]:[n||'','']}
 const same=(a,b)=>Math.abs(a.x-b.x)<1e-6&&Math.abs(a.y-b.y)<1e-6,isFav=p=>store.get('favs',[]).some(q=>same(p,q));
 function setOpt(c){store.set('opt',{...opt(),...c});chips();loadRoutes(pv.dest)}
 document.querySelectorAll('#prio button').forEach(b=>b.onclick=()=>setOpt({p:b.dataset.p}));
-$('oToll').onclick=()=>setOpt({toll:!opt().toll});$('oHi').onclick=()=>setOpt({hi:!opt().hi});
+$('oToll').onclick=()=>setOpt({toll:!opt().toll});$('hiS').onchange=()=>{store.set('opt',{...opt(),hi:$('hiS').value==='on'});if(pv)loadRoutes(pv.dest)};
 $('oFav').onclick=()=>{const p=pv.dest;if(!isFav(p))return favEdit(p);favSet(store.get('favs',[]).filter(q=>!same(p,q)));chips();toast('즐겨찾기에서 뺐습니다')};
 function showPreview(){$('home').hidden=true;$('preview').hidden=false;$('side').hidden=!isWide();chips();const b=$('routes');b.textContent='';
  pv.routes.forEach((r,i)=>{const x=document.createElement('button');x.className='route num';x.setAttribute('aria-pressed',i===pv.sel);const t=document.createElement('b'),s=document.createElement('small');const ar=document.createElement('em'),k=store.get('camS','on')==='off'?0:hazOf(r).filter(q=>q.k!==9).length;t.textContent=fmtT(r.dur);ar.textContent=clock(r.dur)+' 도착';s.textContent=[fmtD(r.dist),r.toll?'통행료 '+r.toll.toLocaleString()+'원':'통행료 없음',k?`단속 ${k}곳`:''].filter(Boolean).join(' · ');b.classList.toggle('one',pv.routes.length===1);x.append(t,ar,s);x.onclick=()=>{pv.sel=i;showPreview()};b.append(x)});
