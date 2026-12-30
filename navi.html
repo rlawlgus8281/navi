@@ -479,7 +479,7 @@ body.sh #top.hz{width:376px;padding:3px 10px 3px 2px}body.sh #top #haz{flex-dire
 
 <script>
 'use strict';
-const VER=58;
+const VER=59;
 const $=id=>document.getElementById(id);
 let fix=null,nav=null,pv=null;
 // 오류 기록: 키와 주소는 지우고 짧게 남긴다 (위치 상태 화면에서 확인)
@@ -633,7 +633,7 @@ function hazards_(f){const n=nav,el=$('haz'),cs=store.get('camS','on'),bs=store.
  el.hidden=!o;if(!lim&&sec)lim=sec.lim;const now_=Math.round(kmh),pct=+store.get('overP',0),near_=cd<=reach||sec,fast=lim&&now_>lim*(1+pct/100)+1e-6&&near_;$('speed').classList.toggle('mid',!!(lim&&now_>lim&&near_&&!fast));over=over||fast;setFlash(!!fast,lim,Math.round(kmh));
  if(o){const hk=(o.b?'b':'c')+o.l;if(hk!==hazK){hazK=hk;if(o.b)$('hazLim').innerHTML='<svg viewBox="0 0 60 54"><path d="M30 4 57 50H3Z" fill="#ffd21f" stroke="#ffd21f" stroke-width="6" stroke-linejoin="round"/><path d="M13 44H20C24 44 25 32 30 32S36 44 40 44H47" fill="none" stroke="#1b1e22" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>';else $('hazLim').textContent=o.l}$('hazLim').className=o.b?'bump num':'num';$('hazLim').style.fontSize=isNaN(o.l)?'16px':'';$('hazD').textContent=o.d;{const t=o.t.replace('어린이보호구역','어린이구역');$('hazT').textContent=$('top').hidden?t:/어린이/.test(t)?'어린이구역':/보호/.test(t)?'보호구역':/방지턱/.test(t)?'방지턱':/·/.test(t)?'신호·과속':t};el.classList.toggle('over',!!over&&!o.b);
   }
- if(cs==='on'&&cam){const step=fast_?(cd<=800?800:0):cd>200&&cd<=500?500:cd<=200?200:0;const nx=n.rt.guides.find(g=>g.al>n.al+5&&!minor(g)),busy=nx&&cd>230&&nx.al<cam.al&&nx.al-n.al<Math.max(110,f.v*8)&&!nx.ls;if(step&&!cam.said[step]&&cd>40&&!busy&&quiet()){cam.said[step]=1;const rp=step===200&&cam.sd&&cam.sd-cd<190&&(!cam.lim||kmh<=cam.lim+2);if(!rp)cam.sd=cd;if(!rp)say(`${spoken(cd)} 앞에 ${hazName(cam)} 카메라가 있어요.${cam.lim?` 제한속도는 ${cam.lim}이에요.`:''}`,2)}}
+ if(cs==='on'&&cam){const step=fast_?(cd<=800?800:0):cd>200&&cd<=500?500:cd<=200?200:0;const nx=n.rt.guides.find(g=>g.al>n.al+5&&!minor(g)&&!g.ls),busy=nx&&cd>230&&nx.al<cam.al&&nx.al-n.al<Math.max(110,f.v*8);if(step&&!cam.said[step]&&cd>40&&!busy&&quiet()){cam.said[step]=1;const rp=step===200&&cam.sd&&cam.sd-cd<190&&(!cam.lim||kmh<=cam.lim+2);if(!rp)cam.sd=cd;if(!rp)say(`${spoken(cd)} 앞에 ${hazName(cam)} 카메라가 있어요.${cam.lim?` 제한속도는 ${cam.lim}이에요.`:''}`,2)}}
  if(cam&&cd<=reach)cam.armed=1;
  if(cs==='on')for(const c of L)if(c.armed&&!c.passed&&c.k!==9&&n.al>=c.al){c.passed=1;if(n.al-c.al<80&&store.get('passS','on')==='on')playFx('pass')}
  if(bs==='on'&&bp&&!bp.said[1]&&bd<=150&&bd>20&&kmh>25&&quiet()){bp.said[1]=1;say(bp.n>1?'곧 방지턱이 연달아 있어요.':'곧 방지턱이에요.',1)}}
