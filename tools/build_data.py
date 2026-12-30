@@ -6,6 +6,7 @@
 파일 이름이 아니라 열 제목으로 종류를 알아보므로 이름은 아무래도 좋다.
   단속카메라 + 과속방지턱        -> safety.json
   노면색깔유도선 + 휴게소 충전기  -> road.json
+  영업소별 하이패스차로 운영현황  -> hipass.json
   표준노드링크 zip               -> spd/*.bin (도로별 제한속도와 차로 수)
 """
 import argparse,csv,collections as C,glob,io,json,math,os,re,shutil,struct,sys,tempfile,zipfile
@@ -19,7 +20,7 @@ def head(f):
     b=open(f,'rb').read(4000).split(b'\n')[0]
     try:return b.decode('utf-8-sig')
     except UnicodeDecodeError:return b.decode('cp949','replace')
-KIND={'cam':'무인교통단속카메라관리번호','bump':'과속방지턱관리번호','line':'최근 재도색 시기','ev':'충전기수','park':'주차장관리번호'}
+KIND={'cam':'무인교통단속카메라관리번호','bump':'과속방지턱관리번호','line':'최근 재도색 시기','ev':'충전기수','park':'주차장관리번호','hipass':'1차로,2차로'}
 def find(src):
     F={}
     for f in sorted(glob.glob(src+'/**/*',recursive=True),key=os.path.getmtime):
@@ -163,6 +164,25 @@ def parking(RW,out,date):
         L.append([round(la*1e5),round(lo*1e5),nm,road or jb,jb if road else '',{'노상':0,'노외':1}.get(r['주차장유형'].strip(),2),int(r['주차장구분'].strip()=='공영'),int(n0(r['주차구획수']) or 0),fee,*[int(v) for v in(bt,bf,at,af,dy)],H.setdefault('|'.join(T),len(H)),int(r['데이터기준일자'][2:4]+r['데이터기준일자'][5:7])])
     dump(out+'/parking.json',dict(v=1,src='전국주차장정보표준데이터(지방자치단체, 공공데이터포털)',date=date,h=list(H),p=L));print('  주차장',len(L),'뺀 것',dict(cnt),'시간표',len(H),'크기 %.2fMB'%(os.path.getsize(out+'/parking.json')/1e6))
 
+# 한국도로공사 영업소별 하이패스차로 운영현황 -> hipass.json
+# h 하이패스, t 일반(유인·정산기), b 둘 다, v 화물차 하이패스+일반, y 화물차 하이패스, w 화물차 일반, x 쓰지 않음
+def hipass(RW,out,date):
+    L=[c for c in RW[0] if c and re.fullmatch(r'\d+차로',c.strip())];T={};bad=set();W=set()
+    def code(v):
+        v=v.strip()
+        if not v or '미운영' in v:return 'x'
+        hp='하이패스' in v or v.startswith('다차로');tc='TCS' in v or '정산기' in v
+        if not hp and not tc:W.add(v);return 'x'
+        return ('v' if hp and tc else 'y' if hp else 'w') if '화물' in v else 'b' if hp and tc else 'h' if hp else 't'
+    for r in RW:
+        k=re.sub(r'\(.*?\)|_|\s','',r['영업소']);q={'입구':'i','출구':'o','상행':'u','하행':'d'}.get(r['방향'].strip());c=''.join(code(r[i] or '') for i in L).rstrip('x')
+        if not k or not q or not c:continue
+        e=T.setdefault(k,{})
+        if e.get(q,c)!=c:bad.add((k,q))
+        e[q]=c
+    for k,q in bad:T[k].pop(q,None)
+    T={k:v for k,v in sorted(T.items()) if v};dump(out+'/hipass.json',dict(v=1,src='한국도로공사 영업소별 하이패스차로 운영현황',date=date,t=T));print('  하이패스 영업소',len(T),'이름이 겹쳐 뺀 것',sorted(bad),'모르는 값',W)
+
 def load(d,tol=3.0):
     from pyproj import Transformer
     f=open(d+'/MOCT_LINK.dbf','rb');h=f.read(32);n,hl,rl=struct.unpack('<IHH',h[4:12]);F={};o=1
@@ -230,6 +250,7 @@ if __name__=='__main__':
         else:print('유도선 또는 휴게소 충전기 CSV가 없어 road.json은 그대로 둡니다')
         if 'park' in F:parking(rd(F['park']),a.out,a.date)
         else:print('주차장 CSV가 없어 parking.json은 그대로 둡니다')
+        if 'hipass' in F:hipass(rd(F['hipass']),a.out,a.date)
     if a.node or al:
         if 'node' in F:speed(F['node'],a.out,a.date)
         else:print('표준노드링크 zip이 없어 spd는 그대로 둡니다')

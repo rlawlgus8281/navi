@@ -45,6 +45,7 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           [ -f parking.json ] && git add parking.json
+          [ -f hipass.json ] && git add hipass.json
           git add -A safety.json road.json spd tools/sources.json
           git diff --cached --quiet && exit 0
           git commit -m "자료 갱신"
