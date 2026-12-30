@@ -52,7 +52,7 @@ body.night #map{filter:brightness(.68) contrast(1.08)}
 .bumpI{width:0;height:0;border:11px solid transparent;border-top:0;border-bottom:19px solid #f4c20d;filter:drop-shadow(0 0 1px #000)}
 .noI{width:28px;height:28px;border-radius:50%;background:#c62828;border:3px solid #fff;color:#fff;display:grid;place-items:center;font-weight:800;font-size:16px;line-height:1}
 #flash{position:absolute;inset:0;z-index:4;pointer-events:none}
-#flash i{position:absolute;inset:0;background:rgba(225,20,20,.3);box-shadow:inset 0 0 0 16px #ff1f1f,inset 0 0 90px 30px rgba(255,20,20,.75);animation:fl 1s steps(1,end) infinite}
+#flPrev{position:absolute;inset:0;z-index:60;pointer-events:none}#flash i,#flPrev i{position:absolute;inset:0;background:rgba(225,20,20,.3);box-shadow:inset 0 0 0 16px #ff1f1f,inset 0 0 90px 30px rgba(255,20,20,.75);animation:fl 1s steps(1,end) infinite}
 @keyframes fl{0%{opacity:1}50%{opacity:0}}
 #passFl{position:absolute;inset:0;z-index:4;pointer-events:none;background:rgba(20,190,90,.34);box-shadow:inset 0 0 0 16px #16c763,inset 0 0 90px 30px rgba(22,199,99,.75);animation:pf .9s ease-out 1 both}@keyframes pf{0%,55%{opacity:1}100%{opacity:0}}
 #flash div{position:absolute;right:calc(14px + var(--r));top:42%;transform:translateY(-50%);background:#0d0d0d;color:#fff;border:4px solid #ff3b30;border-radius:20px;padding:12px 18px;display:flex;align-items:center;gap:16px}
@@ -447,7 +447,7 @@ body.sh #top.hz{width:376px;padding:3px 10px 3px 2px}body.sh #top #haz{flex-dire
 <div class="sr"><div><label for="warnS">과속 경고음</label><small>속도를 줄일 때까지 계속</small></div><button id="tWarn" class="mini" type="button">듣기</button><select data-t="1" id="warnS"><option value="on">속도를 줄일 때까지 계속</option><option value="off">끄기</option></select></div>
 <div class="sr"><div><label for="passS">카메라 통과음</label><small>지나갈 때 한 번</small></div><button id="tPass" class="mini" type="button">듣기</button><select data-t="1" id="passS"><option value="on">켜기</option><option value="off">끄기</option></select></div>
 <div class="sr"><div><label for="passF">카메라 통과 깜빡임</label><small>지나갈 때 초록으로 한 번</small></div><button id="tPassF" class="mini" type="button">보기</button><select data-t="1" id="passF"><option value="on">켜기</option><option value="off">끄기</option></select></div>
-<div class="sr"><div><label for="flashS">과속 화면 깜빡임</label></div><select data-t="1" id="flashS"><option value="on">켜기</option><option value="off">끄기</option></select></div>
+<div class="sr"><div><label for="flashS">과속 화면 깜빡임</label><small>속도를 줄일 때까지 빨강으로</small></div><button id="tFlash" class="mini" type="button">보기</button><select data-t="1" id="flashS"><option value="on">켜기</option><option value="off">끄기</option></select></div>
 <details class="inf"><summary>단속 자료 출처</summary><p class="note" id="hazSrc"></p></details></div><h3>가는 길</h3><div class="sGp"><div class="sr sg "><div><label for="facS">휴게소·쉼터·톨게이트</label></div><select data-s="소리까지|화면만|끄기" id="facS"><option value="on">화면과 소리</option><option value="show">화면만</option><option value="off">끄기</option></select></div>
 <div class="sr sg "><div><label for="evSet">고속도로 충전소</label></div><select data-s="소리까지|화면만|끄기" id="evSet"><option value="on">화면과 소리</option><option value="show">화면만</option><option value="off">끄기</option></select></div>
 <details class="inf"><summary>충전소 자료 설명</summary><p class="note">급속 대수는 한국도로공사 자료(2026년 7월 말), NACS 대수는 한국환경공단 자료(2026년 12월)입니다. NACS가 안 나와도 없다는 뜻은 아닙니다. 빈 자리나 고장 여부는 나오지 않습니다.</p></details></div></div>
@@ -516,7 +516,7 @@ body.sh #top.hz{width:376px;padding:3px 10px 3px 2px}body.sh #top #haz{flex-dire
 
 <script>
 'use strict';
-const VER=74;
+const VER=75;
 const $=id=>document.getElementById(id);
 let fix=null,nav=null,pv=null;
 // 오류 기록: 키와 주소는 지우고 짧게 남긴다 (위치 상태 화면에서 확인)
@@ -1275,7 +1275,7 @@ function diagRows(){const g=st.gaps.slice().sort((a,b)=>a-b),a=st.acc,koV=voices
  const sec=v=>(v/1000).toFixed(1)+'초';
  return[['위치 수신',st.n+'회'],['측정 시간',st.t0?Math.round((st.last-st.t0)/1000)+'초':'없음'],['갱신 간격 (평균)',g.length?sec(avg(g)):'없음'],['갱신 간격 (최대)',g.length?sec(g[g.length-1]):'없음'],
  ['오차 (평균)',a.length?Math.round(avg(a))+'m':'없음'],['오차 (최대)',a.length?Math.round(Math.max(...a))+'m':'없음'],['위치 튐',st.jump+'회'],['속도 제공',st.n?Math.round(st.spd/st.n*100)+'%':'없음'],['방향 제공',st.n?Math.round(st.head/st.n*100)+'%':'없음'],
- ['한국어 음성',koV?'있음':'없음 (알림음 사용)'],['지도 표시',mapReady?'가능':'불가'],['안내 지도',vBad?'카카오맵 ('+vBad+')':vec()?'회전 지도':store.get('navMap','vec')==='vec'?'회전 지도 준비 안 됨 (카카오맵 사용)':'카카오맵'],['안내 상태',nav?`${nav.sim?'모의주행':'안내'} ${Math.round(nav.al)}m / 화면 ${Math.round(nav.show)}m / 따라가기 ${follow?'켜짐':'꺼짐'}`:'없음'],['오류 기록',errN+'회: '+errLog],['단속 자료',hazState],['경로의 충전소',nav?(nav.rt.evN==null?'찾는 중이거나 고속도로 없음':nav.rt.evN+'곳'):'안내 중 아님'],['최근 소리',sndLog],['무음 무시 설정',navigator.audioSession?navigator.audioSession.type:'지원 안 함'],['버전',VER+' (카메라 통과 깜빡임 한 번)'],['화면 크기',innerWidth+' x '+innerHeight],['오류',geoErr||'없음'],['브라우저',navigator.userAgent]]}
+ ['한국어 음성',koV?'있음':'없음 (알림음 사용)'],['지도 표시',mapReady?'가능':'불가'],['안내 지도',vBad?'카카오맵 ('+vBad+')':vec()?'회전 지도':store.get('navMap','vec')==='vec'?'회전 지도 준비 안 됨 (카카오맵 사용)':'카카오맵'],['안내 상태',nav?`${nav.sim?'모의주행':'안내'} ${Math.round(nav.al)}m / 화면 ${Math.round(nav.show)}m / 따라가기 ${follow?'켜짐':'꺼짐'}`:'없음'],['오류 기록',errN+'회: '+errLog],['단속 자료',hazState],['경로의 충전소',nav?(nav.rt.evN==null?'찾는 중이거나 고속도로 없음':nav.rt.evN+'곳'):'안내 중 아님'],['최근 소리',sndLog],['무음 무시 설정',navigator.audioSession?navigator.audioSession.type:'지원 안 함'],['버전',VER+' (과속 깜빡임 보기 단추)'],['화면 크기',innerWidth+' x '+innerHeight],['오류',geoErr||'없음'],['브라우저',navigator.userAgent]]}
 function drawDiag(){const l=$('diagList');l.textContent='';for(const[k,v]of diagRows()){const a=document.createElement('dt'),b=document.createElement('dd');a.textContent=k;b.textContent=v;l.append(a,b)}}
 
 /* ---------- 소리 ---------- */
@@ -1924,7 +1924,7 @@ function setDraw(){document.querySelectorAll('#settings select').forEach(s=>{if(
 $('settings').addEventListener('change',e=>{if(e.target.tagName==='SELECT'){if(e.target.id!=='syA'&&e.target.id!=='hiS')savePrefs();setDraw()}});
 $('fvE').onclick=()=>{$('settings').hidden=true;openFavs()};
 const sndTest=f=>()=>{const old=store.get('voice','on');f(old);$('sndNote').textContent='재생 중';setTimeout(()=>$('sndNote').textContent='결과: '+sndLog,3400)};
-$('testSound').onclick=sndTest(old=>{store.set('voice','on');const o=store.get('vname','');store.set('vname',$('vname').value);say('세 번째 길로 우회전하세요. 앞에 두 개는 지나가세요.',2,true);store.set('vname',o);store.set('voice',old)});$('tWarn').onclick=()=>playFx('warn');$('tPass').onclick=()=>playFx('pass');$('tPassF').onclick=()=>{const e=$('passFl');e.style.zIndex=60;passFlash();setTimeout(()=>e.style.zIndex='',1300)};$('testBeep').onclick=sndTest(()=>beep(3));
+$('testSound').onclick=sndTest(old=>{store.set('voice','on');const o=store.get('vname','');store.set('vname',$('vname').value);say('세 번째 길로 우회전하세요. 앞에 두 개는 지나가세요.',2,true);store.set('vname',o);store.set('voice',old)});$('tWarn').onclick=()=>playFx('warn');$('tPass').onclick=()=>playFx('pass');$('tFlash').onclick=()=>{const o=$('flPrev');if(o)o.remove();const e=document.createElement('div'),i=document.createElement('i');e.id='flPrev';e.append(i);$('flash').after(e);setTimeout(()=>e.remove(),2000)};$('tPassF').onclick=()=>{const e=$('passFl');e.style.zIndex=60;passFlash();setTimeout(()=>e.style.zIndex='',1300)};$('testBeep').onclick=sndTest(()=>beep(3));
 let wipeArm=0;$('wipe').onclick=()=>{if(Date.now()-wipeArm>5000){wipeArm=Date.now();$('wipe').textContent='한 번 더 누르면 지워집니다';setTimeout(()=>$('wipe').textContent='키와 목적지 모두 지우기',5000);return}SY.key=null;SY.rev=0;store.wipe();syShow();favDraw();openSheet('settings');toast('모두 지웠습니다')};
 $('copyDiag').onclick=async()=>{const t=diagRows().map(r=>r.join(': ')).join('\n');try{await navigator.clipboard.writeText(t);toast('복사했습니다')}catch(e){toast('복사가 막혀 있습니다. 화면을 사진으로 남겨 주세요')}};
 $('resetDiag').onclick=()=>{resetStats();drawDiag()};
