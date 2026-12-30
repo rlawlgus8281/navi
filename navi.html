@@ -479,7 +479,7 @@ body.sh #top.hz{width:376px;padding:3px 10px 3px 2px}body.sh #top #haz{flex-dire
 
 <script>
 'use strict';
-const VER=60;
+const VER=61;
 const $=id=>document.getElementById(id);
 let fix=null,nav=null,pv=null;
 // 오류 기록: 키와 주소는 지우고 짧게 남긴다 (위치 상태 화면에서 확인)
@@ -505,6 +505,8 @@ const isWide=()=>innerWidth>=900||(innerWidth>innerHeight&&innerWidth>=640);
 const angDiff=(a,b)=>((b-a+540)%360)-180;
 function project(p,a,b){const k=Math.cos(p[1]*R)*111320,ax=(a[0]-p[0])*k,ay=(a[1]-p[1])*110574,dx=(b[0]-a[0])*k,dy=(b[1]-a[1])*110574,l=dx*dx+dy*dy;
  const t=l?Math.max(0,Math.min(1,-(ax*dx+ay*dy)/l)):0;return{t,d:Math.hypot(ax+t*dx,ay+t*dy)}}
+function reSnap(rt,f,from,to,exp){let b={d:Infinity,along:exp,c:Infinity};const P=rt.pts,A=rt.cum,p=f.p,kx=111320*Math.cos(p[1]*R),hd=f.h!=null&&f.v>2;for(let i=1;i<P.length;i++){if(A[i]<from||A[i-1]>to)continue;const ax=(P[i-1][0]-p[0])*kx,ay=(P[i-1][1]-p[1])*110574,dx=(P[i][0]-P[i-1][0])*kx,dy=(P[i][1]-P[i-1][1])*110574,l=dx*dx+dy*dy;if(!l)continue;const t=Math.max(0,Math.min(1,-(ax*dx+ay*dy)/l)),d=Math.hypot(ax+dx*t,ay+dy*t);if(d>150)continue;const al=A[i-1]+t*(A[i]-A[i-1]);if(al<from||al>to)continue;const df=hd?Math.abs(angDiff(f.h,bearing(P[i-1],P[i]))):0,c=d+(df>100?120:df>60?30:0)+Math.min(60,Math.abs(al-exp)*.05);if(c<b.c)b={d,along:al,c,df}}return b}
+function moveTo(n,al){if(al<n.al-120)for(const q of n.rt.guides)if(q.al>al){q.said={};q.sd=0;q.ls=0;if(n.spG===q)n.spG=null}n.al=al;if(Math.abs(n.show-al)>60)n.show=al}
 function nearest(rt,p,from=0,to=Infinity){let best={d:Infinity,along:0};
  for(let i=0;i<rt.pts.length-1;i++){if(rt.cum[i+1]<from||rt.cum[i]>to)continue;const q=project(p,rt.pts[i],rt.pts[i+1]);
   if(q.d<best.d)best={d:q.d,along:rt.cum[i]+q.t*(rt.cum[i+1]-rt.cum[i])}}return best}
@@ -1223,7 +1225,7 @@ function diagRows(){const g=st.gaps.slice().sort((a,b)=>a-b),a=st.acc,koV=voices
  const sec=v=>(v/1000).toFixed(1)+'초';
  return[['위치 수신',st.n+'회'],['측정 시간',st.t0?Math.round((st.last-st.t0)/1000)+'초':'없음'],['갱신 간격 (평균)',g.length?sec(avg(g)):'없음'],['갱신 간격 (최대)',g.length?sec(g[g.length-1]):'없음'],
  ['오차 (평균)',a.length?Math.round(avg(a))+'m':'없음'],['오차 (최대)',a.length?Math.round(Math.max(...a))+'m':'없음'],['위치 튐',st.jump+'회'],['속도 제공',st.n?Math.round(st.spd/st.n*100)+'%':'없음'],['방향 제공',st.n?Math.round(st.head/st.n*100)+'%':'없음'],
- ['한국어 음성',koV?'있음':'없음 (알림음 사용)'],['지도 표시',mapReady?'가능':'불가'],['안내 지도',vBad?'카카오맵 ('+vBad+')':vec()?'회전 지도':store.get('navMap','vec')==='vec'?'회전 지도 준비 안 됨 (카카오맵 사용)':'카카오맵'],['안내 상태',nav?`${nav.sim?'모의주행':'안내'} ${Math.round(nav.al)}m / 화면 ${Math.round(nav.show)}m / 따라가기 ${follow?'켜짐':'꺼짐'}`:'없음'],['오류 기록',errN+'회: '+errLog],['단속 자료',hazState],['경로의 충전소',nav?(nav.rt.evN==null?'찾는 중이거나 고속도로 없음':nav.rt.evN+'곳'):'안내 중 아님'],['최근 소리',sndLog],['무음 무시 설정',navigator.audioSession?navigator.audioSession.type:'지원 안 함'],['버전',VER+' (전국 도로로 시험해 안내 다듬기)'],['화면 크기',innerWidth+' x '+innerHeight],['오류',geoErr||'없음'],['브라우저',navigator.userAgent]]}
+ ['한국어 음성',koV?'있음':'없음 (알림음 사용)'],['지도 표시',mapReady?'가능':'불가'],['안내 지도',vBad?'카카오맵 ('+vBad+')':vec()?'회전 지도':store.get('navMap','vec')==='vec'?'회전 지도 준비 안 됨 (카카오맵 사용)':'카카오맵'],['안내 상태',nav?`${nav.sim?'모의주행':'안내'} ${Math.round(nav.al)}m / 화면 ${Math.round(nav.show)}m / 따라가기 ${follow?'켜짐':'꺼짐'}`:'없음'],['오류 기록',errN+'회: '+errLog],['단속 자료',hazState],['경로의 충전소',nav?(nav.rt.evN==null?'찾는 중이거나 고속도로 없음':nav.rt.evN+'곳'):'안내 중 아님'],['최근 소리',sndLog],['무음 무시 설정',navigator.audioSession?navigator.audioSession.type:'지원 안 함'],['버전',VER+' (위치가 끊겼다 돌아올 때 반대편 길로 붙는 문제 수정)'],['화면 크기',innerWidth+' x '+innerHeight],['오류',geoErr||'없음'],['브라우저',navigator.userAgent]]}
 function drawDiag(){const l=$('diagList');l.textContent='';for(const[k,v]of diagRows()){const a=document.createElement('dt'),b=document.createElement('dd');a.textContent=k;b.textContent=v;l.append(a,b)}}
 
 /* ---------- 소리 ---------- */
@@ -1669,12 +1671,13 @@ async function evGo(p){if(!nav){favTarget=null;$('evl').hidden=true;return choos
  try{const rs=await fetchRoutes(f.p,p,f.h!=null&&f.v>2?f.h:null,false);if(nav!==n)return;$('evl').hidden=true;if(!n.ev)store.set('resume',n.dest);const sim=n.sim;stop();pv={dest:p,routes:rs,sel:0,real:!sim};start(sim);nav.ev=1;toast('충전소로 안내합니다. 도착하거나 종료하면 원래 목적지로 이어서 갈 수 있습니다.',6000)}catch(e){if(nav===n)toast(e.message,7000)}}
 $('go').onclick=()=>guarded(()=>start(false));$('sim').onclick=()=>start(true);
 function navigate(f){const n=nav,rt=n.rt,win=Math.max(300,f.v*20);
- const dt=n.ft?Math.min(10,Math.max(0,(f.t-n.ft)/1000)):0;n.ft=f.t;if(!n.arr){n.t0=n.t0||f.t;n.km=(n.km||0)+f.v*dt}if(!f.est&&n.estAl!=null){const g=nearest(rt,f.p,Math.max(0,n.estAl-60),n.al+3000);if(g.d<Math.max(45,f.acc)){if(g.along<n.al-120)for(const q of rt.guides)if(q.al>g.along){q.said={};q.sd=0;q.ls=0;if(n.spG===q)n.spG=null}n.al=g.along;n.show=Math.abs(n.show-g.along)>60?g.along:n.show}n.estAl=null;n.gp=null}
+ const dt=n.ft?Math.min(10,Math.max(0,(f.t-n.ft)/1000)):0;n.ft=f.t;if(!n.arr){n.t0=n.t0||f.t;n.km=(n.km||0)+f.v*dt}if(!f.est&&n.estAl!=null){const g=reSnap(rt,f,Math.max(0,n.estAl-60),n.al+3000,n.al);if(g.d<Math.max(45,f.acc))moveTo(n,g.along);n.estAl=null;n.gp=null}
  // 위치가 갑자기 튀면(속도로 갈 수 없는 거리) 최대 5번까지 무시하고 길을 따라 이어 간다
  if(!f.est&&!n.sim){const g=n.gp,gt=g?(f.t-g.t)/1000:0;if(g&&gt<12&&n.snapped&&n.off===0&&(n.jk||0)<5&&meters(g.p,f.p)>Math.max(f.v,g.v)*1.4*gt+38){n.jk=(n.jk||0)+1;n.al=Math.min(Math.max(n.al,rt.len-60),n.al+f.v*dt);return n.arr?arrive():guide(f)}n.jk=0;n.gp={p:f.p,t:f.t,v:f.v}}
  let q=snap(rt,f,n.al,dt,n.al-80,n.al+win);const lim=Math.max(40,Math.min(90,f.acc*1.5));
- if(q.d>lim){const g=nearest(rt,f.p,Math.max(0,n.al-80));if(g.d<20&&(f.h==null||f.v<2||Math.abs(angDiff(f.h,at(rt,g.along).h))<80))q=g}
+ if(q.d>lim){const g=reSnap(rt,f,Math.max(0,n.al-80),rt.len,n.al);if(g.d<20&&(g.df||0)<80)q=g}
  const roadH=at(rt,q.along).h,wrong=f.h!=null&&f.v>4&&Math.abs(angDiff(f.h,roadH))>110;
+ n.wr=wrong&&q.d<=lim?(n.wr||0)+1:0;if(n.wr>=3&&!n.sim){const g=reSnap(rt,f,Math.max(0,n.al-3000),n.al+3000,n.al);if(g.d<22&&g.df<60){moveTo(n,g.along);n.off=0;n.wr=0;n.gp={p:f.p,t:f.t,v:f.v};return guide(f)}}
  if(q.d<=lim){n.al=q.along;n.off=wrong?n.off+1:0;n.snapped=true}else{if(f.v>=1.5||q.d>150){n.off++;if(n.off===1)n.od=q.d}n.snapped=q.d<lim*1.5}
  {const e=rt.len-n.al;if(!n.arr&&(e<18||(e<45&&f.v<1.5&&q.d<60&&!n.sim))){n.arr=Date.now();n.sum=!n.sim&&n.km>500?` ${fmtD(n.km)}를 ${Math.max(1,Math.round((n.arr-n.t0)/6e4))}분 동안 달렸습니다`:'';n.arrS=0;setTimeout(()=>{if(nav===n)say('목적지에 도착했어요. 수고하셨어요.',3)},Math.max(0,Math.min(3500,sayEnd-Date.now()+150)));toast(n.sim?'목적지에 도착했습니다':'목적지에 도착했습니다. 차를 세우면 안내가 끝납니다',6000);$('dist').textContent='도착';$('what').textContent='목적지 부근';$('eta').textContent='목적지 도착';$('rest').textContent=n.sim?'곧 모의주행을 마칩니다':'차를 세우면 안내가 끝납니다';$('tbar').hidden=true;$('then').hidden=$('jxW').hidden=$('roads').hidden=$('dirC').hidden=true;warnOn=false}}
  if(n.arr)return arrive();
