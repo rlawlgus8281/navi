@@ -213,7 +213,7 @@ body.sh.nod #dirC{display:none!important}body.sh #jxW,body.sh #jxW.lg{width:210p
 #side{gap:9px;bottom:calc(88px + var(--b))}
 #zoom{gap:0;border-radius:23px;overflow:hidden;box-shadow:var(--sh)}
 #side #zoom button{width:46px;min-height:46px;font-size:26px;font-weight:500;border-radius:0;box-shadow:none}#side #zoom button+button{border-top:1px solid var(--line)}
-#side #ovw{min-width:46px;min-height:46px;border-radius:23px;padding:0;display:grid;place-items:center}#side #ovw[aria-pressed=true]{background:#1d4fb8;color:#fff}body:not(.nav) #side #ovw{display:none}body.ov #jxW,body.ov #dirC,body.ov #info,body.ov #tbar{visibility:hidden}
+#side #ovw{min-width:46px;min-height:46px;border-radius:23px;padding:0;display:grid;place-items:center}#side #ovw[aria-pressed=true]{background:#1d4fb8;color:#fff}body:not(.nav) #side #ovw{display:none}body.ov #jxW,body.ov #dirC,body.ov #info{visibility:hidden}
 #side #orient,#side #gps{min-width:46px;min-height:46px;border-radius:23px;padding:0;display:grid;place-items:center}
 #side #gps.txt{padding:0 14px;font-size:14px}
 #side svg{width:24px;height:24px;display:block}
@@ -465,6 +465,14 @@ body.jxo #info{padding:9px 12px;gap:12px}body.jxo #infoI{width:56px;height:56px;
 /* 가로 휴대폰: 다음 안내를 더 크게 */
 @media (min-height:375px){body.sh #then{padding:18px 16px 6px;gap:12px;font-size:24px;line-height:1.15}body.sh #then svg{width:31px;height:31px}body.sh #then small{font-size:16px}body.sh:not(.jxo) #signMain{min-height:74px;padding-top:5px;padding-bottom:6px}}
 @media (max-height:374px){body.sh #then{font-size:18px}body.sh #then svg{width:22px;height:22px}}
+/* 교통 막대: 도착 시간 칸 맨 아래에 가로로 */
+#tbar{position:relative;z-index:auto;right:auto;order:9;flex:0 0 100%;box-sizing:border-box;width:auto;height:9px;margin:5px 0 6px;border:1.5px solid rgba(255,255,255,.92);border-radius:6px;box-shadow:none}#tbar[hidden]{display:none}#tbar canvas{border-radius:4px}
+#tbar i{top:50%;bottom:auto;left:0;width:19px;height:19px;margin:-9.5px 0 0 -9.5px;box-sizing:border-box;border-width:2.5px}#tbar i:after{left:4.5px;top:3px;border:4px solid transparent;border-right:0;border-left:7px solid #2563eb}
+body.nav.tb #bar{flex-wrap:wrap;row-gap:0}body.nav.tb #bar .eta{flex:1 1 0}
+@media (orientation:portrait) and (max-width:899px){body.nav.tb #side,body.nav.tb #dirC,body.nav.tb #rcv,body.nav.tb .maplibregl-ctrl-bottom-right{margin-bottom:20px}}
+@media (min-width:1000px) and (min-height:680px){#tbar{height:12px;margin:8px 0 7px;border-width:2px}#tbar i{width:25px;height:25px;margin:-12.5px 0 0 -12.5px;border-width:3px}#tbar i:after{left:6px;top:4px;border-width:5.5px;border-right:0;border-left-width:9px}}
+body.sh.nav.tb #bar{padding:6px 12px 4px 10px}body.sh.nav.tb #bar .btn.stop,body.sh.nav.tb #bar #menu{min-height:42px;height:42px}body.sh #tbar{height:8px;margin:4px 0 5px}body.sh #tbar i{width:17px;height:17px;margin:-8.5px 0 0 -8.5px}body.sh #tbar i:after{left:4px;top:2.5px;border-width:3.5px;border-right:0;border-left-width:6px}
+@media (max-height:374px){body.sh.nav.tb #bar{padding:3px 12px 2px 10px}body.sh.nav.tb #bar .btn.stop,body.sh.nav.tb #bar #menu{min-height:36px;height:36px}body.sh.nav.tb #bar #eta{font-size:18px;line-height:1.05}body.sh.nav.tb #bar #rest{font-size:12px;line-height:1.1}body.sh #tbar{height:6px;margin:3px 0 4px}body.sh #tbar i{width:14px;height:14px;margin:-7px 0 0 -7px;border-width:2px}body.sh #tbar i:after{left:3px;top:2px;border-width:3px;border-right:0;border-left-width:5px}}
 </style>
 </head>
 <body>
@@ -493,12 +501,12 @@ body.jxo #info{padding:9px 12px;gap:12px}body.jxo #infoI{width:56px;height:56px;
 <div id="jxW" role="button" tabindex="0" aria-label="상세 안내 크게 또는 작게" hidden><canvas id="jx"></canvas><svg id="jxZ" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path id="jxP"/></svg><div id="jxT"></div></div>
 <div id="left" hidden><div id="speed"><b class="num" id="kmh">0</b><small>km/h</small></div>
 <section id="haz" class="panel" hidden><div id="hazLim" class="num"></div><div><div id="hazD" class="num"></div><div id="hazT"></div></div></section></div>
-<div id="tbar" hidden aria-hidden="true"><canvas id="tbC"></canvas><i id="tbM"></i></div>
 <section id="info" class="panel" hidden><div id="infoI"></div><div><div id="infoD" class="num"></div><div id="infoE" class="num" hidden></div><span id="infoC" class="gl"></span></div></section>
 <section id="bar" class="panel" hidden>
   <button id="menu" aria-label="설정"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
   <div class="eta"><div id="eta" class="num"></div><div id="rest" class="num"></div></div>
   <button id="stop" class="btn stop">종료</button>
+  <div id="tbar" hidden aria-hidden="true"><canvas id="tbC"></canvas><i id="tbM"></i></div>
 </section>
 
 <section id="favS" class="sheet" hidden><div>
@@ -626,7 +634,7 @@ body.jxo #info{padding:9px 12px;gap:12px}body.jxo #infoI{width:56px;height:56px;
 
 <script>
 'use strict';
-const VER=89;
+const VER=90;
 const $=id=>document.getElementById(id);
 let fix=null,nav=null,pv=null;
 // 오류 기록: 키와 주소는 지우고 짧게 남긴다 (위치 상태 화면에서 확인)
@@ -813,7 +821,7 @@ function loadMap(){const key=store.get('js','');if(!key){mapMsg('지도를 보�
  s.onload=()=>{if(!window.kakao||!kakao.maps){clearTimeout(to);fail();return}kakao.maps.load(()=>{clearTimeout(to);try{sizeMap();K=new kakao.maps.Map($('map'),{center:LL(fix?fix.p:store.get('last',[128.6811,35.2279])),level:4});mapReady=true;mapMsg('');bindMap();layout();drawRoute();if(pv)fitRoutes();else recenter()}catch(e){fail()}})};
  document.head.append(s)}
 // 안내 중에는 지도를 돌려도 모서리가 비지 않게 화면보다 큰 정사각형으로 만든다
-let aX=0;function anchor(){const w=innerWidth,q=innerHeight;if(aX&&nav&&document.body.classList.contains('sh'))return{x:aX,y:q*(northUp?.6:.72)};const s=isWide()?nav&&w>=1000&&q>=680?Math.min(600,w*.5):Math.min(400,w*.42):0;return{x:s+(w-s)/2,y:q*(northUp?.6:.72)}}
+let aX=0;function anchor(){const w=innerWidth,q=innerHeight;if(aX&&nav&&document.body.classList.contains('sh'))return{x:aX,y:q*(northUp?.6:.72)};const s=isWide()?nav&&w>=1000&&q>=680?Math.min(600,w*.5):Math.min(400,w*.42):0;return{x:s+(w-s)/2,y:q*(northUp?.6:!isWide()&&document.body.classList.contains('tb')?.69:.72)}}
 function sizeMap(){const m=$('map');if(nav&&!vec()){const a=anchor(),r=Math.max(Math.hypot(a.x,a.y),Math.hypot(innerWidth-a.x,a.y),Math.hypot(a.x,innerHeight-a.y),Math.hypot(innerWidth-a.x,innerHeight-a.y));D=Math.ceil(r+150)*2;m.style.width=m.style.height=D+'px'}else{D=0;const k=pv&&!nav?PK:1;m.style.width=innerWidth/k+'px';m.style.height=innerHeight/k+'px';m.style.transformOrigin=k<1?'0 0':'';m.style.transform=k<1?'scale('+k+')':'none';m.style.setProperty('--pk',1/k);m.style.setProperty('--r','0deg')}}
 function layout(){const v=!!nav&&vec();$('vmap').style.visibility=v?'visible':'hidden';$('map').style.visibility=v?'hidden':'visible';if(v)V.resize();sizeMap();kref=null;$('copy').hidden=!nav||v;if(!mapReady)return;const c=K.getCenter();K.relayout();K.setCenter(c);const lock=!!nav&&follow;K.setDraggable(!lock);K.setZoomable(!lock)}
 addEventListener('resize',()=>{layout();if(pv)fitRoutes()});
@@ -1237,10 +1245,10 @@ function place_(){topBar();const s=$('sign'),l=$('left'),x=$('jxW'),w=isWide(),o
 const jxBig=v=>{const e=$('jxW');if(v!=null)store.set('jxBig',v);const g=store.get('jxBig',0);e.classList.toggle('lg',!!g);$('jxP').setAttribute('d',g?'M20 4 14 10M14 5v5h5M4 20l6-6M10 19v-5H5':'M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7');jxKey=''};
 function jxTap(){jxBig(store.get('jxBig',0)?0:1);if(nav&&fix)guide(fix)}
 // 남은 길 전체의 막힘을 세로 막대로. 아래가 지금 위치, 위가 목적지
-let tbK='';function tbar(){const e=$('tbar'),n=nav,rt=n.rt,sd=$('side'),top=isWide()?20:$('sign').offsetTop+(!$('jxW').hidden&&$('jxW').getBoundingClientRect().right>innerWidth-60?1e4:6),bot=sd.offsetTop-26;e.hidden=store.get('tbS','on')==='off'||bot-top<90;if(e.hidden)return;const h=Math.min(330,bot-top);e.style.top=bot-h+'px';e.style.height=h+'px';
- // 막대 전체가 이번 길 전체. 내 위치가 아래에서 위로 올라가고 지나온 길은 회색이 된다. 경로를 다시 찾아도 지나온 만큼은 유지한다
- if(n.tbR!==rt){n.tbB=(n.tbB||0)+(n.tbL||0);n.tbR=rt}n.tbL=n.al;const B=n.tbB,L=Math.max(1,B+rt.len),me=(B+n.al)/L;$('tbM').style.bottom=(me*(h-6)-13).toFixed(1)+'px';
- const k=h+'|'+Math.round(me*h)+'|'+L;if(k===tbK)return;tbK=k;const c=$('tbC'),H=Math.round(h*2),x=c.getContext('2d');c.width=8;c.height=H;for(let i=1;i<rt.pts.length;i++){const a=B+rt.cum[i-1],b=B+rt.cum[i];x.fillStyle=TC[rt.ts[i]]||'#2f7de1';x.fillRect(0,H-b/L*H,8,(b-a)/L*H+1)}x.fillStyle='#a3abb2';x.fillRect(0,H-me*H,8,me*H)}
+// 도착 시간 칸 안의 가로 막대. 막대 전체가 이번 길 전체이고 왼쪽이 출발, 오른쪽이 도착이다. 지나온 길은 회색이 된다. 경로를 다시 찾아도 지나온 만큼은 유지한다
+let tbK='';function tbar(){const e=$('tbar'),n=nav,rt=n.rt,on=store.get('tbS','on')!=='off'&&!n.arr;if(e.hidden===on)e.hidden=!on;document.body.classList.toggle('tb',on);if(!on)return;const w=e.clientWidth;if(!w)return;
+ if(n.tbR!==rt){n.tbB=(n.tbB||0)+(n.tbL||0);n.tbR=rt}n.tbL=n.al;const B=n.tbB,L=Math.max(1,B+rt.len),me=Math.max(0,Math.min(1,(B+n.al)/L));$('tbM').style.left=(me*w).toFixed(1)+'px';
+ const k=w+'|'+Math.round(me*w)+'|'+L;if(k===tbK)return;tbK=k;const c=$('tbC'),W=Math.round(w*2),x=c.getContext('2d');c.width=W;c.height=8;x.fillStyle='#a3abb2';x.fillRect(0,0,B/L*W+1,8);for(let i=1;i<rt.pts.length;i++){const a=B+rt.cum[i-1],b=B+rt.cum[i];x.fillStyle=TC[rt.ts[i]]||'#2f7de1';x.fillRect(a/L*W,0,(b-a)/L*W+1,8)}x.fillStyle='#8d969e';x.fillRect(0,0,me*W,8)}
 const setFi=v=>{const c=document.body.classList;if(c.contains('fi')!==v){c.toggle('fi',v);place_()}};
 function infoCard(f0){const m=$('signMain'),j=$('jxW');j.style.height='';infoCard_(f0);const el=$('info'),B=document.body.classList,sh=B.contains('sh'),both=!el.hidden&&!j.hidden,side=both&&j.offsetTop<$('sign').offsetTop+5&&j.offsetLeft>$('sign').offsetLeft+50;if(!both||!sh)setFi(false);const only=!sh&&el.hidden&&!j.hidden&&innerWidth>=1000&&innerHeight>=680&&j.offsetTop<$('sign').offsetTop+5&&j.offsetLeft>$('sign').offsetLeft+50;B.toggle('sf',only);if(only){const t=j.offsetHeight-($('sign').offsetHeight-m.offsetHeight)+'px';if(m.style.minHeight!==t)m.style.minHeight=t;return}if(!side){m.style.minHeight='';return}if(sh){const b=el.offsetTop+el.offsetHeight-j.offsetTop;if(b>j.offsetHeight)j.style.height=b+'px';return}
  const s=$('sign'),g=10;el.style.height='';const P=j.offsetHeight,n=el.offsetHeight,x=s.offsetHeight-m.offsetHeight,t=Math.max(0,Math.round(P-g-Math.max(n,P*.4)-x));if(m.style.minHeight!==t+'px')m.style.minHeight=t+'px';const y=s.offsetTop+s.offsetHeight+g,b=j.offsetTop+P-y;$('left').style.top=el.style.top=y+'px';if(b>=n)el.style.height=b+'px';else j.style.height=y+n-j.offsetTop+'px'}
@@ -1409,7 +1417,7 @@ function diagRows(){const g=st.gaps.slice().sort((a,b)=>a-b),a=st.acc,koV=voices
  const sec=v=>(v/1000).toFixed(1)+'초';
  return[['위치 수신',st.n+'회'],['측정 시간',st.t0?Math.round((st.last-st.t0)/1000)+'초':'없음'],['갱신 간격 (평균)',g.length?sec(avg(g)):'없음'],['갱신 간격 (최대)',g.length?sec(g[g.length-1]):'없음'],
  ['오차 (평균)',a.length?Math.round(avg(a))+'m':'없음'],['오차 (최대)',a.length?Math.round(Math.max(...a))+'m':'없음'],['위치 튐',st.jump+'회'],['속도 제공',st.n?Math.round(st.spd/st.n*100)+'%':'없음'],['방향 제공',st.n?Math.round(st.head/st.n*100)+'%':'없음'],
- ['한국어 음성',koV?'있음':'없음 (알림음 사용)'],['지도 표시',mapReady?'가능':'불가'],['안내 지도',vBad?'카카오맵 ('+vBad+')':vec()?'회전 지도':store.get('navMap','vec')==='vec'?'회전 지도 준비 안 됨 (카카오맵 사용)':'카카오맵'],['안내 상태',nav?`${nav.sim?'모의주행':'안내'} ${Math.round(nav.al)}m / 화면 ${Math.round(nav.show)}m / 따라가기 ${follow?'켜짐':'꺼짐'}`:'없음'],['오류 기록',errN+'회: '+errLog],['단속 자료',hazState],['경로의 충전소',nav?(nav.rt.evN==null?'찾는 중이거나 고속도로 없음':nav.rt.evN+'곳'):'안내 중 아님'],['최근 소리',sndLog],['무음 무시 설정',navigator.audioSession?navigator.audioSession.type:'지원 안 함'],['버전',VER+' (테슬라 왼쪽 안내를 모두 한 폭으로, 다음 안내를 크게)'],['화면 크기',innerWidth+' x '+innerHeight],['오류',geoErr||'없음'],['브라우저',navigator.userAgent]]}
+ ['한국어 음성',koV?'있음':'없음 (알림음 사용)'],['지도 표시',mapReady?'가능':'불가'],['안내 지도',vBad?'카카오맵 ('+vBad+')':vec()?'회전 지도':store.get('navMap','vec')==='vec'?'회전 지도 준비 안 됨 (카카오맵 사용)':'카카오맵'],['안내 상태',nav?`${nav.sim?'모의주행':'안내'} ${Math.round(nav.al)}m / 화면 ${Math.round(nav.show)}m / 따라가기 ${follow?'켜짐':'꺼짐'}`:'없음'],['오류 기록',errN+'회: '+errLog],['단속 자료',hazState],['경로의 충전소',nav?(nav.rt.evN==null?'찾는 중이거나 고속도로 없음':nav.rt.evN+'곳'):'안내 중 아님'],['최근 소리',sndLog],['무음 무시 설정',navigator.audioSession?navigator.audioSession.type:'지원 안 함'],['버전',VER+' (교통 막대를 도착 시간 칸 안에 가로로)'],['화면 크기',innerWidth+' x '+innerHeight],['오류',geoErr||'없음'],['브라우저',navigator.userAgent]]}
 function drawDiag(){const l=$('diagList');l.textContent='';for(const[k,v]of diagRows()){const a=document.createElement('dt'),b=document.createElement('dd');a.textContent=k;b.textContent=v;l.append(a,b)}}
 
 /* ---------- 소리 ---------- */
