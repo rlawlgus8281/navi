@@ -341,6 +341,20 @@ body.sh #top.hz{width:376px;padding:3px 10px 3px 2px}body.sh #top #haz{flex-dire
 #batR label{margin:0}#batR label,#batO{line-height:34px}#routes small{word-break:keep-all}@media (max-height:700px) and (orientation:portrait){#preview{max-height:calc(100% - 128px - var(--t));padding-top:12px}#pvB .main{min-height:50px!important}#pvB .btn{min-height:40px}#pvH{margin-bottom:6px}}
 #pvB{margin-top:8px}#pvB .btn{min-height:44px;font-size:15px}#pvB .main{min-height:56px;font-size:20px}
 @media (max-height:480px) and (orientation:landscape){#pvH{margin:-6px -8px 2px 0}#pvH h3{font-size:17px;margin:4px 0 0!important;-webkit-line-clamp:1}#pvA{display:none}#pvH button{height:38px}#prio,#opts{margin:0 0 5px;padding:0}#prio{padding:2px}#prio button{min-height:32px}#opts button{min-height:36px;font-size:14px}#routes .route b,#routes.one .route b{font-size:20px}#routes.one .route em{font-size:16px}#routes .route,#routes.one .route{padding:5px 12px}#routes .route small{font-size:13px}#batR{margin-top:4px;padding-top:0}#batI{height:28px}#batN{padding-bottom:4px}#pvB{margin-top:4px}#pvB .main{min-height:44px;font-size:17px}}
+/* ===== 설정 ===== */
+#verT{font-size:15px;color:var(--sub)}
+#setTab{display:grid;grid-template-columns:repeat(5,auto);gap:0;position:sticky;top:46px;z-index:3;background:var(--bg);border-radius:13px;padding:3px;margin-bottom:6px;box-shadow:0 0 0 7px var(--card)}#setTab button{min-height:44px;padding:0 4px;border-radius:10px;font-weight:700;font-size:15px;color:var(--sub);white-space:nowrap}#setTab button[aria-pressed=true]{background:var(--card);color:var(--accent);box-shadow:0 1px 4px rgba(0,0,0,.18)}
+#settings h3{margin:18px 4px 7px;font-size:15px;color:var(--sub)}
+.sGp{border:1px solid var(--line);border-radius:16px;padding:2px 14px 4px}.sGp>.two:last-child,#sy0,#sy1{margin-bottom:10px}#sy0 .two,.sGp .two{margin-top:10px}.sGp>*+.sr{border-top:1px solid var(--line)}.sGp .sr:first-child{border-top:0}
+.sr{display:flex;align-items:center;gap:10px;min-height:60px;padding:8px 0}.sr>div:first-child{flex:1;min-width:0}.sr label,.sr b{margin:0;font-size:17px;font-weight:700;display:block}.sr small{display:block;font-size:13px;color:var(--sub);margin-top:1px;line-height:1.35;overflow:hidden;text-overflow:ellipsis}
+.sr select[data-t],.sr select[data-s]{position:absolute;opacity:0;pointer-events:none;width:1px;min-height:1px;height:1px;padding:0;border:0}
+.sr.sg{flex-wrap:wrap;gap:8px}.sr.sg>div:first-child{flex:1 1 150px}.seg{display:flex;flex:1 1 225px;max-width:100%;background:var(--bg);border-radius:12px;padding:3px}.seg button{flex:1 1 auto;min-height:42px;padding:0 6px;border-radius:9px;font-weight:700;font-size:15px;color:var(--sub);white-space:nowrap}.seg button[aria-pressed=true]{background:var(--card);color:var(--accent);box-shadow:0 1px 4px rgba(0,0,0,.18)}
+.sr.dr{display:block}.sr.dr select{margin-top:7px;min-height:48px;font-size:16px}
+.sw{width:54px;height:44px;flex:none;position:relative;padding:0}.sw:before{content:"";position:absolute;left:1px;right:1px;top:6px;height:32px;border-radius:16px;background:var(--line)}.sw:after{content:"";position:absolute;left:4px;top:9px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.35);transition:transform .15s}.sw[aria-checked=true]:before{background:#16a34a}.sw[aria-checked=true]:after{transform:translateX(20px)}
+.mini{min-height:42px;padding:0 13px;border-radius:11px;background:var(--bg);font-weight:700;font-size:15px;flex:none}.mb{display:flex;gap:6px}
+.col .seg button:before{content:"";display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:5px;vertical-align:-1px;border:1px solid rgba(0,0,0,.25);background:#ffd60a}.col .seg button:nth-child(2):before{background:#ff5fa2}.col .seg button:nth-child(3):before{background:#4cc9ff}.col .seg button:nth-child(4):before{background:#fff}
+.inf{margin:4px 0 6px}.inf summary{padding:10px 4px;font-size:15px;font-weight:700;color:var(--sub);cursor:pointer}.inf .note{margin:2px 4px 10px;font-size:14px}.sGp>.note{font-size:14px;margin:2px 0 10px}
+@media (min-width:700px){.sr.sg{flex-wrap:nowrap}.seg{flex:0 0 340px}.sr.dr{display:flex}.sr.dr label{flex:1}.sr.dr select{flex:0 0 340px;width:340px;margin:0}}
 </style>
 </head>
 <body>
@@ -421,57 +435,45 @@ body.sh #top.hz{width:376px;padding:3px 10px 3px 2px}body.sh #top #haz{flex-dire
 </div></section>
 
 <section id="settings" class="sheet" hidden><div>
-  <div class="head"><h2>설정 <small id="verT" style="font-size:15px;color:var(--sub)"></small></h2><button class="btn main" id="save2" type="button">저장</button><button class="btn" data-close="settings">닫기</button></div>
-  <label for="kRest">카카오 REST API 키 (검색과 경로)</label><input id="kRest" type="password" autocomplete="off" spellcheck="false">
-  <label for="kJs">카카오 JavaScript 키 (지도)</label><input id="kJs" type="password" autocomplete="off" spellcheck="false">
-  <p class="note">JavaScript 키는 카카오디벨로퍼스의 JavaScript SDK 도메인에 <b id="myOrigin"></b> 을(를) 등록해야 작동합니다. 키, 집, 회사, 최근 목적지는 이 기기의 브라우저에만 저장됩니다. 검색어와 출발지·목적지 좌표는 카카오로 전송됩니다.</p>
-  <label for="voice">안내 소리</label><select id="voice"><option value="on">음성 (없으면 알림음)</option><option value="beep">알림음만</option><option value="off">끄기</option></select>
-  <label for="camS">단속카메라</label><select id="camS"><option value="on">화면과 소리</option><option value="show">화면만</option><option value="off">끄기</option></select>
-  <label for="bumpS">과속방지턱</label><select id="bumpS"><option value="on">화면과 소리</option><option value="show">화면만</option><option value="off">끄기</option></select>
-  <label for="flashS">과속 화면 깜빡임</label><select id="flashS"><option value="on">켜기</option><option value="off">끄기</option></select>
-  <label for="overP">과속 알림을 울리는 속도</label><select id="overP"><option value="0">제한속도를 넘으면 바로</option><option value="5">5% 넘으면</option><option value="10">10% 넘으면</option><option value="15">15% 넘으면</option><option value="20">20% 넘으면</option></select>
-  <p class="note" id="overN"></p>
-  <label for="warnS">과속 경고음</label><select id="warnS"><option value="on">속도를 줄일 때까지 계속</option><option value="off">끄기</option></select>
-  <label for="passS">단속카메라 통과음</label><select id="passS"><option value="on">켜기</option><option value="off">끄기</option></select>
-  <div class="two"><button id="tWarn" class="btn">경고음 듣기</button><button id="tPass" class="btn">통과음 듣기</button></div>
-  <p class="note" id="hazSrc"></p>
-  <label for="vname">목소리</label><select id="vname"></select>
-  <label for="turnS">회전 안내</label><select id="turnS"><option value="road">200m 안에서는 몇 번째 길인지 안내</option><option value="dist">거리로만 안내</option></select>
-  <p class="note">몇 번째 길인지는 도로 데이터 © OpenStreetMap contributors (OpenFreeMap 제공)로 계산합니다. 확실하지 않으면 거리로 안내합니다.</p>
-  <label for="facS">휴게소·졸음쉼터·톨게이트</label><select id="facS"><option value="on">화면과 소리</option><option value="show">화면만</option><option value="off">끄기</option></select>
-  <label for="dirSet">교차로 방향 카드</label><select id="dirSet"><option value="on">켜기</option><option value="off">끄기</option></select>
-  <p class="note">좌회전·우회전·유턴 카드는 실제 차로 수만큼 그리고 가야 할 쪽 차로를 칠합니다. 차로별 회전 방향은 자료에 없어, 색칠한 차로 말고도 회전할 수 있는 곳이 있습니다. 차로 수를 모르면 갈 수 있는 방향만 보여 줍니다.</p>
-  <p class="note">경로 색: <b style="color:#e53935">빨강</b> 정체, <b style="color:#f57c00">주황</b> 지체, <b style="color:#b38f00">노랑</b> 서행, <b style="color:#16a34a">초록</b> 원활, <b style="color:#2f7de1">파랑</b> 정보 없음</p>
-  <label for="jxSet">진입·출구·회전교차로 그림</label><select id="jxSet"><option value="s">작은 창</option><option value="b">큰 창</option><option value="off">끄기 (간단한 그림)</option></select>
-
-  <p class="note">회전교차로는 오픈스트리트맵의 실제 도로 모양으로 그립니다. 출구·진입과 지하차도·고가도로는 알아보기 쉽게 정해 둔 모양이라 차로 수와 주변 모습이 실제와 다를 수 있습니다.</p>
-  <label for="hiS">하이패스 단말기</label><select id="hiS"><option value="off">없음</option><option value="on">있음</option></select>
-  <label for="evSet">고속도로 전기차 충전소</label><select id="evSet"><option value="on">화면과 소리</option><option value="show">화면만</option><option value="off">끄기</option></select>
-  <p class="note">급속 대수는 한국도로공사 자료(2026년 7월 말), NACS 대수는 한국환경공단 자료(2026년 12월)입니다. NACS가 안 나와도 없다는 뜻은 아닙니다. 빈 자리나 고장 여부는 나오지 않습니다.</p>
-  <div class="two"><button class="btn" id="diagB" type="button">위치 상태 보기</button><button class="btn" id="chkB" type="button">경로 자동 점검</button></div>
-  <label for="topSet">주행 중 위쪽 계기판</label><select id="topSet"><option value="on">보기 (속도, 배터리)</option><option value="off">끄기</option></select>
-  <p class="note">제한속도는 같은 도로 1km 안에 단속카메라가 있으면 그 값을, 없으면 국토교통부 표준노드링크 값을 씁니다. 최근에 바뀐 곳은 다를 수 있으니 표지판을 우선하세요. 차로 수도 표준노드링크 값이며, 교차로 앞에서 늘어나는 짧은 회전 차로는 빠질 수 있습니다.</p>
-  <label for="batSet">도착할 때 배터리</label><select id="batSet"><option value="on">보기</option><option value="off">끄기</option></select>
-  <label for="carSet">차종</label><select id="carSet"></select>
-  <p class="note">경로를 고를 때 지금 배터리를 맞추면 계산합니다. 환경부 인증 주행거리와 계절별 대략의 기온으로 어림한 값이라 날씨, 난방, 짐, 오르막에 따라 다릅니다. 도착해서 실제 값으로 다시 맞추면 점점 내 차에 가까워집니다. <b id="batKN"></b></p>
-  <label for="tbSet">남은 길 교통 막대</label><select id="tbSet"><option value="on">켜기</option><option value="off">끄기</option></select>
-  <p class="note">아래가 지금 위치, 위가 목적지입니다. 초록 원활, 노랑 서행, 주황 지체, 빨강 정체이고 파랑은 교통 정보가 없는 구간입니다.</p>
-  <label for="dcS">갈 방향 색</label><select id="dcS"><option value="y">노란색</option><option value="p">분홍색 (분홍 유도선과 헷갈릴 수 있음)</option><option value="c">하늘색</option><option value="w">흰색</option></select>
-  <label for="nmS">안내 중 지도</label><select id="nmS"><option value="vec">회전 지도 (글자가 바로 서고 부드러움)</option><option value="kakao">카카오맵 (회전하면 글자도 함께 돌아감)</option></select>
-  <label for="orS">지도 방향</label><select id="orS"><option value="head">진행 방향이 위로</option><option value="north">북쪽이 위로 (글자가 항상 바로 보임)</option></select>
-  <label for="theme">화면</label><select id="theme"><option value="auto">자동 (18시~7시 어둡게)</option><option value="day">밝게</option><option value="night">어둡게</option></select>
-  <label>즐겨찾기</label><div class="two"><button class="btn" data-setfav="home">집 지정</button><button class="btn" data-setfav="work">회사 지정</button></div>
-  <div class="two"><button id="save" class="btn main">저장</button></div>
-  <label>소리 확인</label><div class="two"><button id="testSound" class="btn">음성 듣기</button><button id="testBeep" class="btn">알림음 듣기</button></div>
-  <p class="note" id="sndNote">두 버튼을 각각 눌러 어느 쪽이 들리는지 확인하세요.</p>
-  <label>기기 연결 (휴대폰과 테슬라)</label>
-  <p class="note" id="syS" role="status"></p>
+  <div class="head"><h2>설정 <small id="verT"></small></h2><button class="btn" data-close="settings">닫기</button></div>
+  <div id="setTab" role="tablist"><button data-g="snd">소리</button><button data-g="map">화면</button><button data-g="car">내 차</button><button data-g="dev">장소·연결</button><button data-g="adm">키·점검</button></div>
+<div class="tabP" data-g="snd"><h3>안내 음성</h3><div class="sGp"><div class="sr sg "><div><label for="voice">안내 소리</label></div><select data-s="음성|알림음만|끄기" id="voice"><option value="on">음성 (없으면 알림음)</option><option value="beep">알림음만</option><option value="off">끄기</option></select></div>
+<div class="sr dr"><label for="vname">목소리</label><select id="vname"></select></div>
+<div class="sr"><div><b>소리 확인</b><small id="sndNote">어느 쪽이 들리는지 눌러 보세요</small></div><span class="mb"><button id="testSound" class="mini" type="button">음성</button><button id="testBeep" class="mini" type="button">알림음</button></span></div></div><h3>단속·과속</h3><div class="sGp"><div class="sr sg "><div><label for="camS">단속카메라</label></div><select data-s="소리까지|화면만|끄기" id="camS"><option value="on">화면과 소리</option><option value="show">화면만</option><option value="off">끄기</option></select></div>
+<div class="sr sg "><div><label for="bumpS">과속방지턱</label></div><select data-s="소리까지|화면만|끄기" id="bumpS"><option value="on">화면과 소리</option><option value="show">화면만</option><option value="off">끄기</option></select></div>
+<div class="sr dr"><label for="overP">과속으로 보는 속도</label><select id="overP"><option value="0">제한속도를 넘으면 바로</option><option value="5">5% 넘으면</option><option value="10">10% 넘으면</option><option value="15">15% 넘으면</option><option value="20">20% 넘으면</option></select></div><p class="note" id="overN"></p>
+<div class="sr"><div><label for="warnS">과속 경고음</label><small>속도를 줄일 때까지 계속</small></div><button id="tWarn" class="mini" type="button">듣기</button><select data-t="1" id="warnS"><option value="on">속도를 줄일 때까지 계속</option><option value="off">끄기</option></select></div>
+<div class="sr"><div><label for="passS">카메라 통과음</label><small>지나갈 때 한 번</small></div><button id="tPass" class="mini" type="button">듣기</button><select data-t="1" id="passS"><option value="on">켜기</option><option value="off">끄기</option></select></div>
+<div class="sr"><div><label for="flashS">과속 화면 깜빡임</label></div><select data-t="1" id="flashS"><option value="on">켜기</option><option value="off">끄기</option></select></div>
+<details class="inf"><summary>단속 자료 출처</summary><p class="note" id="hazSrc"></p></details></div><h3>가는 길</h3><div class="sGp"><div class="sr sg "><div><label for="facS">휴게소·쉼터·톨게이트</label></div><select data-s="소리까지|화면만|끄기" id="facS"><option value="on">화면과 소리</option><option value="show">화면만</option><option value="off">끄기</option></select></div>
+<div class="sr sg "><div><label for="evSet">고속도로 충전소</label></div><select data-s="소리까지|화면만|끄기" id="evSet"><option value="on">화면과 소리</option><option value="show">화면만</option><option value="off">끄기</option></select></div>
+<details class="inf"><summary>충전소 자료 설명</summary><p class="note">급속 대수는 한국도로공사 자료(2026년 7월 말), NACS 대수는 한국환경공단 자료(2026년 12월)입니다. NACS가 안 나와도 없다는 뜻은 아닙니다. 빈 자리나 고장 여부는 나오지 않습니다.</p></details></div></div>
+<div class="tabP" data-g="map"><h3>지도</h3><div class="sGp"><div class="sr sg "><div><label for="theme">밝기</label><small>자동은 18시~7시에 어둡게</small></div><select data-s="자동|밝게|어둡게" id="theme"><option value="auto">자동 (18시~7시 어둡게)</option><option value="day">밝게</option><option value="night">어둡게</option></select></div>
+<div class="sr sg "><div><label for="orS">지도 방향</label><small>위로 오게 할 방향</small></div><select data-s="가는 방향|북쪽" id="orS"><option value="head">진행 방향이 위로</option><option value="north">북쪽이 위로 (글자가 항상 바로 보임)</option></select></div>
+<div class="sr sg "><div><label for="nmS">안내 중 지도</label><small>회전 지도는 글자가 바로 서고 차선이 보입니다</small></div><select data-s="회전 지도|카카오맵" id="nmS"><option value="vec">회전 지도 (글자가 바로 서고 부드러움)</option><option value="kakao">카카오맵 (회전하면 글자도 함께 돌아감)</option></select></div></div><h3>주행 화면</h3><div class="sGp"><div class="sr"><div><label for="topSet">위쪽 계기판</label><small>속도, 제한속도, 배터리</small></div><select data-t="1" id="topSet"><option value="on">보기 (속도, 배터리)</option><option value="off">끄기</option></select></div>
+<div class="sr"><div><label for="dirSet">아래 차로 카드</label><small>어느 차로로 갈지</small></div><select data-t="1" id="dirSet"><option value="on">켜기</option><option value="off">끄기</option></select></div>
+<div class="sr"><div><label for="tbSet">교통 막대</label><small>남은 길이 얼마나 막히는지</small></div><select data-t="1" id="tbSet"><option value="on">켜기</option><option value="off">끄기</option></select></div>
+<div class="sr sg col"><div><label for="dcS">갈 방향 색</label><small>분홍은 분홍 유도선과 헷갈릴 수 있음</small></div><select data-s="노랑|분홍|하늘|흰색" id="dcS"><option value="y">노란색</option><option value="p">분홍색 (분홍 유도선과 헷갈릴 수 있음)</option><option value="c">하늘색</option><option value="w">흰색</option></select></div>
+<div class="sr sg "><div><label for="jxSet">출구·회전교차로 그림</label></div><select data-s="작게|크게|끄기" id="jxSet"><option value="s">작은 창</option><option value="b">큰 창</option><option value="off">끄기 (간단한 그림)</option></select></div>
+<div class="sr sg "><div><label for="turnS">회전 안내</label><small>200m 안에서 말하는 방식</small></div><select data-s="몇 번째 길|거리만" id="turnS"><option value="road">200m 안에서는 몇 번째 길인지 안내</option><option value="dist">거리로만 안내</option></select></div></div><details class="inf"><summary>색과 표시가 뜻하는 것</summary><p class="note">경로 색: <b style="color:#e53935">빨강</b> 정체, <b style="color:#f57c00">주황</b> 지체, <b style="color:#b38f00">노랑</b> 서행, <b style="color:#16a34a">초록</b> 원활, <b style="color:#2f7de1">파랑</b> 정보 없음. 교통 막대는 아래가 지금 위치, 위가 목적지입니다.</p><p class="note">차로 카드는 실제 차로 수만큼 그리고 가야 할 쪽을 칠합니다. 차로별 회전 방향은 자료에 없어, 칠한 차로 말고도 회전할 수 있는 곳이 있습니다. 차로 수를 모르면 방향만 보여 줍니다.</p><p class="note">회전교차로는 오픈스트리트맵의 실제 도로 모양으로 그립니다. 출구·진입과 지하차도·고가도로 그림은 정해 둔 모양이라 실제와 다를 수 있습니다.</p></details><details class="inf"><summary>제한속도·도로 자료 출처</summary><p class="note">제한속도는 같은 도로 1km 안에 단속카메라가 있으면 그 값을, 없으면 국토교통부 표준노드링크 값을 씁니다. 최근에 바뀐 곳은 다를 수 있으니 표지판을 우선하세요. 차로 수도 표준노드링크 값이며, 교차로 앞에서 늘어나는 짧은 회전 차로는 빠질 수 있습니다.</p><p class="note">몇 번째 길인지는 도로 데이터 © OpenStreetMap contributors (OpenFreeMap 제공)로 계산합니다. 확실하지 않으면 거리로 안내합니다.</p></details></div>
+<div class="tabP" data-g="car"><h3>내 차</h3><div class="sGp"><div class="sr dr"><label for="carSet">차종</label><select id="carSet"></select></div>
+<div class="sr"><div><label for="hiS">하이패스 단말기</label><small>톨게이트 차로 안내와 경로 찾기에 씁니다</small></div><select data-t="1" id="hiS"><option value="off">없음</option><option value="on">있음</option></select></div>
+<div class="sr"><div><label for="batSet">도착할 때 배터리</label><small>경로 화면과 계기판에 표시</small></div><select data-t="1" id="batSet"><option value="on">보기</option><option value="off">끄기</option></select></div>
+<p class="note" id="batKN"></p></div><details class="inf"><summary>배터리는 이렇게 계산합니다</summary><p class="note">경로를 고를 때 지금 배터리를 맞추면 계산합니다. 환경부 인증 주행거리와 계절별 대략의 기온으로 어림한 값이라 날씨, 난방, 짐, 오르막에 따라 다릅니다. 도착해서 실제 값으로 다시 맞추면 점점 내 차에 가까워집니다.</p></details></div>
+<div class="tabP" data-g="dev"><h3>자주 가는 곳</h3><div class="sGp"><div class="sr"><div><b>집</b><small id="fvH"></small></div><button class="mini" data-setfav="home" type="button">지정</button></div>
+<div class="sr"><div><b>회사</b><small id="fvW"></small></div><button class="mini" data-setfav="work" type="button">지정</button></div>
+<div class="sr"><div><b>자주 가는 장소</b><small id="fvN"></small></div><button class="mini" id="fvE" type="button">편집</button></div></div><h3>기기 연결 (휴대폰과 테슬라)</h3><div class="sGp"><p class="note" id="syS" role="status"></p>
   <div id="syU"><input id="syUrl" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="Apps Script 웹 앱 주소 (https://script.google.com/…/exec)" aria-label="Apps Script 웹 앱 주소"></div>
   <div id="sy0"><div class="two"><button class="btn main" id="syNew" type="button">연결 코드 만들기</button></div><div class="two"><input id="syIn" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="다른 기기에 나온 코드" aria-label="연결 코드" style="flex:2;min-width:180px"><button class="btn" id="syJoin" type="button">코드로 연결</button></div></div>
   <div id="sy1" hidden><div id="syQ"></div><p id="syC" class="num"></p><p class="note">다른 기기에서 QR을 찍거나 코드를 입력하세요. 이 코드는 다른 사람에게 보여 주지 마세요.</p>
-   <label for="syA">고른 목적지를 다른 기기로</label><select id="syA"><option value="on">바로 보내기</option><option value="off">보내지 않기</option></select>
+   <div class="sr"><div><label for="syA">고른 목적지를 다른 기기로</label><small>여기서 고르면 다른 기기에도 뜹니다</small></div><select data-t="1" id="syA"><option value="on">바로 보내기</option><option value="off">보내지 않기</option></select></div>
    <div class="two"><button class="btn" id="syShow" type="button">코드 보기</button><button class="btn" id="syKey" type="button">카카오 키 보내기</button><button class="btn" id="syOff" type="button">연결 끊기</button></div></div>
-  <label>저장된 정보</label><div class="two"><button id="wipe" class="btn">키와 목적지 모두 지우기</button></div>
+  </div></div>
+<div class="tabP" data-g="adm"><h3>카카오 키</h3><div class="sGp"><label for="kRest">REST API 키 (검색과 경로)</label><input id="kRest" type="password" autocomplete="off" spellcheck="false">
+<label for="kJs">JavaScript 키 (지도)</label><input id="kJs" type="password" autocomplete="off" spellcheck="false">
+<div class="two"><button id="save" class="btn main">키 저장</button></div>
+<p class="note">JavaScript 키는 카카오디벨로퍼스의 JavaScript SDK 도메인에 <b id="myOrigin"></b> 을(를) 등록해야 작동합니다.</p></div><h3>점검</h3><div class="sGp"><div class="two"><button class="btn" id="diagB" type="button">위치 상태 보기</button><button class="btn" id="chkB" type="button">경로 자동 점검</button></div></div><h3>저장된 정보</h3><div class="sGp"><p class="note">키, 집, 회사, 최근 목적지는 이 기기의 브라우저에만 저장됩니다. 검색어와 출발지·목적지 좌표는 카카오로 전송됩니다.</p>
+<div class="two"><button id="wipe" class="btn">키와 목적지 모두 지우기</button></div></div></div>
 </div></section>
 
 <section id="pkl" class="sheet" hidden><div>
@@ -511,7 +513,7 @@ body.sh #top.hz{width:376px;padding:3px 10px 3px 2px}body.sh #top #haz{flex-dire
 
 <script>
 'use strict';
-const VER=71;
+const VER=72;
 const $=id=>document.getElementById(id);
 let fix=null,nav=null,pv=null;
 // 오류 기록: 키와 주소는 지우고 짧게 남긴다 (위치 상태 화면에서 확인)
@@ -728,7 +730,7 @@ $('batI').oninput=()=>{const p=+$('batI').value;store.set('bat',{p,t:Date.now()}
 $('batI').onchange=()=>{const l=store.get('batT',null),p=+$('batI').value;if(l&&!batMy()&&Date.now()-l.t<36e5&&l.use>=12&&p<l.p0){const r=Math.max(.6,Math.min(1.7,(l.p0-p)/l.use)),k=store.get('batk',1);store.set('batk',+Math.max(.6,Math.min(1.8,k*(.5+.5*r))).toFixed(3));toast('실제 배터리에 맞춰 계산을 조정했습니다',3000)}store.set('batT',null);for(const r of pv?pv.routes:[])r.bu=null;batDraw()};
 // 로드센트리·테파일럿 시트의 마지막 배터리를 가져온다. 직접 맞춘 값이 더 새것이면 그대로 둔다
 let batQ=0,batErr='';async function batPull(force){if(!SY.key||!batOn()||(!force&&Date.now()-batQ<120000))return;batQ=Date.now();try{const j=await syCall({op:'bat'}),r=j.bat||{},b=store.get('bat',null);batErr=r.last?'':'시트에서 배터리 값을 찾지 못했습니다';if(r.use)store.set('batU',{...r.use,t:Date.now()});if(r.last&&r.last.p>0&&(!b||r.last.t>b.t-(b.est?45*60e3:0))&&!(b&&b.src&&b.t===r.last.t)){store.set('bat',{p:Math.round(r.last.p*10)/10,t:r.last.t,src:r.last.src});store.set('batT',null)}for(const q of pv?pv.routes:[])q.bu=null;batDraw()}catch(e){batErr=/거절/.test(e.message)?'배터리를 자동으로 읽으려면 Apps Script를 새 코드로 바꿔 주세요':e.message;batDraw()}}
-const useTxt=u=>u<1?'1% 미만 사용':`약 ${Math.round(u)}% 사용`;$('batN').onclick=()=>{if(!SY.key&&!batNow())openSheet('settings')};
+const useTxt=u=>u<1?'1% 미만 사용':`약 ${Math.round(u)}% 사용`;$('batN').onclick=()=>{if(!SY.key&&!batNow()){setG='dev';openSheet('settings')}};
 const ago=t=>{const m=Math.round((Date.now()-t)/6e4),d=new Date(t),hm=d.toLocaleTimeString('ko-KR',{hour:'numeric',minute:'2-digit'});return m<2?'방금':m<60?m+'분 전':d.toDateString()===new Date().toDateString()?'오늘 '+hm:m<2880&&new Date(Date.now()-864e5).toDateString()===d.toDateString()?'어제 '+hm:Math.round(m/1440)+'일 전'};
 function batNav(n){if(!batOn())return'';if(n.bp===undefined){const b=batNow();n.bp=b?b.p:null;n.b0=n.bp;n.bU=0;n.bR=n.rt;n.bA=n.al}if(n.bp==null)return'';if(n.bR!==n.rt){n.bR=n.rt;n.bA=n.al}if(n.al>n.bA){const u=batUse(n.rt,n.bA,n.al);n.bp-=u;n.bU+=u;n.bA=n.al}const e=n.bp-batUse(n.rt,n.al,n.rt.len);n.bE=e;return e}
 function batEnd(n){if(n.sim||n.bp==null||!(n.bU>0))return;const p=Math.max(1,n.bp);store.set('bat',{p:+p.toFixed(1),t:Date.now(),est:1});store.set('batT',{t:Date.now(),p0:n.b0,use:+n.bU.toFixed(1)})}
@@ -1269,7 +1271,7 @@ function diagRows(){const g=st.gaps.slice().sort((a,b)=>a-b),a=st.acc,koV=voices
  const sec=v=>(v/1000).toFixed(1)+'초';
  return[['위치 수신',st.n+'회'],['측정 시간',st.t0?Math.round((st.last-st.t0)/1000)+'초':'없음'],['갱신 간격 (평균)',g.length?sec(avg(g)):'없음'],['갱신 간격 (최대)',g.length?sec(g[g.length-1]):'없음'],
  ['오차 (평균)',a.length?Math.round(avg(a))+'m':'없음'],['오차 (최대)',a.length?Math.round(Math.max(...a))+'m':'없음'],['위치 튐',st.jump+'회'],['속도 제공',st.n?Math.round(st.spd/st.n*100)+'%':'없음'],['방향 제공',st.n?Math.round(st.head/st.n*100)+'%':'없음'],
- ['한국어 음성',koV?'있음':'없음 (알림음 사용)'],['지도 표시',mapReady?'가능':'불가'],['안내 지도',vBad?'카카오맵 ('+vBad+')':vec()?'회전 지도':store.get('navMap','vec')==='vec'?'회전 지도 준비 안 됨 (카카오맵 사용)':'카카오맵'],['안내 상태',nav?`${nav.sim?'모의주행':'안내'} ${Math.round(nav.al)}m / 화면 ${Math.round(nav.show)}m / 따라가기 ${follow?'켜짐':'꺼짐'}`:'없음'],['오류 기록',errN+'회: '+errLog],['단속 자료',hazState],['경로의 충전소',nav?(nav.rt.evN==null?'찾는 중이거나 고속도로 없음':nav.rt.evN+'곳'):'안내 중 아님'],['최근 소리',sndLog],['무음 무시 설정',navigator.audioSession?navigator.audioSession.type:'지원 안 함'],['버전',VER+' (첫 터치 때 나던 띵 소리 없앰)'],['화면 크기',innerWidth+' x '+innerHeight],['오류',geoErr||'없음'],['브라우저',navigator.userAgent]]}
+ ['한국어 음성',koV?'있음':'없음 (알림음 사용)'],['지도 표시',mapReady?'가능':'불가'],['안내 지도',vBad?'카카오맵 ('+vBad+')':vec()?'회전 지도':store.get('navMap','vec')==='vec'?'회전 지도 준비 안 됨 (카카오맵 사용)':'카카오맵'],['안내 상태',nav?`${nav.sim?'모의주행':'안내'} ${Math.round(nav.al)}m / 화면 ${Math.round(nav.show)}m / 따라가기 ${follow?'켜짐':'꺼짐'}`:'없음'],['오류 기록',errN+'회: '+errLog],['단속 자료',hazState],['경로의 충전소',nav?(nav.rt.evN==null?'찾는 중이거나 고속도로 없음':nav.rt.evN+'곳'):'안내 중 아님'],['최근 소리',sndLog],['무음 무시 설정',navigator.audioSession?navigator.audioSession.type:'지원 안 함'],['버전',VER+' (설정을 탭으로 나누고 바로 저장)'],['화면 크기',innerWidth+' x '+innerHeight],['오류',geoErr||'없음'],['브라우저',navigator.userAgent]]}
 function drawDiag(){const l=$('diagList');l.textContent='';for(const[k,v]of diagRows()){const a=document.createElement('dt'),b=document.createElement('dd');a.textContent=k;b.textContent=v;l.append(a,b)}}
 
 /* ---------- 소리 ---------- */
@@ -1356,7 +1358,7 @@ let guardFn=null,passUntil=0;
 function guarded(fn){if(moving()&&Date.now()>passUntil){guardFn=fn;$('guard').hidden=false}else fn()}
 $('guardNo').onclick=()=>{$('guard').hidden=true;guardFn=null};
 $('guardYes').onclick=()=>{$('guard').hidden=true;passUntil=Date.now()+120000;const f=guardFn;guardFn=null;f&&f()};
-function openSheet(id){$(id).hidden=false;$(id).scrollTop=0;if(id==='settings'){$('hiS').value=opt().hi?'on':'off';$('kRest').value=store.get('rest','');$('kJs').value=store.get('js','');$('voice').value=store.get('voice','on');$('theme').value=store.get('theme','night');$('orS').value=store.get('orient','head');$('nmS').value=store.get('navMap','vec');$('dirSet').value=store.get('dirS','on');$('facS').value=store.get('facS','on');$('dcS').value=store.get('dirCol','y');$('jxSet').value=store.get('jxS','on')==='off'?'off':store.get('jxBig',0)?'b':'s';$('tbSet').value=store.get('tbS','on');$('batSet').value=store.get('batS','on');$('topSet').value=store.get('topS','on');$('carSet').value=store.get('car','rwd');{const k=store.get('batk',1),my=batMy();$('batKN').textContent=my?`지금은 ${my.src} 시트의 최근 주행 ${my.n}번(${my.km}km) 평균인 1km당 ${my.r.toFixed(2)}%로 계산합니다.`:k===1?'':`지금은 인증값보다 ${Math.abs(Math.round((k-1)*100))}% ${k>1?'더':'덜'} 쓰는 것으로 계산합니다.`}$('overP').value=String(store.get('overP',0));overNote();$('evSet').value=store.get('evS','on');$('flashS').value=store.get('flash','on');$('warnS').value=store.get('warnS','on');$('passS').value=store.get('passS','on');$('myOrigin').textContent=location.origin;$('turnS').value=store.get('turnS','road');fillVoices();$('camS').value=store.get('camS','on');$('bumpS').value=store.get('bumpS','on')}if(id==='diag')drawDiag()}
+function openSheet(id){$(id).hidden=false;$(id).scrollTop=0;if(id==='settings'){$('hiS').value=opt().hi?'on':'off';$('kRest').value=store.get('rest','');$('kJs').value=store.get('js','');$('voice').value=store.get('voice','on');$('theme').value=store.get('theme','night');$('orS').value=store.get('orient','head');$('nmS').value=store.get('navMap','vec');$('dirSet').value=store.get('dirS','on');$('facS').value=store.get('facS','on');$('dcS').value=store.get('dirCol','y');$('jxSet').value=store.get('jxS','on')==='off'?'off':store.get('jxBig',0)?'b':'s';$('tbSet').value=store.get('tbS','on');$('batSet').value=store.get('batS','on');$('topSet').value=store.get('topS','on');$('carSet').value=store.get('car','rwd');{const k=store.get('batk',1),my=batMy();$('batKN').textContent=my?`지금은 ${my.src?my.src+' 시트의 ':''}최근 주행 ${my.n}번(${my.km}km) 평균인 1km당 ${my.r.toFixed(2)}%로 계산합니다.`:k===1?'':`지금은 인증값보다 ${Math.abs(Math.round((k-1)*100))}% ${k>1?'더':'덜'} 쓰는 것으로 계산합니다.`}$('overP').value=String(store.get('overP',0));overNote();$('evSet').value=store.get('evS','on');$('flashS').value=store.get('flash','on');$('warnS').value=store.get('warnS','on');$('passS').value=store.get('passS','on');$('myOrigin').textContent=location.origin;$('turnS').value=store.get('turnS','road');fillVoices();$('camS').value=store.get('camS','on');$('bumpS').value=store.get('bumpS','on');setDraw();setTab(store.get('rest','')&&store.get('js','')?setG:'adm')}if(id==='diag')drawDiag()}
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>{$(b.dataset.close).hidden=true;favTarget=null});
 // 자주 가는 장소: 홈 화면 단추, 이름 붙이기, 순서 바꾸기. label이 부르는 이름이다
 const favName=p=>p.label||p.name||'이름 없는 곳',favGo=p=>choose({name:favName(p),addr:p.addr||p.name||'',x:p.x,y:p.y},'send'),favSet=l=>{store.set('favs',l);favDraw()};
@@ -1369,7 +1371,7 @@ function favList(){const l=store.get('favs',[]),b=$('favL');b.textContent='';$('
 let favP=null;function favEdit(p){favP=p;const old=isFav(p);$('favET').textContent=old?'이름 바꾸기':'즐겨찾기에 넣기';$('favEA').textContent=[p.name,p.addr].filter(Boolean).join(' · ');$('favN').value=p.label||p.name||'';const q=$('favQ');q.textContent='';for(const t of['본가','학교','헬스장','마트','병원','카페','주차장']){const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=()=>{$('favN').value=t};q.append(b)}$('favE').hidden=false}
 $('favEX').onclick=()=>{$('favE').hidden=true;favP=null};$('favAdd').onclick=()=>{$('favS').hidden=true;openSearch('fav')};
 $('favF').onsubmit=e=>{e.preventDefault();const p=favP;if(!p)return;const t=$('favN').value.trim()||p.name||'이름 없는 곳',l=store.get('favs',[]),q={name:p.name||t,addr:p.addr||'',x:p.x,y:p.y,...(t!==p.name?{label:t}:{})},i=l.findIndex(k=>same(k,p));if(i<0&&l.length>=30){toast('30곳까지 저장할 수 있습니다. 안 쓰는 곳을 지워 주세요',5000);return}$('favN').blur();if(i<0)favSet([...l,q]);else favSet(l.map((k,j)=>j===i?q:k));$('favE').hidden=true;favP=null;toast(`${t} 저장했습니다`,2500);if(pv)chips();if(!$('search').hidden)showRecent()};
-$('save2').onclick=()=>$('save').click();
+
 function openSearch(t){$('search').scrollTop=0;favTarget=t||null;$('schTitle').textContent=t==='via'?'들렀다 갈 곳 (경유지)':t==='fav'?'즐겨찾기에 넣을 장소':t==='home'?'집 지정':t==='work'?'회사 지정':'목적지 검색';$('q').value='';$('search').hidden=false;showRecent();$('q').focus()}
 function showRecent(){const f=store.get('favs',[]),r=store.get('recent',[]);$('schNote').textContent=f.length||r.length?'':'장소 이름이나 주소를 입력하세요. 지도를 길게 눌러도 됩니다.';$('results').textContent='';
  if(f.length&&favTarget!=='fav')group('즐겨찾기',f.map(p=>({...p,name:favName(p),addr:p.label&&p.label!==p.name?p.name+(p.addr?' · '+p.addr:''):p.addr})),'favs');if(r.length)group('최근 목적지',r,'recent')}
@@ -1904,9 +1906,19 @@ $('openSearch').onclick=()=>guarded(()=>openSearch());$('openSet').onclick=()=>g
 if(!store.get('carV',0)){store.set('carV',1);if(store.get('car','rwd')==='lr85')store.set('car','rwd')}
 {const c=$('carSet');for(const k in CAR)c.append(new Option(CAR[k][0],k))}
 favDraw();showResume();setTimeout(liveAsk,600);document.querySelectorAll('[data-fav]').forEach(b=>b.onclick=()=>guarded(()=>{const p=store.get('fav.'+b.dataset.fav,null);favTarget=null;p?choose(p,'send'):openSearch(b.dataset.fav)}));
-document.querySelectorAll('[data-setfav]').forEach(b=>b.onclick=()=>{saveKeys();$('settings').hidden=true;openSearch(b.dataset.setfav)});
-function saveKeys(){store.set('rest',$('kRest').value.trim());store.set('js',$('kJs').value.trim());store.set('voice',$('voice').value);store.set('theme',$('theme').value);store.set('orient',$('orS').value);store.set('navMap',$('nmS').value);store.set('dirS',$('dirSet').value);store.set('batS',$('batSet').value);store.set('topS',$('topSet').value);topK='';if(nav)place();store.set('car',$('carSet').value);if(pv){for(const r of pv.routes)r.bu=null;batDraw()}store.set('facS',$('facS').value);store.set('dirCol',$('dcS').value);store.set('jxS',$('jxSet').value==='off'?'off':'on');if($('jxSet').value!=='off')jxBig($('jxSet').value==='b'?1:0);store.set('tbS',$('tbSet').value);store.set('overP',+$('overP').value);store.set('evS',$('evSet').value);northUp=$('orS').value==='north';store.set('flash',$('flashS').value);store.set('warnS',$('warnS').value);store.set('passS',$('passS').value);store.set('turnS',$('turnS').value);store.set('vname',$('vname').value);store.set('camS',$('camS').value);store.set('bumpS',$('bumpS').value);applyTheme();ori();layout();drawRoute();loadMap();loadVec();loadKakaoSdk()}
-$('save').onclick=()=>{saveKeys();$('settings').hidden=true;toast('저장했습니다')};
+document.querySelectorAll('[data-setfav]').forEach(b=>b.onclick=()=>{$('settings').hidden=true;openSearch(b.dataset.setfav)});
+function saveKeys(){store.set('rest',$('kRest').value.trim());store.set('js',$('kJs').value.trim());savePrefs();loadMap();loadKakaoSdk()}
+function savePrefs(){store.set('voice',$('voice').value);store.set('theme',$('theme').value);store.set('orient',$('orS').value);store.set('navMap',$('nmS').value);store.set('dirS',$('dirSet').value);store.set('batS',$('batSet').value);store.set('topS',$('topSet').value);topK='';if(nav)place();store.set('car',$('carSet').value);if(pv){for(const r of pv.routes)r.bu=null;batDraw()}store.set('facS',$('facS').value);store.set('dirCol',$('dcS').value);store.set('jxS',$('jxSet').value==='off'?'off':'on');if($('jxSet').value!=='off')jxBig($('jxSet').value==='b'?1:0);store.set('tbS',$('tbSet').value);store.set('overP',+$('overP').value);store.set('evS',$('evSet').value);northUp=$('orS').value==='north';store.set('flash',$('flashS').value);store.set('warnS',$('warnS').value);store.set('passS',$('passS').value);store.set('turnS',$('turnS').value);store.set('vname',$('vname').value);store.set('camS',$('camS').value);store.set('bumpS',$('bumpS').value);applyTheme();ori();layout();drawRoute();loadVec()}
+$('save').onclick=()=>{saveKeys();$('settings').hidden=true;toast('키를 저장했습니다')};
+/* 설정 화면: 탭, 켜고 끄는 단추, 고르는 단추. 값은 숨겨 둔 select가 갖고 있고 바꾸면 바로 저장한다 */
+let setG='snd';function setTab(g){setG=g;document.querySelectorAll('#setTab button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===g));document.querySelectorAll('.tabP').forEach(e=>e.hidden=e.dataset.g!==g);$('settings').scrollTop=0}
+document.querySelectorAll('#setTab button').forEach(b=>b.onclick=()=>setTab(b.dataset.g));
+const setPut=(s,v)=>{if(s.value===v)return;s.value=v;s.dispatchEvent(new Event('change',{bubbles:true}));setDraw()};
+document.querySelectorAll('#settings select[data-t]').forEach(s=>{const b=document.createElement('button');b.type='button';b.className='sw';b.setAttribute('role','switch');b.setAttribute('aria-label',(document.querySelector(`label[for=${s.id}]`)||{}).textContent||'');b.onclick=()=>setPut(s,s.value==='off'?'on':'off');s.after(b);s.swB=b});
+document.querySelectorAll('#settings select[data-s]').forEach(s=>{const L=s.dataset.s.split('|'),d=document.createElement('div');d.className='seg';[...s.options].forEach((o,i)=>{const b=document.createElement('button');b.type='button';b.textContent=L[i];b.dataset.v=o.value;b.onclick=()=>setPut(s,o.value);d.append(b)});s.after(d);s.sgD=d});
+function setDraw(){document.querySelectorAll('#settings select').forEach(s=>{if(s.swB)s.swB.setAttribute('aria-checked',s.value!=='off');if(s.sgD)for(const b of s.sgD.children)b.setAttribute('aria-pressed',b.dataset.v===s.value)});const f=(i,k)=>{const p=store.get(k,null);$(i).textContent=p?p.name===p.addr||!p.addr?p.name:p.name+' · '+p.addr:'아직 지정하지 않았습니다'};f('fvH','fav.home');f('fvW','fav.work');$('fvN').textContent=store.get('favs',[]).length+'곳';document.querySelectorAll('[data-setfav]').forEach(b=>b.textContent=store.get('fav.'+b.dataset.setfav,null)?'바꾸기':'지정')}
+$('settings').addEventListener('change',e=>{if(e.target.tagName==='SELECT'){if(e.target.id!=='syA'&&e.target.id!=='hiS')savePrefs();setDraw()}});
+$('fvE').onclick=()=>{$('settings').hidden=true;openFavs()};
 const sndTest=f=>()=>{const old=store.get('voice','on');f(old);$('sndNote').textContent='재생 중';setTimeout(()=>$('sndNote').textContent='결과: '+sndLog,3400)};
 $('testSound').onclick=sndTest(old=>{store.set('voice','on');const o=store.get('vname','');store.set('vname',$('vname').value);say('세 번째 길로 우회전하세요. 앞에 두 개는 지나가세요.',2,true);store.set('vname',o);store.set('voice',old)});$('tWarn').onclick=()=>playFx('warn');$('tPass').onclick=()=>playFx('pass');$('testBeep').onclick=sndTest(()=>beep(3));
 let wipeArm=0;$('wipe').onclick=()=>{if(Date.now()-wipeArm>5000){wipeArm=Date.now();$('wipe').textContent='한 번 더 누르면 지워집니다';setTimeout(()=>$('wipe').textContent='키와 목적지 모두 지우기',5000);return}SY.key=null;SY.rev=0;store.wipe();syShow();favDraw();openSheet('settings');toast('모두 지웠습니다')};
