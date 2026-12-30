@@ -479,7 +479,7 @@ body.sh #top.hz{width:376px;padding:3px 10px 3px 2px}body.sh #top #haz{flex-dire
 
 <script>
 'use strict';
-const VER=61;
+const VER=62;
 const $=id=>document.getElementById(id);
 let fix=null,nav=null,pv=null;
 // 오류 기록: 키와 주소는 지우고 짧게 남긴다 (위치 상태 화면에서 확인)
@@ -1225,7 +1225,7 @@ function diagRows(){const g=st.gaps.slice().sort((a,b)=>a-b),a=st.acc,koV=voices
  const sec=v=>(v/1000).toFixed(1)+'초';
  return[['위치 수신',st.n+'회'],['측정 시간',st.t0?Math.round((st.last-st.t0)/1000)+'초':'없음'],['갱신 간격 (평균)',g.length?sec(avg(g)):'없음'],['갱신 간격 (최대)',g.length?sec(g[g.length-1]):'없음'],
  ['오차 (평균)',a.length?Math.round(avg(a))+'m':'없음'],['오차 (최대)',a.length?Math.round(Math.max(...a))+'m':'없음'],['위치 튐',st.jump+'회'],['속도 제공',st.n?Math.round(st.spd/st.n*100)+'%':'없음'],['방향 제공',st.n?Math.round(st.head/st.n*100)+'%':'없음'],
- ['한국어 음성',koV?'있음':'없음 (알림음 사용)'],['지도 표시',mapReady?'가능':'불가'],['안내 지도',vBad?'카카오맵 ('+vBad+')':vec()?'회전 지도':store.get('navMap','vec')==='vec'?'회전 지도 준비 안 됨 (카카오맵 사용)':'카카오맵'],['안내 상태',nav?`${nav.sim?'모의주행':'안내'} ${Math.round(nav.al)}m / 화면 ${Math.round(nav.show)}m / 따라가기 ${follow?'켜짐':'꺼짐'}`:'없음'],['오류 기록',errN+'회: '+errLog],['단속 자료',hazState],['경로의 충전소',nav?(nav.rt.evN==null?'찾는 중이거나 고속도로 없음':nav.rt.evN+'곳'):'안내 중 아님'],['최근 소리',sndLog],['무음 무시 설정',navigator.audioSession?navigator.audioSession.type:'지원 안 함'],['버전',VER+' (위치가 끊겼다 돌아올 때 반대편 길로 붙는 문제 수정)'],['화면 크기',innerWidth+' x '+innerHeight],['오류',geoErr||'없음'],['브라우저',navigator.userAgent]]}
+ ['한국어 음성',koV?'있음':'없음 (알림음 사용)'],['지도 표시',mapReady?'가능':'불가'],['안내 지도',vBad?'카카오맵 ('+vBad+')':vec()?'회전 지도':store.get('navMap','vec')==='vec'?'회전 지도 준비 안 됨 (카카오맵 사용)':'카카오맵'],['안내 상태',nav?`${nav.sim?'모의주행':'안내'} ${Math.round(nav.al)}m / 화면 ${Math.round(nav.show)}m / 따라가기 ${follow?'켜짐':'꺼짐'}`:'없음'],['오류 기록',errN+'회: '+errLog],['단속 자료',hazState],['경로의 충전소',nav?(nav.rt.evN==null?'찾는 중이거나 고속도로 없음':nav.rt.evN+'곳'):'안내 중 아님'],['최근 소리',sndLog],['무음 무시 설정',navigator.audioSession?navigator.audioSession.type:'지원 안 함'],['버전',VER+' (카카오 키를 다음에 열 때 받기)'],['화면 크기',innerWidth+' x '+innerHeight],['오류',geoErr||'없음'],['브라우저',navigator.userAgent]]}
 function drawDiag(){const l=$('diagList');l.textContent='';for(const[k,v]of diagRows()){const a=document.createElement('dt'),b=document.createElement('dd');a.textContent=k;b.textContent=v;l.append(a,b)}}
 
 /* ---------- 소리 ---------- */
@@ -1792,15 +1792,15 @@ function syMerge(R){const T=syT(),fresh=store.get('sync.fresh',false);let push=f
 let syPT;const syPush=()=>{if(!SY.key)return;clearTimeout(syPT);syPT=setTimeout(async()=>{try{await syPut('state',{s:syState()})}catch(e){SY.err=e.message;syPT=setTimeout(syPush,15000)}syShow()},1200)};
 {const set0=store.set;store.set=(k,v)=>{const w=SK.includes(k)&&!SY.ap&&JSON.stringify(store.get(k,null))!==JSON.stringify(v);set0.call(store,k,v);if(w){const T=store.get('sync.t',{});T[k]=Date.now();set0.call(store,'sync.t',T);syPush()}}}
 function syDest(p){if(!SY.key||store.get('sync.auto','on')==='off')return;syPut('dest',{p:{name:p.name,addr:p.addr||'',x:p.x,y:p.y}}).then(()=>toast('다른 기기로 목적지를 보냈습니다',2500)).catch(e=>{SY.err=e.message;toast('다른 기기로 보내지 못했습니다. '+e.message,6000)})}
-let rcvP=null;function syShowDest(p,t){rcvP=p;rcvAlt=null;$('rcvX').textContent='닫기';$('rcvT').textContent=t||'다른 기기에서 보낸 목적지';$('rcvN').textContent=p.name||'보낸 위치';$('rcvA').textContent=p.addr||'';$('rcvGo').textContent=nav?'여기로 바꾸기':'안내 시작';$('rcv').hidden=false;$('toast').hidden=true;if(nav&&!t)say('다른 기기에서 새 목적지를 보냈어요.',1)}
+const KEYT=864e5;let rcvP=null;function syShowDest(p,t){rcvP=p;rcvAlt=null;$('rcvX').textContent='닫기';$('rcvT').textContent=t||'다른 기기에서 보낸 목적지';$('rcvN').textContent=p.name||'보낸 위치';$('rcvA').textContent=p.addr||'';$('rcvGo').textContent=nav?'여기로 바꾸기':'안내 시작';$('rcv').hidden=false;$('toast').hidden=true;if(nav&&!t)say('다른 기기에서 새 목적지를 보냈어요.',1)}
 $('rcvX').onclick=()=>{$('rcv').hidden=true;if(rcvAlt){rcvAlt=null;return}store.set('live',null);viaKeep=null};
 $('rcvGo').onclick=()=>{if(rcvAlt){const f=rcvAlt;rcvAlt=null;$('rcv').hidden=true;f();return}rcvAsk()};const rcvAsk=()=>guarded(async()=>{const p=rcvP;$('rcv').hidden=true;for(const s of document.querySelectorAll('.sheet'))s.hidden=true;favTarget=null;if(nav){const n=nav,f=fix;toast('새 목적지 경로 찾는 중',12000);try{const rs=await fetchRoutes(f.p,p,f.h!=null&&f.v>2?f.h:null,false);if(nav!==n)return;$('toast').hidden=true;const sim=n.sim;stop();pv={dest:p,routes:rs,sel:0,real:!sim};start(sim)}catch(e){toast(e.message,7000)}return}
  pv=null;viaNow=viaKeep;viaKeep=null;await loadRoutes(p);if(pv&&same(pv.dest,p)&&pv.real)start(false)});
 async function syPoll(){if(!SY.key||SY.busy||document.hidden)return;SY.busy=true;try{const j=await syCall({op:'get',since:SY.rev});SY.ok=Date.now();SY.err='';SY.wait=nav?6000:Date.now()-SY.act>1800e3?12000:4000;const first=!SY.rev;let push=first&&!j.s.state;SY.rev=j.rev;
   for(const slot in j.s){let o;if(!j.s[slot])continue;try{o=await syDec(slot,j.s[slot])}catch(e){SY.err='연결 코드가 서로 다릅니다';continue}
-   if(slot==='state'){if(syMerge(o.s||{}))push=true;if(o.by!==syDev())store.set('sync.fresh',false)}else if(o.by===syDev())continue;
+   if(slot==='state'){if(syMerge(o.s||{}))push=true;if(o.by!==syDev())store.set('sync.fresh',false)}else if(slot==='keys'&&Date.now()-o.t>=KEYT){syCall({op:'put',slot:'keys',v:''}).catch(()=>{});continue}else if(o.by===syDev())continue;
    else if(slot==='dest'){if(o.p&&Date.now()-o.t<3*3600e3&&o.t>store.get('sync.seen',0)){store.set('sync.seen',o.t);syShowDest(o.p)}}
-   else if(slot==='keys'&&o.rest&&Date.now()-o.t<600e3&&o.t>store.get('sync.kseen',0)){store.set('sync.kseen',o.t);store.set('rest',o.rest);store.set('js',o.js);toast('다른 기기에서 카카오 키를 받았습니다',4000);$('settings').hidden=true;syCall({op:'put',slot:'keys',v:''}).catch(()=>{});loadMap();loadKakaoSdk()}}
+   else if(slot==='keys'&&o.rest&&Date.now()-o.t<KEYT&&o.t>store.get('sync.kseen',0)){store.set('sync.kseen',o.t);store.set('rest',o.rest);store.set('js',o.js);toast('다른 기기에서 카카오 키를 받았습니다',4000);$('settings').hidden=true;syCall({op:'put',slot:'keys',v:''}).catch(()=>{});loadMap();loadKakaoSdk()}}
   if(push)syPush()}catch(e){SY.err=e.message;SY.wait=Math.min(60000,SY.wait*2)}finally{SY.busy=false;syShow()}}
 (function loop(){setTimeout(async()=>{await syPoll();loop()},SY.wait)})();document.addEventListener('pointerdown',()=>{SY.act=Date.now()},{passive:true});document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(!nav)batPull();SY.act=Date.now();SY.wait=4000;syPoll()}});
 function syShow(){const on=!!syCode();$('sy0').hidden=on;$('sy1').hidden=!on;$('syU').hidden=!!SYNC_URL||on;$('syS').textContent=!on?(syU()||!SYNC_URL?'한 기기에서 코드를 만들고 다른 기기에서 그 코드를 입력하면 연결됩니다. 내용은 암호화해서 보냅니다.':''):SY.err?'연결 문제: '+SY.err:SY.ok?'연결됨 · 마지막 확인 '+new Date(SY.ok).toLocaleTimeString('ko-KR'):'연결 확인 중'}
@@ -1810,7 +1810,7 @@ async function syQr(){const c=syCode(),q=$('syQ');$('syC').textContent=codeFmt(c
 $('syNew').onclick=async()=>{if(!syUrlOk())return;const r=crypto.getRandomValues(new Uint8Array(16)),c=[...r].map(v=>ABC[v%32]).join('');$('syNew').disabled=true;try{if(await syStart(c))syQr()}catch(e){SY.key=null;toast(e.message,8000)}finally{$('syNew').disabled=false}};
 async function syJoin(code){const c=codeNorm(code);if(c.length!==16){toast('코드는 16자리입니다');return}try{if(await syStart(c)){$('syQ').textContent=$('syC').textContent='';toast('연결했습니다. 저장한 장소를 맞추는 중입니다')}}catch(e){SY.key=null;toast(e.message,8000)}}
 $('syJoin').onclick=()=>{if(syUrlOk())syJoin($('syIn').value)};$('syShow').onclick=()=>{if($('syC').textContent){$('syQ').textContent=$('syC').textContent=''}else syQr()};
-$('syA').onchange=()=>store.set('sync.auto',$('syA').value);$('syKey').onclick=async()=>{const rest=store.get('rest',''),js=store.get('js','');if(!rest){toast('이 기기에 카카오 키가 없습니다');return}try{await syPut('keys',{rest,js});toast('보냈습니다. 10분 안에 다른 기기에서 내비를 열어 두면 자동으로 들어갑니다',6000)}catch(e){toast(e.message,7000)}};
+$('syA').onchange=()=>store.set('sync.auto',$('syA').value);$('syKey').onclick=async()=>{const rest=store.get('rest',''),js=store.get('js','');if(!rest){toast('이 기기에 카카오 키가 없습니다');return}try{await syPut('keys',{rest,js});toast('보냈습니다. 연결된 다른 기기에서 내비를 열면 자동으로 들어갑니다(24시간 안)',6000)}catch(e){toast(e.message,7000)}};
 $('syOff').onclick=()=>{SY.key=null;SY.rev=0;SY.err='';SY.ok=0;store.set('sync.code','');store.set('batU',null);$('syQ').textContent=$('syC').textContent='';syShow();toast('이 기기의 연결을 끊었습니다. 저장한 장소는 그대로 있습니다')};
 (async()=>{$('syA').value=store.get('sync.auto','on');$('syUrl').value=store.get('sync.url','');syShow();const m=/[#&]pair=([^&]+)/.exec(location.hash),u=/[#&]u=([\w-]+)/.exec(location.hash);if(m){history.replaceState(null,'',location.pathname+location.search);if(u&&!SYNC_URL)store.set('sync.url','https://script.google.com/macros/s/'+u[1]+'/exec');if(syU())return syJoin(m[1])}const c=syCode();if(c&&syU())try{await syKeys(c);syPoll();batPull(true)}catch(e){SY.err='암호화를 준비하지 못했습니다';syShow()}})();
 
