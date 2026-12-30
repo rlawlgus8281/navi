@@ -19,7 +19,7 @@ def head(f):
     b=open(f,'rb').read(4000).split(b'\n')[0]
     try:return b.decode('utf-8-sig')
     except UnicodeDecodeError:return b.decode('cp949','replace')
-KIND={'cam':'무인교통단속카메라관리번호','bump':'과속방지턱관리번호','line':'최근 재도색 시기','ev':'충전기수'}
+KIND={'cam':'무인교통단속카메라관리번호','bump':'과속방지턱관리번호','line':'최근 재도색 시기','ev':'충전기수','park':'주차장관리번호'}
 def find(src):
     F={}
     for f in sorted(glob.glob(src+'/**/*',recursive=True),key=os.path.getmtime):
@@ -124,6 +124,45 @@ def road(GL,EV,out,date):
 
 # 표준노드링크 읽기: 선 좌표(경위도 1e-5도)와 속성
 import numpy as np,struct
+# 전국주차장정보표준데이터 -> parking.json
+# 한 줄: [위도*1e5, 경도*1e5, 이름, 주소, 지번주소(주소와 다를 때), 유형(0 노상,1 노외,2 부설), 공영, 칸 수, 요금(0 무료,1 유료,2 일부 무료,3 확인 필요), 기본분, 기본요금, 추가분, 추가요금, 1일권, 시간표 번호, 기준년월]
+SKIP=re.compile('전용|화물|차고지|거주자|입주민|직원|캠핑카|대형(차|버스)|전세버스|버스 ?(공영|주차)|이륜|자전거')
+def parking(RW,out,date):
+    G=C.defaultdict(list);A=[]
+    for r in RW:
+        la,lo=num(r['위도']),num(r['경도'])
+        if la is None or lo is None or not ok(la,lo):la=lo=None
+        else:G[r['제공기관명']].append((la,lo))
+        A.append((r,la,lo))
+    mid={k:(sorted(a for a,_ in v)[len(v)//2],sorted(b for _,b in v)[len(v)//2]) for k,v in G.items()}
+    H={};L=[];seen=set();cnt=C.Counter()
+    n0=lambda s:num((s or '').strip().replace(',','') or '0')
+    for r,la,lo in A:
+        nm=re.sub(r'\s+',' ',r['주차장명']).strip()
+        if SKIP.search(nm):cnt['전용']+=1;continue
+        if la is None:cnt['좌표 없음']+=1;continue
+        m=mid[r['제공기관명']]
+        if '옹진' not in r['제공기관명'] and math.hypot((la-m[0])*111,(lo-m[1])*89)>60:cnt['좌표 이상']+=1;continue
+        k=(round(la,4),round(lo,4),nm.replace(' ',''))
+        if k in seen:cnt['겹침']+=1;continue
+        seen.add(k)
+        fee={'무료':0,'유료':1}.get(r['요금정보'].strip(),2);bt,bf,at,af,dy=[n0(r[c]) for c in('주차기본시간','주차기본요금','추가단위시간','추가단위요금','1일주차권요금')]
+        if fee==0:
+            if bf or af:fee=3
+            bt=bf=at=af=dy=0
+        elif None in(bt,bf,at,af):bt=bf=at=af=0;cnt['요금 글자']+=1
+        else:
+            if 0<at<1 or 0<bt<1:bt*=60;at*=60;cnt['시간 단위를 분으로']+=1   # 0.5, 0.25처럼 시간으로 적은 곳
+            if at and af/at*60>12000:fee=3;bt=bf=at=af=0;cnt['요금 확인 필요']+=1
+        dy=dy or 0
+        day=r['운영요일'];T=[]
+        for w,c in(('평일','평일'),('토요일','토요일'),('공휴일','공휴일')):
+            a,b=r[c+'운영시작시각'].strip(),r[c+'운영종료시각'].strip()
+            T.append('' if w not in day or a==b else '24' if a in('00:00','00:01') and b in('23:59','24:00') else a+'-'+('24:00' if b=='23:59' else b))
+        road,jb=[re.sub(r'\s+',' ',r[c]).strip() for c in('소재지도로명주소','소재지지번주소')]
+        L.append([round(la*1e5),round(lo*1e5),nm,road or jb,jb if road else '',{'노상':0,'노외':1}.get(r['주차장유형'].strip(),2),int(r['주차장구분'].strip()=='공영'),int(n0(r['주차구획수']) or 0),fee,*[int(v) for v in(bt,bf,at,af,dy)],H.setdefault('|'.join(T),len(H)),int(r['데이터기준일자'][2:4]+r['데이터기준일자'][5:7])])
+    dump(out+'/parking.json',dict(v=1,src='전국주차장정보표준데이터(지방자치단체, 공공데이터포털)',date=date,h=list(H),p=L));print('  주차장',len(L),'뺀 것',dict(cnt),'시간표',len(H),'크기 %.2fMB'%(os.path.getsize(out+'/parking.json')/1e6))
+
 def load(d,tol=3.0):
     from pyproj import Transformer
     f=open(d+'/MOCT_LINK.dbf','rb');h=f.read(32);n,hl,rl=struct.unpack('<IHH',h[4:12]);F={};o=1
@@ -189,6 +228,8 @@ if __name__=='__main__':
         else:print('단속카메라 또는 과속방지턱 CSV가 없어 safety.json은 그대로 둡니다')
         if 'line' in F and 'ev' in F:road(rd(F['line']),rd(F['ev']),a.out,a.date)
         else:print('유도선 또는 휴게소 충전기 CSV가 없어 road.json은 그대로 둡니다')
+        if 'park' in F:parking(rd(F['park']),a.out,a.date)
+        else:print('주차장 CSV가 없어 parking.json은 그대로 둡니다')
     if a.node or al:
         if 'node' in F:speed(F['node'],a.out,a.date)
         else:print('표준노드링크 zip이 없어 spd는 그대로 둡니다')

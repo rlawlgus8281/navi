@@ -44,6 +44,7 @@ jobs:
           python tools/changed.py /tmp/rel.json --save
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          [ -f parking.json ] && git add parking.json
           git add -A safety.json road.json spd tools/sources.json
           git diff --cached --quiet && exit 0
           git commit -m "자료 갱신"
