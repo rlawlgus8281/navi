@@ -300,11 +300,16 @@ body.nav #bar .btn.stop{background:#c9372c;color:#fff}body.nav #gps.bad{color:#f
 #tpB{flex:1;min-width:0;padding-left:16px;cursor:pointer}#tpL{display:flex;align-items:center;gap:8px;white-space:nowrap}#tpL svg{width:36px;height:19px;flex:none;color:#7b858d}#tpF{fill:#16a34a}#tpP{font-size:28px;line-height:1}#tpP small{font-size:18px}#tpK{margin-left:auto;font-size:20px;font-weight:600;opacity:.72}#tpA{margin-top:7px;font-size:15px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#tpA b{font-size:17px}
 #top.low #tpF{fill:#dc2626}#top.low #tpA b{color:#dc2626}body.night #top.low #tpA b{color:#fca5a5}#tpR{position:absolute;left:42%;right:14px;bottom:4px;width:auto;height:34px;accent-color:#16a34a}#top.ed #tpA{visibility:hidden}
 #top.over,body.night #top.over{background:#c62828;color:#fff}#top.over #tpF{fill:#fff}#top.over #tpL svg{color:#fff}#top.over #tpA b{color:#fff!important}
-body.tp #left:has(#haz[hidden]){width:0!important;background:none;box-shadow:none}body.tp #left #haz{border-top:0;border-left:0}
-@media (min-width:900px),(orientation:landscape) and (min-width:640px){#top{right:auto;width:min(400px,42vw)}#tpP{font-size:25px}#tpK{font-size:18px}}
+body.tp #left{width:0!important;height:0;background:none;box-shadow:none}
+#side .off{visibility:hidden!important}#tpH{display:none}#top.hz #tpH{display:block;flex:0 0 37%;border-right:1px solid rgba(127,137,146,.35);padding:0 8px 0 10px}#top.hz #tpS{flex-basis:27%}
+body #top #haz{width:auto;max-width:none;flex-direction:row;align-items:center;gap:9px;padding:0;margin:0;border:0;color:inherit;background:none!important}body #top #haz[hidden]{display:none}
+body #top #haz>div:last-child{width:auto;min-width:0;margin:0;text-align:left}body #top #hazLim{width:52px;height:52px;border-width:6px;font-size:22px;flex:none}body #top #hazLim.bump{width:46px;height:42px;border:0}body #top #hazD{color:inherit;font-size:21px;white-space:nowrap}body #top #hazT,body #top #haz.over #hazT{color:inherit;opacity:.75;font-size:13px;line-height:1.2}
+#top.hz #tpK{display:none}#top.hz #tpB{padding-left:11px}#top.hz #tpL{gap:6px}#top.hz #tpL svg{width:29px}#top.hz #tpP{font-size:25px}#top.hz #tpA{font-size:14px}#top.hz #tpA b{font-size:16px}#top.hz #tpR{left:10px;right:10px;bottom:50%;transform:translateY(50%);height:100%;background:inherit}
+body #top.hz.d3 #speed b{font-size:44px!important}body #top.l3 #hazLim{font-size:18px;letter-spacing:-.5px}body.sh #top.hz{width:376px}body.sh #top.hz.d3 #speed b{font-size:27px!important}body.sh #top #hazLim{width:36px;height:36px;border-width:4px;font-size:16px}body.sh #top.l3 #hazLim{font-size:13px}body.sh #top #hazLim.bump{width:34px;height:31px}body.sh #top #hazD{font-size:18px}body.sh #top #hazT{font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (min-width:900px),(orientation:landscape) and (min-width:640px){#top{right:auto;width:min(400px,42vw)}#top.hz{width:max(348px,min(400px,42vw))}#tpP{font-size:25px}#tpK{font-size:18px}}
 body.sh #top{padding:4px 12px 4px 4px;border-radius:14px;top:calc(8px + var(--t))}body.sh #top #speed{display:flex;align-items:baseline;gap:4px}body.sh #top #speed b{font-size:34px!important;letter-spacing:-1px}body.sh #tpS{flex-basis:33%}body.sh #tpA{display:none}body.sh #tpP{font-size:22px}body.sh #tpP small{font-size:15px}body.sh #tpK{font-size:16px}body.sh #tpB{padding-left:12px}body.sh #tpR{left:35%;top:0;height:100%;background:inherit}
 @media (max-height:700px) and (orientation:portrait){body.tp.jxo #side #evB,body.tp.jxo #side #ovw{display:none!important}}
-@media (max-width:375px){#tpS{flex-basis:36%}#tpP{font-size:25px}#tpK{font-size:17px}#tpB{padding-left:12px}#tpA{font-size:14px}}
+@media (max-width:375px){#tpS{flex-basis:36%}body #top.hz #speed b{font-size:46px!important}body #top #hazLim{width:44px;height:44px;border-width:5px;font-size:19px}body #top #hazD{font-size:18px}#top.hz #tpP{font-size:22px}body #top.hz.d3 #speed b{font-size:37px!important}body #top.l3 #hazLim{font-size:15px}#tpP{font-size:25px}#tpK{font-size:17px}#tpB{padding-left:12px}#tpA{font-size:14px}}
 </style>
 </head>
 <body>
@@ -322,7 +327,7 @@ body.sh #top{padding:4px 12px 4px 4px;border-radius:14px;top:calc(8px + var(--t)
   <div id="resume" hidden><button id="resGo"></button><button id="resX" aria-label="이어가기 지우기">지우기</button></div>
 </section>
 
-<section id="top" hidden><div id="tpS"></div><div id="tpB" role="button" tabindex="0" aria-label="지금 배터리. 누르면 직접 맞춥니다"><div id="tpL"><svg viewBox="0 0 34 18" aria-hidden="true"><rect x="1.2" y="1.2" width="28" height="15.6" rx="4.5" fill="none" stroke="currentColor" stroke-width="2"/><rect x="31" y="6" width="2.4" height="6" rx="1.2" fill="currentColor"/><rect id="tpF" x="3.8" y="3.8" width="10" height="10.4" rx="2.2"/></svg><b id="tpP" class="num"></b><span id="tpK" class="num"></span></div><div id="tpA" class="num"></div></div><input id="tpR" type="range" min="1" max="100" step="1" hidden aria-label="지금 배터리 퍼센트"></section>
+<section id="top" hidden><div id="tpS"></div><div id="tpH"></div><div id="tpB" role="button" tabindex="0" aria-label="지금 배터리. 누르면 직접 맞춥니다"><div id="tpL"><svg viewBox="0 0 34 18" aria-hidden="true"><rect x="1.2" y="1.2" width="28" height="15.6" rx="4.5" fill="none" stroke="currentColor" stroke-width="2"/><rect x="31" y="6" width="2.4" height="6" rx="1.2" fill="currentColor"/><rect id="tpF" x="3.8" y="3.8" width="10" height="10.4" rx="2.2"/></svg><b id="tpP" class="num"></b><span id="tpK" class="num"></span></div><div id="tpA" class="num"></div></div><input id="tpR" type="range" min="1" max="100" step="1" hidden aria-label="지금 배터리 퍼센트"></section>
 <section id="sign" class="panel" hidden aria-live="off">
   <div id="signMain"><svg id="arrow" viewBox="0 0 100 100" aria-hidden="true"></svg><div><div id="dist" class="num"></div><div id="what"></div><div id="toT"></div></div></div>
   <div id="roads" class="num" hidden><svg id="roadsSvg" aria-hidden="true"></svg><div id="roadsTxt"></div></div>
@@ -465,7 +470,7 @@ body.sh #top{padding:4px 12px 4px 4px;border-radius:14px;top:calc(8px + var(--t)
 
 <script>
 'use strict';
-const VER=54;
+const VER=55;
 const $=id=>document.getElementById(id);
 let fix=null,nav=null,pv=null;
 // 오류 기록: 키와 주소는 지우고 짧게 남긴다 (위치 상태 화면에서 확인)
@@ -594,9 +599,9 @@ let hazK='';function hazards(f){const n=nav,el=$('haz'),cs=store.get('camS','on'
  const cd=cam?Math.max(0,cam.al-n.al):1e9,bd=bp?Math.max(0,bp.al-n.al):1e9;let lim=0,over=false,o=null;
  if(cd<=reach){o={l:cam.lim||'단속',d:fmtD(cd),t:hazName(cam)};lim=cam.lim}
  if(bd<=150&&bd<cd)o={b:1,l:'방지턱',d:fmtD(bd),t:hazName(bp)};
- if(sec&&!(cd<=300)&&!(o&&o.b)){let t=`종점까지 ${fmtD(sec.b-n.al)}`;const e=n.secIn&&(Date.now()-n.secIn.t)/1000;if(e>10){const av=(n.al-n.secIn.al)/e*3.6;t+=` · 평균 ${Math.round(av)}km/h`;over=sec.lim&&av>sec.lim}o={l:sec.lim||'구간',d:'구간단속',t}}
+ if(sec&&!(cd<=300)&&!(o&&o.b)){let t=`종점까지 ${fmtD(sec.b-n.al)}`;const e=n.secIn&&(Date.now()-n.secIn.t)/1000;if(e>10){const av=(n.al-n.secIn.al)/e*3.6;t+=` · 평균 ${Math.round(av)}km/h`;over=sec.lim&&av>sec.lim}o={l:sec.lim||'구간',d:'구간단속',t};if(!$('top').hidden){o.t=`종점 ${fmtD(sec.b-n.al)}`;if(e>10)o.d='평균 '+Math.round((n.al-n.secIn.al)/e*3.6)}}
  el.hidden=!o;if(!lim&&sec)lim=sec.lim;const now_=Math.round(kmh),pct=+store.get('overP',0),near_=cd<=reach||sec,fast=lim&&now_>lim*(1+pct/100)+1e-6&&near_;$('speed').classList.toggle('mid',!!(lim&&now_>lim&&near_&&!fast));over=over||fast;setFlash(!!fast,lim,Math.round(kmh));
- if(o){const hk=(o.b?'b':'c')+o.l;if(hk!==hazK){hazK=hk;if(o.b)$('hazLim').innerHTML='<svg viewBox="0 0 60 54"><path d="M30 4 57 50H3Z" fill="#ffd21f" stroke="#ffd21f" stroke-width="6" stroke-linejoin="round"/><path d="M13 44H20C24 44 25 32 30 32S36 44 40 44H47" fill="none" stroke="#1b1e22" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>';else $('hazLim').textContent=o.l}$('hazLim').className=o.b?'bump num':'num';$('hazLim').style.fontSize=isNaN(o.l)?'16px':'';$('hazD').textContent=o.d;$('hazT').textContent=o.t.replace('어린이보호구역','어린이구역');el.classList.toggle('over',!!over&&!o.b);
+ if(o){const hk=(o.b?'b':'c')+o.l;if(hk!==hazK){hazK=hk;if(o.b)$('hazLim').innerHTML='<svg viewBox="0 0 60 54"><path d="M30 4 57 50H3Z" fill="#ffd21f" stroke="#ffd21f" stroke-width="6" stroke-linejoin="round"/><path d="M13 44H20C24 44 25 32 30 32S36 44 40 44H47" fill="none" stroke="#1b1e22" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>';else $('hazLim').textContent=o.l}$('hazLim').className=o.b?'bump num':'num';$('hazLim').style.fontSize=isNaN(o.l)?'16px':'';$('hazD').textContent=o.d;{const t=o.t.replace('어린이보호구역','어린이구역');$('hazT').textContent=$('top').hidden?t:/구역/.test(t)?t.replace(' 단속',''):t.replace('·과속','·과속')};el.classList.toggle('over',!!over&&!o.b);
   }
  if(cs==='on'&&cam){const step=fast_?(cd<=800?800:0):cd>200&&cd<=500?500:cd<=200?200:0;if(step&&!cam.said[step]&&cd>40&&quiet()){cam.said[step]=1;say(`${spoken(cd)} 앞에 ${hazName(cam)} 카메라가 있어요.${cam.lim?` 제한속도는 ${cam.lim}이에요.`:''}`,2)}}
  if(cam&&cd<=reach)cam.armed=1;
@@ -1635,14 +1640,15 @@ const evTxt=f=>(f.q?`급속 ${f.q}대`:'전기차 충전소')+(f.nc?` · NACS ${
 const evNext=(rt,f)=>rt.fac.find(q=>q.ev&&q.al>f.al+1),evName=f=>f.k==='R'?(f.n?f.n+' ':'')+'휴게소':f.k==='S'?(f.n?f.n+' ':'')+'졸음쉼터':f.n;
 const facC=f=>f.k==='T'?(opt().hi?f.c&&['하이패스',f.c]:f.c2?['통행권·정산',f.c2]:f.c&&['하이패스',f.c]):f.c&&['들어가는 길',f.c];
 // 위쪽 계기판: 속도 칸을 옮겨 오고, 안내 표지는 그 아래로 내린다
-function topBar(){const n=nav,on=!!n&&store.get('topS','on')!=='off',e=$('top'),v=$('speed');if(e.hidden===on){e.hidden=!on;document.body.classList.toggle('tp',on);on?$('tpS').append(v):$('left').prepend(v)}const T=on?e.offsetTop+e.offsetHeight+(innerHeight<480?6:10)+'px':'';if($('sign').style.top!==T)$('sign').style.top=T;if(!on)return;
- if(!batOn()){$('tpB').style.visibility='hidden';return}$('tpB').style.visibility='';const p=n.bp,P=$('tpP'),k=(p==null?'-':Math.round(p))+'|'+Math.round(n.bE??-99)+'|'+Math.round((n.rt.len-n.al)/500);if(k===topK)return;topK=k;P.textContent='';
- if(p==null){P.textContent='--%';$('tpK').textContent='눌러서 입력';$('tpK').style.fontSize='14px';$('tpF').setAttribute('width',0);$('tpA').textContent='목적지까지 '+useTxt(batUse(n.rt,n.al,n.rt.len));e.classList.remove('low');return}
- const s=document.createElement('small');s.textContent='%';P.append(Math.max(0,Math.round(p))+'',s);$('tpK').style.fontSize='';$('tpK').textContent=Math.max(0,Math.round(p/(batRate(14)*1000)))+'km';$('tpF').setAttribute('width',(22.8*Math.max(.05,Math.min(1,p/100))).toFixed(1));const b=document.createElement('b');b.textContent=n.bE<1?'부족할 수 있음':'약 '+Math.round(n.bE)+'%';$('tpA').textContent='도착하면 ';$('tpA').append(b);e.classList.toggle('low',n.bE<15)}
+function topBar(){const n=nav,on=!!n&&store.get('topS','on')!=='off',e=$('top'),v=$('speed');if(e.hidden===on){e.hidden=!on;document.body.classList.toggle('tp',on);if(on){$('tpS').append(v);$('tpH').append($('haz'))}else $('left').append(v,$('haz'))}e.classList.toggle('hz',on&&!$('haz').hidden);e.classList.toggle('d3',on&&!!fix&&fix.v*3.6>=99.5);e.classList.toggle('l3',+$('hazLim').textContent>99);const T=on?e.offsetTop+e.offsetHeight+(innerHeight<480?6:10)+'px':'';if($('sign').style.top!==T)$('sign').style.top=T;if(!on)return;
+ if(!batOn()){$('tpB').style.visibility='hidden';return}$('tpB').style.visibility='';const p=n.bp,P=$('tpP'),k=(p==null?'-':Math.round(p))+'|'+Math.round(n.bE??-99)+'|'+Math.round((n.rt.len-n.al)/500)+e.className;if(k===topK)return;topK=k;P.textContent='';
+ if(p==null){P.textContent='--%';$('tpK').textContent='눌러서 입력';$('tpK').style.fontSize='14px';$('tpF').setAttribute('width',0);$('tpA').textContent=(e.classList.contains('hz')?'':'목적지까지 ')+useTxt(batUse(n.rt,n.al,n.rt.len));e.classList.remove('low');return}
+ const s=document.createElement('small');s.textContent='%';P.append(Math.max(0,Math.round(p))+'',s);$('tpK').style.fontSize='';$('tpK').textContent=Math.max(0,Math.round(p/(batRate(14)*1000)))+'km';$('tpF').setAttribute('width',(22.8*Math.max(.05,Math.min(1,p/100))).toFixed(1));const b=document.createElement('b');b.textContent=n.bE<1?'부족할 수 있음':(e.classList.contains('hz')?'':'약 ')+Math.round(n.bE)+'%';$('tpA').textContent=e.classList.contains('hz')?'도착 ':'도착하면 ';$('tpA').append(b);e.classList.toggle('low',n.bE<15)}
 let topK='',tpT=0;const tpEd=v=>{$('tpR').hidden=!v;$('top').classList.toggle('ed',v);clearTimeout(tpT);if(v)tpT=setTimeout(()=>tpEd(false),5000)};
 $('tpB').onclick=()=>{if(!nav)return;const v=$('tpR').hidden;if(v)$('tpR').value=nav.bp==null?60:Math.round(nav.bp);tpEd(v)};
 $('tpR').oninput=()=>{const n=nav;if(!n)return;const p=+$('tpR').value;store.set('bat',{p,t:Date.now()});Object.assign(n,{bp:p,b0:p,bU:0,bR:n.rt,bA:n.al});batNav(n);topK='';topBar();tpEd(true)};
-function place(){topBar();const s=$('sign'),l=$('left'),x=$('jxW'),w=isWide(),on=!x.hidden,lg=x.classList.contains('lg'),y=s.offsetTop+s.offsetHeight+10,x0=s.offsetLeft;
+function place(){place_();const z=$('zoom'),x=$('jxW');z.classList.remove('off');if(!x.hidden){const a=x.getBoundingClientRect();for(const e of[z,$('evB'),$('ovw')]){e.classList.remove('off');const b=e.getBoundingClientRect();e.classList.toggle('off',b.width>0&&b.left<a.right+4&&b.top<a.bottom+4&&b.bottom>a.top)}}else for(const e of[z,$('evB'),$('ovw')])e.classList.remove('off')}
+function place_(){topBar();const s=$('sign'),l=$('left'),x=$('jxW'),w=isWide(),on=!x.hidden,lg=x.classList.contains('lg'),y=s.offsetTop+s.offsetHeight+10,x0=s.offsetLeft;
  const sh=w&&innerHeight<480;document.body.classList.toggle('sh',sh);document.body.classList.toggle('jxo',on);l.classList.toggle('row',sh||(on&&lg&&!w));if(sh){if(on){x.style.top=s.offsetTop+'px';x.style.left=x0+s.offsetWidth+10+'px'}l.style.left='';l.style.top=y+'px';return}
  if(on){x.style.top=y+'px';x.style.left=(lg?x0:w?x0+l.offsetWidth+10:innerWidth-x0-x.offsetWidth)+'px'}
  l.style.left=on&&lg&&w?x0+x.offsetWidth+10+'px':'';l.style.top=(on&&lg&&!w?y+x.offsetHeight+8:y)+'px'}
@@ -1800,7 +1806,7 @@ function diagRows(){const g=st.gaps.slice().sort((a,b)=>a-b),a=st.acc,koV=voices
  const sec=v=>(v/1000).toFixed(1)+'초';
  return[['위치 수신',st.n+'회'],['측정 시간',st.t0?Math.round((st.last-st.t0)/1000)+'초':'없음'],['갱신 간격 (평균)',g.length?sec(avg(g)):'없음'],['갱신 간격 (최대)',g.length?sec(g[g.length-1]):'없음'],
  ['오차 (평균)',a.length?Math.round(avg(a))+'m':'없음'],['오차 (최대)',a.length?Math.round(Math.max(...a))+'m':'없음'],['위치 튐',st.jump+'회'],['속도 제공',st.n?Math.round(st.spd/st.n*100)+'%':'없음'],['방향 제공',st.n?Math.round(st.head/st.n*100)+'%':'없음'],
- ['한국어 음성',koV?'있음':'없음 (알림음 사용)'],['지도 표시',mapReady?'가능':'불가'],['안내 지도',vBad?'카카오맵 ('+vBad+')':vec()?'회전 지도':store.get('navMap','vec')==='vec'?'회전 지도 준비 안 됨 (카카오맵 사용)':'카카오맵'],['안내 상태',nav?`${nav.sim?'모의주행':'안내'} ${Math.round(nav.al)}m / 화면 ${Math.round(nav.show)}m / 따라가기 ${follow?'켜짐':'꺼짐'}`:'없음'],['오류 기록',errN+'회: '+errLog],['단속 자료',hazState],['경로의 충전소',nav?(nav.rt.evN==null?'찾는 중이거나 고속도로 없음':nav.rt.evN+'곳'):'안내 중 아님'],['최근 소리',sndLog],['무음 무시 설정',navigator.audioSession?navigator.audioSession.type:'지원 안 함'],['버전',VER+' (위쪽 계기판: 속도, 배터리)'],['화면 크기',innerWidth+' x '+innerHeight],['오류',geoErr||'없음'],['브라우저',navigator.userAgent]]}
+ ['한국어 음성',koV?'있음':'없음 (알림음 사용)'],['지도 표시',mapReady?'가능':'불가'],['안내 지도',vBad?'카카오맵 ('+vBad+')':vec()?'회전 지도':store.get('navMap','vec')==='vec'?'회전 지도 준비 안 됨 (카카오맵 사용)':'카카오맵'],['안내 상태',nav?`${nav.sim?'모의주행':'안내'} ${Math.round(nav.al)}m / 화면 ${Math.round(nav.show)}m / 따라가기 ${follow?'켜짐':'꺼짐'}`:'없음'],['오류 기록',errN+'회: '+errLog],['단속 자료',hazState],['경로의 충전소',nav?(nav.rt.evN==null?'찾는 중이거나 고속도로 없음':nav.rt.evN+'곳'):'안내 중 아님'],['최근 소리',sndLog],['무음 무시 설정',navigator.audioSession?navigator.audioSession.type:'지원 안 함'],['버전',VER+' (속도, 단속, 배터리를 한 판으로)'],['화면 크기',innerWidth+' x '+innerHeight],['오류',geoErr||'없음'],['브라우저',navigator.userAgent]]}
 function drawDiag(){const l=$('diagList');l.textContent='';for(const[k,v]of diagRows()){const a=document.createElement('dt'),b=document.createElement('dd');a.textContent=k;b.textContent=v;l.append(a,b)}}
 
 /* ---------- 소리 ---------- */
@@ -2408,8 +2414,8 @@ function frame(t){requestAnimationFrame(frame);if(!fix){lastF=t;$('car').hidden=
    el.style.transform=`translate3d(${a.x-D/2}px,${a.y-D/2}px,0) rotate(${rot.toFixed(2)}deg) translate3d(${(D/2-q.x).toFixed(2)}px,${(D/2-q.y).toFixed(2)}px,0)`;cx=a.x;cy=a.y}
   else{el.style.transform=`translate3d(${a.x-D/2}px,${a.y-D/2}px,0)`;cx=a.x-D/2+q.x;cy=a.y-D/2+q.y}
   el.style.setProperty('--r',(-rot).toFixed(1)+'deg')}
- else{cx=q.x;cy=q.y}
- car.hidden=false;car.style.transform=`translate3d(${cx.toFixed(2)}px,${cy.toFixed(2)}px,0) rotate(${(mk.h+rot).toFixed(1)}deg)`}
+ else{const k=pv?PK:1;cx=q.x*k;cy=q.y*k}
+ car.hidden=false;car.style.transform=`translate3d(${cx.toFixed(2)}px,${cy.toFixed(2)}px,0) rotate(${(mk.h+rot).toFixed(1)}deg)${pv&&!nav?' scale(.5)':''}`}
 requestAnimationFrame(frame);
 setInterval(()=>{deadReckon();gpsPill();if(fix&&fix.est)setFlash(false);if(fix&&Date.now()-fix.t>4000)setFlash(false);if(!$('diag').hidden)drawDiag()},1000);setInterval(applyTheme,60000);
 
