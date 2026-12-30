@@ -415,7 +415,7 @@ body.sh #top.hz{width:376px;padding:3px 10px 3px 2px}body.sh #top #haz{flex-dire
   <p class="note">몇 번째 길인지는 도로 데이터 © OpenStreetMap contributors (OpenFreeMap 제공)로 계산합니다. 확실하지 않으면 거리로 안내합니다.</p>
   <label for="facS">휴게소·졸음쉼터·톨게이트</label><select id="facS"><option value="on">화면과 소리</option><option value="show">화면만</option><option value="off">끄기</option></select>
   <label for="dirSet">교차로 방향 카드</label><select id="dirSet"><option value="on">켜기</option><option value="off">끄기</option></select>
-  <p class="note">카드는 다음 안내 지점에서 갈 수 있는 방향을 보여주며, 실제 차로 수가 아닙니다.</p>
+  <p class="note">좌회전·우회전·유턴 카드는 실제 차로 수만큼 그리고 가야 할 쪽 차로를 칠합니다. 차로별 회전 방향은 자료에 없어, 색칠한 차로 말고도 회전할 수 있는 곳이 있습니다. 차로 수를 모르면 갈 수 있는 방향만 보여 줍니다.</p>
   <p class="note">경로 색: <b style="color:#e53935">빨강</b> 정체, <b style="color:#f57c00">주황</b> 지체, <b style="color:#b38f00">노랑</b> 서행, <b style="color:#16a34a">초록</b> 원활, <b style="color:#2f7de1">파랑</b> 정보 없음</p>
   <label for="jxSet">진입·출구·회전교차로 그림</label><select id="jxSet"><option value="s">작은 창</option><option value="b">큰 창</option><option value="off">끄기 (간단한 그림)</option></select>
 
@@ -424,6 +424,7 @@ body.sh #top.hz{width:376px;padding:3px 10px 3px 2px}body.sh #top #haz{flex-dire
   <p class="note">급속 대수는 한국도로공사 자료(2026년 7월 말), NACS 대수는 한국환경공단 자료(2026년 12월)입니다. NACS가 안 나와도 없다는 뜻은 아닙니다. 빈 자리나 고장 여부는 나오지 않습니다.</p>
   <div class="two"><button class="btn" id="diagB" type="button">위치 상태 보기</button><button class="btn" id="chkB" type="button">경로 자동 점검</button></div>
   <label for="topSet">주행 중 위쪽 계기판</label><select id="topSet"><option value="on">보기 (속도, 배터리)</option><option value="off">끄기</option></select>
+  <p class="note">제한속도는 같은 도로 1km 안에 단속카메라가 있으면 그 값을, 없으면 국토교통부 표준노드링크 값을 씁니다. 최근에 바뀐 곳은 다를 수 있으니 표지판을 우선하세요. 차로 수도 표준노드링크 값이며, 교차로 앞에서 늘어나는 짧은 회전 차로는 빠질 수 있습니다.</p>
   <label for="batSet">도착할 때 배터리</label><select id="batSet"><option value="on">보기</option><option value="off">끄기</option></select>
   <label for="carSet">차종</label><select id="carSet"></select>
   <p class="note">경로를 고를 때 지금 배터리를 맞추면 계산합니다. 환경부 인증 주행거리와 계절별 대략의 기온으로 어림한 값이라 날씨, 난방, 짐, 오르막에 따라 다릅니다. 도착해서 실제 값으로 다시 맞추면 점점 내 차에 가까워집니다. <b id="batKN"></b></p>
@@ -478,7 +479,7 @@ body.sh #top.hz{width:376px;padding:3px 10px 3px 2px}body.sh #top #haz{flex-dire
 
 <script>
 'use strict';
-const VER=56;
+const VER=57;
 const $=id=>document.getElementById(id);
 let fix=null,nav=null,pv=null;
 // 오류 기록: 키와 주소는 지우고 짧게 남긴다 (위치 상태 화면에서 확인)
@@ -573,6 +574,21 @@ function parseRoute(r){const pts=[],cum=[],time=[],nm=[],ts=[],guides=[];let len
 /* ---------- 단속카메라·방지턱 (공공데이터) ----------
    경로에 투영해 진행 방향 앞의 것만 알리는 방식은 arkx82/webNavi(Apache-2.0)의 설계를 참고해 새로 작성 */
 let haz=null,hazState='불러오는 중';
+// 유도선과 휴게소 충전기 표(road.json)
+async function loadRoad(n=0){try{const r=await fetch('road.json');if(!r.ok)throw 0;const j=await r.json();GLD=j.gl;evqSet(j.ev)}catch(e){if(n<2)setTimeout(()=>loadRoad(n+1),8000);else logErr('road.json을 읽지 못함: 유도선과 휴게소 충전기 안내 쉼')}}
+/* ---------- 도로별 제한속도 ----------
+   국토교통부 표준노드링크를 0.05도 칸으로 나눈 파일(spd/). 지나갈 칸만 받아, 위치·방향·도로 이름이 맞는 구간의 값을 쓴다 */
+const SPC=new Map(),spKey=p=>Math.floor(p[0]*1e5/5000+1e-7)+'_'+Math.floor(p[1]*1e5/5000+1e-7);
+function spParse(b){let i=3;const v=()=>{let r=0,s=1,c;do{c=b[i++];r+=(c&127)*s;s*=128}while(c&128);return r},z=()=>{const q=v();return q&1?-(q+1)/2:q/2},T=new TextDecoder(),N=[],G=new Map();if(b[0]!==83||b[1]!==80||b[2]!==50)throw Error('형식');for(let n=v();n--;){const l=v();N.push(T.decode(b.subarray(i,i+l)));i+=l}let bx=null,by=0;return{N,G,run(x0,y0){bx=x0;by=y0;for(let n=v();n--;){const f=b[i++],ln=b[i++],nm=N[v()],m=v();let x=bx,y=by,px=0,py=0;for(let k=0;k<m;k++){x+=z();y+=z();if(k){const s=[px,py,x,y,(f&15)*10,nm,f>>4&1,ln];for(let u=Math.floor(Math.min(px,x)/200);u<=Math.floor(Math.max(px,x)/200);u++)for(let w=Math.floor(Math.min(py,y)/200);w<=Math.floor(Math.max(py,y)/200);w++){const q=u*1e6+w,l=G.get(q);l?l.push(s):G.set(q,[s])}}else{bx=x;by=y}px=x;py=y}}return G}}}
+async function spCell(k){const c=SPC.get(k);if(c&&(c.G||c.w||Date.now()-c.t<15000))return;const o={G:null,w:1,t:Date.now()};SPC.delete(k);SPC.set(k,o);while(SPC.size>30)SPC.delete(SPC.keys().next().value);try{const r=await fetch('spd/'+k+'.bin');if(r.status===404)o.G=new Map();else{if(!r.ok)throw 0;const[a,b]=k.split('_').map(Number);o.G=spParse(new Uint8Array(await r.arrayBuffer())).run(a*5000,b*5000)}}catch(e){}o.w=0;o.t=Date.now()}
+function spAt(rt,s){const q=at(rt,s),c=SPC.get(spKey(q.p));if(!c||!c.G)return;const x=q.p[0]*1e5,y=q.p[1]*1e5,kx=1.1132*Math.cos(q.p[1]*R),ky=1.106,hx=Math.sin(q.h*R),hy=Math.cos(q.h*R),nm=rt.nm[idxAt(rt,s)+1]||'',hw=/고속/.test(nm)?1:0;let b=null;const S=new Set();for(let u=Math.floor((x-22)/200);u<=Math.floor((x+22)/200);u++)for(let w=Math.floor((y-22)/200);w<=Math.floor((y+22)/200);w++)for(const g of c.G.get(u*1e6+w)||[])S.add(g);
+ for(const g of S){const ax=(g[0]-x)*kx,ay=(g[1]-y)*ky,dx=(g[2]-g[0])*kx,dy=(g[3]-g[1])*ky,l=Math.hypot(dx,dy);if(l<.5||(dx*hx+dy*hy)/l<.82)continue;const t=Math.max(0,Math.min(1,-(ax*dx+ay*dy)/l/l)),d=Math.hypot(ax+t*dx,ay+t*dy);if(d>22)continue;const n=g[5],k=d+(!nm||!n?4:n===nm||n.startsWith(nm)||nm.startsWith(n)?0:12)+(g[6]!==hw?15:0);if(!b||k<b.k)b={k,l:g[4],n:g[7]}}return b?b.l+b.n/100:0}
+// 앞 4km의 칸을 미리 받고, 앞 1.2km의 값을 20m마다 정해 둔다
+function spTick(n){const rt=n.rt,L=rt.sl||(rt.sl=[]);if(Date.now()-(n.spT||0)<700)return;n.spT=Date.now();for(let s=n.al;s<=Math.min(rt.len,n.al+4000);s+=500)spCell(spKey(at(rt,s).p));for(let k=Math.max(0,Math.floor(n.al/20)-3),e=Math.min(Math.floor(rt.len/20),k+63);k<=e;k++)if(L[k]===undefined){const v=spAt(rt,k*20);if(v!==undefined)L[k]=v}}
+// 짧은 교차로 구간 값에 흔들리지 않게 앞뒤 100m에서 가장 많은 값을 쓴다
+function spNow(n){const L=n.rt.sl||[],k=Math.round(n.al/20),c={};let b=0;for(let i=-2;i<=3;i++){const v=Math.floor(L[k+i]||0);if(v){c[v]=(c[v]||0)+(i?1:1.5);if(!b||c[v]>c[b])b=v}}return+b||0}
+// 회전하기 20~120m 앞의 차로 수(내 방향). 모르면 0
+function lanesOf(rt,g){const L=rt.sl;if(!L)return 0;const c={};let b=0;for(let s=g.al-120;s<=g.al-20;s+=20){const v=L[Math.round(s/20)];if(!v)continue;const n=Math.round((v%1)*100);if(n){c[n]=(c[n]||0)+1;if(!b||c[n]>=c[b])b=n}}return+b||0}
 async function loadHaz(){try{const r=await fetch('safety.json');if(!r.ok)throw 0;const j=await r.json(),g=new Map();let n=0,a=0,b=0;
   const put=o=>{const k=Math.floor(o.y*100)*100000+Math.floor(o.x*100);const l=g.get(k);l?l.push(o):g.set(k,[o])};
   for(let i=0,q=j.cams;i<q.length;i+=5,n++){a+=q[i];b+=q[i+1];put({y:a/1e5,x:b/1e5,k:q[i+2],lim:q[i+3],f:q[i+4],sec:j.sec[n]||0})}
@@ -600,9 +616,10 @@ let lastSay=0;
 // 과속 점멸: 0.5초 켜짐, 0.5초 꺼짐. 제한속도 이하가 되면 바로 멈춘다
 function setFlash(on,lim,now){const e=$('flash');if(fix&&fix.est)on=false;if(on&&!warnOn){warnOn=true;if(store.get('warnS','on')==='on')playFx('warn')}else if(!on)warnOn=false;$('speed').classList.toggle('over',!!on);$('left').classList.toggle('over',!!on);$('top').classList.toggle('over',!!on);if(!on||store.get('flash','on')==='off'){e.hidden=true;return}e.hidden=false}
 // 지금 도로의 제한속도: 이번 경로에서 같은 이름의 도로에 있는 단속카메라 값만 쓴다(보호구역 제외, 8km 안). 없으면 0
-function roadLim(n){const rt=n.rt,k=Math.floor(n.al/40);if(n.rlK===k&&n.rlR===rt)return n.rl;n.rlK=k;n.rlR=rt;n.rl=0;const i0=idxAt(rt,n.al)+1,nm=rt.nm[i0]||'';if(!nm)return 0;let b=null;for(const h of hazOf(rt)){if(h.k===9||!h.lim||h.f&6)continue;const d=Math.abs(h.al-n.al);if(d>8000||(b&&d>=b.d))continue;const j=idxAt(rt,h.al)+1;let ok=true;for(let q=Math.min(i0,j);q<=Math.max(i0,j);q++)if(rt.nm[q]&&rt.nm[q]!==nm){ok=false;break}if(ok)b={d,l:h.lim}}return n.rl=b?b.l:0}
-function limShow(n){const el=$('haz'),l=roadLim(n),k='r'+l;el.hidden=false;el.classList.remove('over');el.classList.add('rl');if(hazK!==k){hazK=k;$('hazLim').className='num'+(l?'':' no');$('hazLim').style.fontSize='';$('hazLim').textContent=l||'—'}$('hazD').textContent='';$('hazT').textContent=l?'제한속도':'제한 미확인'}
-let hazK='';function hazards(f){hazards_(f);const el=$('haz');if($('top').hidden)return;if(el.hidden)limShow(nav);else el.classList.remove('rl')}
+function roadLim(n){const rt=n.rt,k=Math.floor(n.al/40);if(n.rlK===k&&n.rlR===rt)return n.rl;n.rlK=k;n.rlR=rt;n.rl=0;n.rlD=1e9;const i0=idxAt(rt,n.al)+1,nm=rt.nm[i0]||'';if(!nm)return 0;let b=null;for(const h of hazOf(rt)){if(h.k===9||!h.lim||h.f&6)continue;const d=Math.abs(h.al-n.al);if(d>8000||(b&&d>=b.d))continue;const j=idxAt(rt,h.al)+1;let ok=true;for(let q=Math.min(i0,j);q<=Math.max(i0,j);q++)if(rt.nm[q]&&rt.nm[q]!==nm){ok=false;break}if(ok)b={d,l:h.lim}}n.rlD=b?b.d:1e9;return n.rl=b?b.l:0}
+function limNow(n){spTick(n);const c=roadLim(n),d=c?n.rlD:1e9,s=spNow(n);return d<=1000?c:s||c}
+function limShow(n){const el=$('haz'),l=limNow(n),k='r'+l;el.hidden=false;el.classList.remove('over');el.classList.add('rl');if(hazK!==k){hazK=k;$('hazLim').className='num'+(l?'':' no');$('hazLim').style.fontSize='';$('hazLim').textContent=l||'—'}$('hazD').textContent='';$('hazT').textContent=l?'제한속도':'제한 미확인'}
+let hazK='';function hazards(f){hazards_(f);spTick(nav);const el=$('haz');if($('top').hidden)return;if(el.hidden)limShow(nav);else el.classList.remove('rl')}
 function hazards_(f){const n=nav,el=$('haz'),cs=store.get('camS','on'),bs=store.get('bumpS','on'),kmh=f.v*3.6;const L=hazOf(n.rt);if(!L.length||n.off>1){el.hidden=true;setFlash(false);return}
  const sec=cs!=='off'&&n.rt.sec.find(s=>n.al>=s.a&&n.al<s.b);
  if(sec){if(n.sec!==sec){n.sec=sec;n.secIn=n.al-sec.a<Math.max(150,f.v*4)?{t:Date.now(),al:n.al}:null}}else n.sec=null;
@@ -696,396 +713,14 @@ let kref=null;function kpt(p){const pj=K.getProjection(),f=(x,y)=>pj.containerPo
 
 /* ---------- 노면 색깔 유도선 ----------
    자료: 한국도로공사 노면색깔유도선 재도색 현황(공공데이터포털). 노선|시설물|분기점J·나들목I|왼쪽색|오른쪽색|왼쪽 방면|오른쪽 방면 */
-const GLD=`2경인|안현|J|g|p|일산 김포|판교 산본
-2경인|안현|J|g|p|판교|일산
-2경인|일직|J|g|p|성산대교|목포
-2경인|일직|J|p||목포|
-2순환|두물머리|I|p||두물머리|
-2순환|조안|I|p||조안|
-2순환|화도|J|p||서울|춘천
-경부|건천|I|p||건천|
-경부|경산|I|p||경산|
-경부|경산|I||p||경산/진량
-경부|경주|I|p||경주|
-경부|금호|J|g|p|안동/칠곡|창원/서대구
-경부|금호|J|g|p|창원|안동
-경부|김천|J|g|p|창원|충주
-경부|김천|J|g|p|충주|창원
-경부|남이|J|p||중부선|
-경부|노포|I|p||창원|
-경부|노포|J|p||금정/기장|
-경부|노포|J|p||창원|
-경부|도동|J|g|p|팔공산|포항
-경부|도동|J|g|p|포항|팔공산
-경부|동대구|J|g|p|서부산|동대구
-경부|동대구|J|p||동대구|
-경부|북천안|I|p||아산/북천안|
-경부|비룡|J|p||무주/서대전|
-경부|비룡|J|p||진주/무주/금산|
-경부|서울산|I|p||삼남/언양|
-경부|서울산|I|p||언양|
-경부|서울주|J|g|p|밀양|울산
-경부|신갈|J|g|p|인천|원주
-경부|안성|J|g|p|서평택|음성
-경부|양산|I|p||양산|
-경부|양산|J|p||구포/남양산|
-경부|양산|J|p||서부산/밀양|
-경부|언양|J|g||해운대/울산|
-경부|언양|J|p||울산/해운대|
-경부|옥산|I|g|b|휴게소/대형/소형|하이패스
-경부|옥산|I|l|p|졸음쉼터|하이패스
-경부|옥산|J|g|p|휴게소|오창
-경부|옥산|J|p||오창|
-경부|천안|I|p||천안|
-경부|천안|J|p|p|광주/논산/세종|광주/논산/세종
-경부|천안|J|p||광주/논산|
-경부|청주|J|p||상주|
-경부|통도사|I|p||통도사|
-경부|판교|I|g|p|판교|분당
-경부|판교|J|g|p|일산|구리
-경부|활천|I|p||두동/두서|
-경부|회덕|J|p||호남선|
-경인|부평|I|g|p|계양|부평
-경인|서운|J|g|p|일산|판교
-경인|서운|J|g|p|판교|일산
-고창담양|고창|J|g|p|목포|군산
-고창담양|담양|J|g|p|광주|대구담양
-고창담양|담양|J|g|p|대구담양|광주
-고창담양|장성|J|g|p|광주|전주
-고창담양|장성|J|g|p|전주|광주
-광주대구|거창|I|p||무주/거창|
-광주대구|고령|J|g|p|김천/남성주|창원
-광주대구|고령|J|p||김천|
-광주대구|고서|J|p||광주|
-광주대구|남원|I|p||남원|
-광주대구|남원|J|g|p|순천|전주
-광주대구|담양|J|g|p|고창|순천
-광주대구|담양|J|g|p|순천|고창
-광주대구|동고령|I|p||동고령|
-광주대구|순창|I|p||순창|
-광주대구|함양|J|g|p|대전|진주
-광주대구|함양|J|g|p|진주|대전
-광주대구|해인사|I|p||합천/해인사|
-광주외곽순환|남광산|I|p||장성|
-광주외곽순환|남장성|I|p||남면|
-광주외곽순환|남장성|I|p||순천광주|
-광주외곽순환|남장성|J|p||전주|
-남해|고흥|I|p||고흥|
-남해|김해|J||p||양산
-남해|냉정|J|p||서부산|
-남해|냉정|J||p||서부산
-남해|대저|J|g|p|김해공항|대구
-남해|대저|J|g|p|대구/양산|백양/강서
-남해|문산|I|p|g|휴게소|문산/ 동진주
-남해|산인|J|g|p|부산|창원
-남해|서영암|I|p||독천/ 삼호|
-남해|순천|J|g|p|동순천|남원
-남해|순천|J|p||전주/ 남원|
-남해|순천만|I|p||순천|
-남해|장지|I|g|p|휴게소|장지IC
-남해|장지|I|p|g|휴게소|장지IC
-남해|진영|J|g|p|휴게소|기장
-남해|진주|I|g|p|진주IC|휴게소
-남해|진주|J|g|p|대전|통영
-남해|진주|J|g|p|통영|대전
-남해|창원|J|p||진주|
-남해|칠원|J|p||대구|
-당진대전|공주|I|g|p|공주|천안
-당진대전|공주|I|p||공주|
-당진대전|공주|J|g|p|천안|광주
-당진대전|남세종|I|p|p||남세종
-당진대전|남세종|I|p||북유성/ 남세종|
-당진대전|당진|J|g|p|군산/서산|서울/당진
-당진대전|유성|J|g|p|북대전|전주
-당진청주|서천안|I|g|b|천안|하이패스
-당진청주|서천안|I|p|b|아산|하이패스
-당진청주|아산|I|p|b|만중/ 아산|하이패스
-당진청주|아산현충사|I|p|b|아산현충사|하이패스
-당진청주|천안|J|g|p|서울|논산
-대구외곽순환|다사|I|g|p|달서IC|강정보
-대구외곽순환|다사|I|p||성주/성서|
-대구외곽순환|달서|I|g|p|화원|성서산업단지
-대구외곽순환|달서|I|p||고속도로|
-대구외곽순환|동대구|J|g|p|달서/ 서변|범물/ 혁신도시
-대구외곽순환|동대구|J|g|p|달서/혁신도시|부산/경산
-대구외곽순환|동대구|J|g|p|부산/경산|밀양
-대구외곽순환|동대구|J|p||동대구|
-대구외곽순환|동명동호|I|g|p|동대구|달서
-대구외곽순환|동명동호|I|g|p|안동/다부|상주
-대구외곽순환|동명동호|I|p|g|안동/상주|동호마을
-대구외곽순환|동명동호|I|p|p|달서|달서
-대구외곽순환|동명동호|I|p||동대구/달서|
-대구외곽순환|동명동호|I|p||안동/상주|
-대구외곽순환|둔산|I|g||달서/ 서변|
-대구외곽순환|둔산|I|p||둔산/ 해안|
-대구외곽순환|북다사|I|p||북다사|
-대구외곽순환|상매|J|g|p|달서/서변|부산/밀양
-대구외곽순환|상매|J|g|p|혁신도시|부산/밀양
-대구외곽순환|서변|I|g|p|고속도로/ 파군재IC|서변동/ 북대구IC
-대구외곽순환|서변|I|p||서변동/ 유통단지|
-대구외곽순환|서변|I|p||파군재IC|
-대구외곽순환|율암|I|g|p|범물/안심|혁신도시
-대구외곽순환|지천|I|p||지천|
-대구외곽순환|지천|I|p||칠곡/지천|
-대구외곽순환|칠곡|J|g|p|달서|동대구
-대구외곽순환|칠곡|J|g|p|대전|부산
-대구외곽순환|칠곡|J|g|p|동대구|달서
-대구외곽순환|칠곡|J|g|p|부산|대전
-대구외곽순환|파군재|I|p||대구공항/ 파군재|
-대구포항|도동|J|g|p|부산/ 동대구/ 팔공산|대전/ 북대구
-대구포항|도동|J|g|p|서울/ 대전/. 북대구|부산/ 동대구
-대구포항|임고|J|p||임고/ 하이패스전용|
-대구포항|포항|J|p||감포/ 구룡포|
-대전남부순환|산내|J|p||무주/남대전|
-대전남부순환|서대전|J|g|p|광주|서울
-대전남부순환|안영|I|p||안영|
-동해|강릉|I|p||강릉|
-동해|강릉|J|p||서울|원주
-동해|남강릉|I|p||남강릉|
-동해|동해|I|p||동해|
-동해|북강릉|I|p||북강릉|
-동해|삼척|I|p||근덕|
-동해|양양|J|g|p|양양|춘천
-동해|양양|J|g|p|춘천|양양
-동해|옥계|I|p||옥계|
-동해|울주|J|p||밀양|
-무안광주|나주|I|p||나주|
-무안광주|동함평|I|p||동함평|
-무안광주|문평|I|p||문평|
-무안광주|서광산|I|p||서광산|
-무안광주|운수|I|g|p|북광산|나주
-무안광주|함평|J|g|p|목포|서울
-무안광주|함평|J|g|p|서울|목포
-부산외곽순환|광재|I||p||상동/생림
-부산외곽순환|기장|J|g|p|울산장안|부산해운대
-부산외곽순환|기장일광|I|p||기장일광|
-부산외곽순환|김해가야|I|p|b|휴게소|대동
-부산외곽순환|노포|J|p||부산TG구서|
-부산외곽순환|노포|J|p||양산|
-부산외곽순환|대감|J|g|p|대구|부산
-부산외곽순환|대감|J|g|p|부산|대구
-부산외곽순환|진영|J|g|p|휴게소|진주/창원
-부산외곽순환|한림|I||p||한림
-부산포항|기장|I|g|p|기장일광|창원
-부산포항|기장|I|g|p|창원|기장일광
-부산포항|기장일광|I|g|p|기장일광|창원
-부산포항|기장일광|I|g|p|창원|기장일광
-부산포항|울산|J|g|p|포항|울산
-부산포항|울산|J||p||언양/울산
-부산포항|울주|J|p||밀양|
-서울양양|동홍천|I|p||인제/ 홍천|
-서울양양|양양|J|g|p|속초|강릉
-서울양양|인제|I|g|p|인제IC휴게소|인제IC휴게소
-서울양양|춘천R-A|J|g|p|서울|양양
-서울양양|춘천R-B|J|g|p|춘천|원주/ 홍천
-서울양양|춘천|J|p||양양|
-서울양양|춘천|J|p||춘천/원주|
-서울외곽|강일|I|g|p|강일/ 미사리|강동
-서울외곽|강일|I|g|p|잠실|춘천/ 강일
-서울외곽|구리|I|g|p|구리|춘천
-서울외곽|구리|I|g|p|남양주|신내동
-서울외곽|산본|I|p||산본|
-서울외곽|상일|I|g|p|천호대교|하남
-서울외곽|상일|I|g|p|하남|천호대교
-서울외곽|성남|I|p|g|성남/광주|판교
-서울외곽|송파|I|g|p|양재/ 성남|송파/ 위례
-서울외곽|송파|I||p||송파/ 성남/ 위례
-서울외곽|안현|J|g|p|북안양|인천
-서울외곽|안현|J|g|p|인천|광명
-서울외곽|조남|J|g|g|목포 안산|성산대교 목감
-서울외곽|조남|J|g|p|성산대교|목포 안산
-서울외곽|토평|I||p||토평/와부
-서울외곽|토평|I||p||토평와부
-서울외곽|판교|J||p||대전/ 판교
-서울외곽|하남|J||p||대전/ 광주
-서울외곽|하남|J||p||판교/ 서하남
-서울외곽|학의|J|g|p|과천|수원/ 의왕
-서울외곽|학의|J|g|p|의왕|과천
-서울외곽순환|계양|I|g|p|계양|부천
-서울외곽순환|계양|I|g|p|부천|계양
-서울외곽순환|김포|I|g|p|김포|서울
-서울외곽순환|김포|I|g|p|서울|김포
-서울외곽순환|서운|J|g|p|서울|인천
-서울외곽순환|서운|J|g|p|인천|서울
-서울외곽순환|일산|I|g|p|덕양|일산
-서울외곽순환|자유로|I|g|p|문산|서울
-서천공주|동서천|J|g|p|목포|당진
-서천공주|서공주|J|g|p|당진|대전
-서해안|고창|J|p||광주장성|
-서해안|고창|J|p||순천광주|
-서해안|군산|I|b||하이패스차로|
-서해안|군산|I|p||군산|
-서해안|당진|J|p||목포|
-서해안|당진|J|p||서울|
-서해안|동서천|J|p|g|공주/동서천|장항
-서해안|동서천|J|p|g|공주|공주
-서해안|매송|I|g|p|서울|매송/안산
-서해안|서평택|I|p||서평택/아산|
-서해안|서평택|J|g|p|시흥|제천
-서해안|서평택|J|p|p|음성/안성|음성/안성
-서해안|송악|I|p|g|당진|서울
-서해안|안산|J|g|p|원주 수원|안산 인천
-서해안|안산|J|p||인천/안산|
-서해안|일직|J|g|p|인천|안양
-서해안|일직|J|p||인천|
-서해안|조남|J|g|p|일산 인천공항|판교 산본
-서해안|팔곡|J|p||원주/신갈|
-서해안|함평|J|g|p|광주|무안공항
-서해안|함평|J|g|p|무안공항|광주
-순천완주|남원|J|g|p|광주|대구
-순천완주|남원|J|g|p|대구|광주
-순천완주|동순천|J|g|p|여수/ 광양항/ 목포|구례/ 주암
-순천완주|동순천|J|g|p|전주/ 주암|여수/ 광양/ 목포
-순천완주|순천|J|g|p|진주|광주
-순천완주|순천|J|p||부산/ 진주|
-순천완주|완주|J|g|p|익산|장수
-순천완주|황전|I|g|p|휴게소|황전/ 구례
-영동|강릉|J|g|p|속초/주문진|삼척/ 강릉
-영동|동둔내|I|p||둔내/ 횡성|
-영동|만종|J|g|p|대구|춘천
-영동|만종|J|g|p|춘천|대구
-영동|문막|I|p||문막|
-영동|신갈|J|g|p|대전수원|서울판교
-영동|신갈|J|g|p|서울판교|대전수원
-영동|안산|J|g|p|서서울|목포서평택매송
-영동|양지|I|p||양지|
-영동|여주|I|p||원주|
-영동|여주|J|g|p|양평|충주
-영동|여주|J|g|p|충주|양평
-영동|용인|I|p||용인|
-영동|원주|I|p||여주|
-영동|원주|J|p||원주|
-영동|월곶|J|g|p|안양|인천공항
-영동|월곶|J|g|p|인천공항|안양
-영동|호법|J|g|p|대전|동서울
-영동|호법|J|g|p|동서울|대전
-울산|언양|J|g|p|부산|대구
-울산|울산|J||p||해운대/문수/포항
-익산장수|완주|I|p||완주/전주|
-익산장수|완주|J|p||남원/순천|
-익산장수|완주|J||p||순천/ 남원
-익산장수|익산|J|g|p|광주/삼례|천안/익산
-익산장수|장수|J|g||대전|
-익산장수|장수|J||p||함양
-중부|대소|J|g|p||평택/음성
-중부|대소|J|g|p|동서울/대소|서평택/음성
-중부|마장|J|g|p|서이천|동서울
-중부|산곡|J|g|p|대전|곤지암
-중부|하남|J|p||판교/서하남|
-중부|호법|J|g|p||인천/강릉
-중부|호법|J|g|p|강릉|인천
-중부내륙|감곡|I|p||감곡|
-중부내륙|고령|J|g|p|대구|광주
-중부내륙|고령|J|p||광주|
-중부내륙|김천|J|g|p|대구/ 구미|대전/ 김천
-중부내륙|김천|J|g|p|대전|대구
-중부내륙|낙동|J|g|p|영덕 영천|청주
-중부내륙|낙동|J|g|p|청주|영덕 영천
-중부내륙|내서|J|p|g|대구/진주|
-중부내륙|노은|J|g|p|북충주|제천
-중부내륙|북충주|I|g|p|북충주|
-중부내륙|상주|I|p||상주|
-중부내륙|선산|I|p||선산|
-중부내륙|여주|J|g|p|원주|인천
-중부내륙|여주|J|g|p|인천/서울|강릉/여주
-중부내륙|연풍|I|p||연풍 수안보|
-중부내륙|충주|I|p||충주/주덕|
-중부내륙|충주|J|g|p|제천|음성
-중부내륙|충주|J|p||음성/평택|
-중부내륙|칠원|J|g|p|부산/북창원|진주/함안
-중부내륙|칠원|J|g|p|부산|진주
-중부내륙|현풍|J|g|p|서울/ 광주|현풍
-중부내륙|현풍|J|g|p|서울/광주|현풍
-중부내륙|현풍|J|p||현풍/ 구지|
-중부내륙지|금호|J|g|p|서울|부산/북대구
-중부내륙지|옥포|J|g|p|창원/달성|광주/동고령/김천
-중앙|김해공항|J||p||공항/구포
-중앙|남제천|I|g|p|남제천|금성
-중앙|남제천|I|p||남제천|금성
-중앙|다부|I|p||왜관/다부|
-중앙|단양|I|p||단양|
-중앙|대감|J|g|p|기장|창원
-중앙|대감|J|g|p|창원|기장
-중앙|대동|J||p||울산/양산
-중앙|대저|J|g|p|만덕|창원/김해
-중앙|대저|J||p||창원
-중앙|만종|J|g|p|강릉|서울
-중앙|만종|J|g|p|인천/서울|강릉
-중앙|밀양|J|p||울산|
-중앙|신림|I|p||신림|주천
-중앙|안동|J|g|p|상주|영덕
-중앙|안동|J|g|p|영덕|상주
-중앙|제천|I|g|p|제천/영월|
-중앙|제천|I|g|p|제천/영월|충주
-중앙|제천|J|g|p|충주|
-중앙|제천|J|p||충주|
-중앙|춘천|J|p||서울/양양|
-중앙선의지|남양산|I||p||남양산
-중앙선의지|남양산|I||p||부산
-중앙선의지|대동|J|g|p|부산/대동|대구/밀양
-중앙선의지|대동|J||p||대구
-중앙선의지|양산|J||p||부산
-청주영덕|구병산|J|g|p|휴게소|구병산
-청주영덕|낙동|J|g|p|충주/상주|김천/선산
-청주영덕|동상주|I|p||동상주|
-청주영덕|동상주|I|p||영덕|상주
-청주영덕|동안동|I|p||영덕|상주
-청주영덕|동청송|I|p||영덕|상주
-청주영덕|상주|J|p||영덕|
-청주영덕|서의성|I|p||영덕|상주
-청주영덕|안동|J|g|p|대구|원주
-청주영덕|안동|J|g|p|원주|대구
-청주영덕|청주|J|p||서울/ 남이분기점|
-통영대전|비룡|J|p||옥천|
-통영대전|산내|J|p||서대전/안영|
-통영대전|산내|J||p||무주 남대전
-통영대전|산청|I|p||산청|
-통영대전|서상|I|p||서상|
-통영대전|서진주|I|p||서진주|
-통영대전|장수|J|g|p|무주 덕유산|익산 장수
-통영대전|장수|J||p||익산 장수
-통영대전|진주|J|g|p|부산 진주|순천 사천
-통영대전|진주|J|g|p|순천 사천|창원 진주
-통영대전|함양|J|g|p|광주 함양|대구 거창
-통영대전|함양|J|g|p|대구 거창|광주 함양
-평택천|노은|J|g|p|김천|북충주
-평택천|대소|J|g|p|대전|동서울
-평택천|대소|J|g|p|동서울|대전/진천
-평택천|서안성|I|p||서안성|
-평택천|서평택|J|g|p|당진|서울
-평택천|안성|J|g|p|대전|서울
-평택천|안성|J|g|p|서울|대전
-평택천|제천|J|g|p|원주|안동
-평택천|충주|J|g|p|양평|김천
-평택천|충주|J|p||양평|
-평택천|평택|J|p||동화성/평택|
-평택천|평택고덕|I|p||평택/고덕|
-함양울산|밀양|J|g|p|부산|대구
-함양울산|배내골|I|p||상북/원동|
-함양울산|서울주|J|g|p|부산|대구
-함양울산|울주|J|g|p|포항|해운대
-호남|고서|J|p||담양|
-호남|고서|J|p||대구담양|
-호남|남장성|J|p||무안나주|
-호남|논산|J|p||천안|
-호남|대덕|J|g|p|광주|고창전주
-호남|문흥|J|g|p|나주화순|동광주
-호남|옥과|I|p||옥과|
-호남|익산|J|p||장수/순천|
-호남|익산|J|p||장수|
-호남|장성|J|g|p|고창|순천
-호남|장성|J|g|p|순천|고창
-호남지|논산|J|p||천안/공주|
-호남지|서대전|J|p||서대전|
-호남지|유성|J|p||당진|
-호남지|회덕|J|g|p|서울|대구/대전`;
+let GLD='';
 // 갈 방향 색. 기본은 실제 유도선에 없는 노란색 (분홍 유도선과 헷갈리지 않게)
 const DC={y:'#ffd60a',p:'#ff6fae',c:'#35d0ff',w:'#ffffff'},dcol=()=>DC[store.get('dirCol','y')]||DC.y;
 const GC={p:['분홍색','#ff6fae'],g:['초록색','#1fae5b'],l:['연한 초록색','#8be04e'],b:['파란색','#3b82f6'],o:['주황색','#ff9a1f']};
 const gNorm=s=>s.replace(/고속도로|\(.*?\)|제|\s/g,'').replace(/선$/,''),gAlias={'서울외곽':'수도권1순환','수도권1순환':'서울외곽'};
 const gTok=s=>s.split(/[\/,·\s()]+/).map(x=>x.replace(/(JCT|JC|IC|TG|분기점|나들목|방면|방향|휴게소)$/,'')).filter(x=>x.length>=2);
 // 노선, 방면 글자, 시설물 위치(카카오 장소 검색으로 2.5km 이내 확인)가 모두 맞고 색이 하나로 정해질 때만 알려 준다
-async function glFind(rt,g){if(g.glT)return;g.glT=1;try{const names=[g.al-60,g.al-400].map(a=>rt.nm[idxAt(rt,Math.max(0,a))+1]||'').filter(n=>/고속/.test(n)).map(gNorm);if(!names.length)return;
+async function glFind(rt,g){if(g.glT)return;if(!GLD){g.glW=Date.now();return}g.glT=1;try{const names=[g.al-60,g.al-400].map(a=>rt.nm[idxAt(rt,Math.max(0,a))+1]||'').filter(n=>/고속/.test(n)).map(gNorm);if(!names.length)return;
   const m=/^(.*?) ?방면/.exec(g.text),to=new Set(gTok((m?m[1]:'')+' '+g.name));if(!to.size)return;const lineOk=l=>names.some(n=>n===l||n===gAlias[l]||(l.length>=3&&n.startsWith(l)&&!/^(지|\d)/.test(n.slice(l.length))));
   const c=[];for(const s of GLD.split('\n')){const[l,f,k,a,b,ta,tb]=s.split('|');if(!lineOk(l))continue;const A=a&&gTok(ta).some(t=>to.has(t)),B=b&&gTok(tb).some(t=>to.has(t));if(!!A!==!!B)c.push({f,k,c:A?a:b})}
   const key=[...new Set(c.map(x=>x.f+'|'+x.k))];if(!key.length||key.length>8)return;const p=at(rt,g.al).p,hit=[];
@@ -1401,238 +1036,7 @@ async function loadFac(rt){if(rt.fac)return;rt.fac=[];const L=[...new Set(rt.nm.
    if(!rt.fac.some(f=>f.k===k&&Math.abs(f.al-q.along)<700))rt.fac.push({k,al:q.along,n,c:one(F.filter(z=>z[1]===n&&z[2]===k&&lineOk(z[0])).map(z=>z[3]))});break}}catch(e){}}))}
  rt.fac.sort((a,b)=>a.al-b.al);if(store.get('evS','on')!=='off')await loadEv(rt)}
 // 출처: 한국도로공사 휴게소 전기차 충전소 현황(2026-07-31) 이름|방향|종류|급속 대수|테슬라 대수
-const EVQ=`강릉|강릉|R|9|
-강릉|인천|R|9|
-강천산|광주|R|6|
-강천산|대구|R|5|
-거창|광주|R|8|
-거창|대구|R|7|
-건천|부산|R|5|
-건천|서울|R|4|
-경산|서울|R|10|
-경주|부산|R|9|
-고성공룡나라|대전|R|9|
-고성공룡나라|통영|R|9|
-고창고인돌|목포|R|16|
-고창고인돌|서울|R|10|
-곡성|순천|R|4|
-곡성|천안|R|4|
-공주|당진|R|6|
-공주|대전|R|6|
-관촌|광양|R|2|
-관촌|전주|R|2|
-괴산|양평|R|6|
-괴산|창원|R|12|
-구리|일산|R|1|
-구리남양주||R|1|
-구정|삼척|R|7|
-구정|속초|R|3|
-군산|목포|R|8|
-군산|서울|R|11|
-군위|부산|R|5|
-군위|춘천|R|4|
-금강|부산|R|9|
-금산인삼랜드|대전|R|11|
-금산인삼랜드|통영|R|12|
-금왕|제천|R|5|
-금왕|평택|R|7|
-기흥|복합|R|1|
-기흥|부산|R|9|
-김제|새만금|R|8|
-김제|전주|R|7|
-김천|부산|R|6|
-김천|서울|R|13|
-김포||S|1|
-김해금관가야||R|10|
-남성주참외|양평|R|5|
-남성주참외|창원|R|9|
-남원|광주|R|2|
-남원|대구|R|2|
-남한강||R|12|
-내린천||R|23|
-논공|광주|R|6|
-논공|대구|R|10|
-단양팔경|부산|R|11|
-단양팔경|춘천|R|10|
-대천|목포|R|6|
-대천|서울|R|4|
-덕유산|대전|R|9|
-덕유산|통영|R|10|
-덕평||R|16|
-동명|부산|R|8|
-동명|춘천|R|4|
-동해|삼척|R|4|
-마장||R|16|
-망향|부산|R|7|
-매송|목포|R|9|
-매송|서울|R|9|
-면천|당진|R|6|
-면천|상주|R|6|
-문경|양평|R|12|
-문경|창원|R|9|
-문막|강릉|R|6|
-문막|인천|R|8|
-문산|순천|R|16|
-문의청남대|영덕|R|3|
-문의청남대|청주|R|3|
-밀양영남루|울산|R|8|
-밀양영남루|함양|R|8|
-백양사|순천|R|6|
-백양사|천안|R|6|
-벌곡|논산|R|8|
-벌곡|대전|R|5|
-보성녹차|순천|R|6|
-보성녹차|영암|R|6|
-부안고려청자|목포|R|8|
-부안고려청자|서울|R|8|
-부여백제|공주|R|1|
-부여백제|서천|R|1|
-사천|부산|R|5|
-사천|순천|R|5|
-산청|대전|R|5|
-산청|통영|R|7|
-서부산|순천|R|4|
-서산|목포|R|6|
-서산|서울|R|5|
-서서울|서울|S|1|
-서여주|양평|R|7|
-서여주|창원|R|4|
-서울만남|부산|R|5|
-서울하이패스센터||R|1|
-서천|목포|R|8|
-서천|서울|R|12|
-서하남||R|3|
-선산|양평|R|6|
-선산|창원|R|7|
-섬진강|부산|R|8|
-섬진강|순천|R|9|
-성남||S|2|
-성주|양평|R|12|
-성주|창원|R|7|
-속리산|청주|R|6|
-순천|순천|R|3|
-시흥하늘||R|8|
-신탄진|서울|R|11|
-신풍|당진|R|6|
-신풍|대전|R|6|
-안동|부산|R|7|
-안동|춘천|R|9|
-안산||R|19|
-안성|부산|R|9|
-안성|서울|R|12|
-안성맞춤|제천|R|4|
-안성맞춤|평택|R|6|
-양산|서울|R|8|
-언양|서울|R|16|
-여산|순천|R|5|
-여주|강릉|R|10|
-여주|인천|R|6|
-영광|목포|R|3|
-영산|창원|R|5|
-영천|대구|R|14|
-영천|포항|R|13|
-예산|당진|R|4|
-예산|대전|R|6|
-오수|순천|R|13|
-오수|완주|R|8|
-오창|남이|R|7|
-오창|하남|R|6|
-옥계|속초|R|5|
-옥산|부산|R|6|
-옥천|부산|R|9|
-옥천|서울|R|7|
-옥천만남||R|6|
-와촌|포항|R|10|
-완주|익산|R|3|
-완주|장수|R|3|
-외동|부산|R|12|
-외동|포항|R|13|
-용인|강릉|R|14|
-용인|인천|R|4|
-울주|울산|R|8|
-울주|함양|R|4|
-원주|부산|R|5|
-원주|춘천|R|8|
-음성|남이|R|12|
-음성|하남|R|10|
-의성|영덕|R|4|
-의성|청주|R|4|
-의왕|일산|R|4|
-이서|순천|R|11|
-이서|천안|R|11|
-이천|남이|R|7|
-이천쌀|하남|R|11|
-익산미륵사지|순천|R|7|
-익산미륵사지|천안|R|14|
-입장거봉포도|서울|R|8|
-장유|서부산|R|5|
-장흥정남진||R|7|
-정읍녹두장군|순천|R|3|
-정읍녹두장군|천안|R|7|
-주암|순천|R|4|
-주암|천안|R|3|
-죽암|부산|R|5|
-죽암|서울|R|6|
-죽전|서울|R|8|
-지리산|광주|R|4|
-지리산|대구|R|4|
-진안마이산|익산|R|4|
-진안마이산|장수|R|5|
-진영|부산|R|37|8
-진영|순천|R|17|
-진주|부산|R|14|
-처인||R|36|
-천등산|제천|R|7|
-천등산|평택|R|5|
-천안삼거리|서울|R|6|
-천안호두|부산|R|7|
-청송|영덕|R|4|
-청송|청주|R|3|
-청주|서울|R|9|
-청통|대구|R|10|
-추풍령|부산|R|14|
-추풍령|서울|R|7|
-춘천|부산|R|7|
-춘향|순천|R|8|
-춘향|완주|R|8|
-충주|양평|R|14|
-충주|창원|R|7|
-치악|부산|R|8|
-치악|춘천|R|11|
-칠곡|부산|R|23|
-칠곡|서울|R|8|
-칠서|양평|R|10|
-통도사|부산|R|10|
-평사|부산|R|11|
-평창|강릉|R|12|
-평창|인천|R|17|8
-평택||R|22|
-하남드림||R|1|
-함안|부산|R|11|
-함안|순천|R|12|
-함양|대전|R|5|
-함양|통영|R|6|
-함평나비|광주|R|8|
-함평나비|무안|R|6|
-함평천지|목포|R|5|
-함평천지|서울|R|8|
-행담도||R|28|8
-현풍|대구|R|4|
-현풍|창원|R|4|
-홍성|목포|R|4|
-홍성|서울|R|10|
-홍천|서울|R|7|
-홍천|양양|R|6|
-홍천강|춘천|R|5|
-화서|영덕|R|8|
-화성|목포|R|10|
-화성|서울|R|13|
-황간|부산|R|5|
-황간|서울|R|6|
-황전|순천|R|5|
-황전|완주|R|5|
-횡성|강릉|R|13|
-횡성|인천|R|6|`.split('\n').map(s=>s.split('|'));
+let EVQ=[];const evqSet=t=>{EVQ=t.split('\n').map(s=>s.split('|'))};
 // 출처: 한국환경공단 전기자동차 충전소 정보(2026-12-29 기준 공개본) 경도,위도,NACS 단자가 있는 충전기 수. 전부는 아님
 const EVN='1264820,351313,3 1265123,350376,1 1265560,363737,5 1265578,363748,7 1265655,367437,4 1265670,367340,1 1265798,365532,4 1265818,365537,1 1266259,361301,1 1266282,361313,6 1266348,377200,1 1266727,354612,1 1266747,354698,8 1268470,366186,4 1268636,355999,5 1268810,371423,3 1268965,358394,6 1269039,358417,7 1269291,376028,2 1269309,347203,1 1269812,375585,1 1270199,374828,1 1270241,358032,6 1270254,358014,6 1270341,374833,1 1270865,374834,1 1271026,360490,6 1271069,374690,1 1271083,374693,2 1271439,370144,4 1271805,368543,2 1272389,372479,1 1272412,372461,1 1272657,350762,1 1272743,362184,3 1272753,369681,7 1272757,369698,5 1273093,355403,1 1273485,367162,4 1274184,364252,7 1274190,364277,2 1274253,357778,5 1274306,364959,4 1274454,350086,1 1274546,351533,1 1274812,370205,6 1274841,370211,5 1274952,361539,1 1274979,361539,5 1275700,372394,2 1275703,372381,1 1275784,372790,1 1275803,372793,2 1275901,369687,6 1275901,369707,2 1277585,355520,2 1277601,355519,1 1277670,378127,3 1278173,372974,1 1278279,377129,1 1278365,370230,7 1278393,370235,1 1278691,364470,3 1279218,364443,2 1279293,374346,4 1279317,374346,1 1279371,353344,1 1279387,353341,2 1279395,370617,1 1279578,368310,1 1279884,370765,1 1280004,362015,4 1280044,377573,1 1280059,377591,1 1280495,372533,2 1280575,357061,2 1280588,357084,2 1281205,351591,3 1281346,374633,1 1281499,366206,1 1281527,351721,3 1281529,366198,1 1281632,361308,3 1281656,361293,6 1282492,362774,2 1282535,350560,1 1282610,360076,3 1282632,350518,1 1282865,379165,2 1282881,379153,1 1283168,358683,3 1283200,358570,1 1283437,352949,1 1283478,352938,1 1284022,357644,2 1284285,360205,6 1284306,360121,1 1284357,357017,1 1284380,357022,1 1284450,364108,1 1284527,376057,1 1284955,354293,1 1284972,353703,3 1285750,362661,1 1286424,365530,1 1286636,354898,1 1286642,354920,1 1287182,352799,8 1287745,359519,3 1287939,352114,5 1288047,377592,1 1288071,377579,1 1288096,358788,3 1288519,377217,6 1288537,377232,10 1288600,359945,1 1288654,358852,3 1290031,352685,4 1290037,352703,4 1290411,360520,3 1290455,360532,1 1290608,376151,1 1290734,376018,4 1291310,355102,2 1291415,355972,6 1291927,357245,1 1292854,356723,4 1292884,356735,3 1293642,362801,6 1293715,362641,8'.split(' ').map(s=>s.split(',').map(Number));
 // 이름과 방향이 분명하게 맞을 때만 대수를 쓴다
@@ -1818,7 +1222,7 @@ function diagRows(){const g=st.gaps.slice().sort((a,b)=>a-b),a=st.acc,koV=voices
  const sec=v=>(v/1000).toFixed(1)+'초';
  return[['위치 수신',st.n+'회'],['측정 시간',st.t0?Math.round((st.last-st.t0)/1000)+'초':'없음'],['갱신 간격 (평균)',g.length?sec(avg(g)):'없음'],['갱신 간격 (최대)',g.length?sec(g[g.length-1]):'없음'],
  ['오차 (평균)',a.length?Math.round(avg(a))+'m':'없음'],['오차 (최대)',a.length?Math.round(Math.max(...a))+'m':'없음'],['위치 튐',st.jump+'회'],['속도 제공',st.n?Math.round(st.spd/st.n*100)+'%':'없음'],['방향 제공',st.n?Math.round(st.head/st.n*100)+'%':'없음'],
- ['한국어 음성',koV?'있음':'없음 (알림음 사용)'],['지도 표시',mapReady?'가능':'불가'],['안내 지도',vBad?'카카오맵 ('+vBad+')':vec()?'회전 지도':store.get('navMap','vec')==='vec'?'회전 지도 준비 안 됨 (카카오맵 사용)':'카카오맵'],['안내 상태',nav?`${nav.sim?'모의주행':'안내'} ${Math.round(nav.al)}m / 화면 ${Math.round(nav.show)}m / 따라가기 ${follow?'켜짐':'꺼짐'}`:'없음'],['오류 기록',errN+'회: '+errLog],['단속 자료',hazState],['경로의 충전소',nav?(nav.rt.evN==null?'찾는 중이거나 고속도로 없음':nav.rt.evN+'곳'):'안내 중 아님'],['최근 소리',sndLog],['무음 무시 설정',navigator.audioSession?navigator.audioSession.type:'지원 안 함'],['버전',VER+' (상세 그림 새로 그리기, 도로 제한속도)'],['화면 크기',innerWidth+' x '+innerHeight],['오류',geoErr||'없음'],['브라우저',navigator.userAgent]]}
+ ['한국어 음성',koV?'있음':'없음 (알림음 사용)'],['지도 표시',mapReady?'가능':'불가'],['안내 지도',vBad?'카카오맵 ('+vBad+')':vec()?'회전 지도':store.get('navMap','vec')==='vec'?'회전 지도 준비 안 됨 (카카오맵 사용)':'카카오맵'],['안내 상태',nav?`${nav.sim?'모의주행':'안내'} ${Math.round(nav.al)}m / 화면 ${Math.round(nav.show)}m / 따라가기 ${follow?'켜짐':'꺼짐'}`:'없음'],['오류 기록',errN+'회: '+errLog],['단속 자료',hazState],['경로의 충전소',nav?(nav.rt.evN==null?'찾는 중이거나 고속도로 없음':nav.rt.evN+'곳'):'안내 중 아님'],['최근 소리',sndLog],['무음 무시 설정',navigator.audioSession?navigator.audioSession.type:'지원 안 함'],['버전',VER+' (전국 제한속도와 차로 수, 자료 자동 갱신)'],['화면 크기',innerWidth+' x '+innerHeight],['오류',geoErr||'없음'],['브라우저',navigator.userAgent]]}
 function drawDiag(){const l=$('diagList');l.textContent='';for(const[k,v]of diagRows()){const a=document.createElement('dt'),b=document.createElement('dd');a.textContent=k;b.textContent=v;l.append(a,b)}}
 
 /* ---------- 소리 ---------- */
@@ -1980,12 +1384,12 @@ let dirKey='';
 const dCell={s:'M31 54V14M19 25 31 12 43 25',r:'M17 54V34Q17 24 27 24H48M37 12 50 24 37 36',l:'M45 54V34Q45 24 35 24H14M25 12 12 24 25 36',xr:'M20 54V42Q20 36 25 31L44 13M28 12H45V29',xl:'M42 54V42Q42 36 37 31L18 13M34 12H17V29',u:'M44 54V28Q44 14 31 14T18 28V44M8 34 18 46 28 34'};
 // 다음 안내가 무엇이든 항상 아래에 보여 준다
 const hotNow=(g,d)=>g.hot||(g.hot=d<=(isExit(g.type)?Math.max(700,Math.min(1500,fix.v*36)):Math.max(300,Math.min(800,fix.v*25))));
-const laneTip=g=>{const t=g.type,a=turnAngle(t);if(isRot(t)||isUO(t)||t===101||t===7||t===10)return'';if(t===3)return'왼쪽';if(isExit(t))return[5,8,11,43,46,48,82].includes(t)?'왼쪽':'오른쪽';return Math.abs(a)<40||Math.abs(a)>170?'':a<0?'왼쪽':'오른쪽'};
+const laneTip=g=>{const t=g.type,a=turnAngle(t);if(nav&&(countable(t)||t===3)&&lanesOf(nav.rt,g)===1)return'';if(isRot(t)||isUO(t)||t===101||t===7||t===10)return'';if(t===3)return'왼쪽';if(isExit(t))return[5,8,11,43,46,48,82].includes(t)?'왼쪽':'오른쪽';return Math.abs(a)<40||Math.abs(a)>170?'':a<0?'왼쪽':'오른쪽'};
 function drawDir(g,d){const el=$('dirC');if(!g||!nav||store.get('dirS','on')==='off'){el.hidden=true;return}const t=g.type;let all,me;const hot=hotNow(g,d),OFF='#8d969d',MC=hot?dcol():OFF;
  if(countable(t)){if(!g.dr&&Date.now()-(g.drT||0)>500){g.drT=Date.now();g.dr=dirsAt(nav.rt,g)}const a=turnAngle(t);me=Math.abs(a)<30?'s':a<0?'l':'r';all=g.dr?g.dr.all:[me]}
  else if(t===3){me='u';all=['u']}else if(isExit(t)){me=[5,8,11,43,46,48,82].includes(t)?'xl':'xr';all=me==='xl'?['xl','s']:['s','xr']}else if(isUO(t)){me=t===14||t===15?'a':'b';all=['a','b']}else{me='i';all=['i']}
- const k=g.al+'|'+(isRot(t)&&g.rb?g.rb.n||0:'')+t+all.join('')+(g.gl||'')+dcol()+hot;if(k!==dirKey){dirKey=k;const W=62,n=all.length;let s='';all.forEach((x,i)=>{const o=i*W;if(i)s+=`<path d="M${o} 7V59" stroke="#aeb6bc" stroke-width="2.5" stroke-dasharray="8 7"/>`;
-   s+=isUO(t)?`<g transform="translate(${o+6} 8) scale(.5)">${x==='a'?uoIcon(t===16?14:t===17?15:t,x===me?MC:hot?'#6d757c':OFF):`<path d="M50 90V18M30 38 50 16 70 38" stroke="${x===me?MC:hot?'#6d757c':OFF}" stroke-width="14" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`}</g>`:x==='i'?`<g transform="translate(${o+4} 6) scale(.54)">${$('arrow').innerHTML.replace(/#fff/g,MC).replace(/#1d4fb8/g,'#1b2126')}</g>`:`<path transform="translate(${o} 0)" d="${dCell[x]}" stroke="${x===me?(hot&&g.gl?GC[g.gl][1]:MC):hot?'#6d757c':OFF}" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`});$('dirS').setAttribute('viewBox',`0 0 ${n*W} 66`);$('dirS').style.width=n*W+'px';$('dirS').innerHTML=s;const ro=isRot(t);if(ro){$('dirS').innerHTML=rotIcon(rotSw(g),g.rb&&g.rb.n||0,MC)}$('dirC').classList.toggle('ro',ro)}
+ const N=me==='l'||me==='r'||me==='u'?Math.min(7,lanesOf(nav.rt,g)):0;const k=N+'|'+g.al+'|'+(isRot(t)&&g.rb?g.rb.n||0:'')+t+all.join('')+(g.gl||'')+dcol()+hot;if(k!==dirKey){dirKey=k;const W=62,n=all.length;let s='';all.forEach((x,i)=>{const o=i*W;if(i)s+=`<path d="M${o} 7V59" stroke="#aeb6bc" stroke-width="2.5" stroke-dasharray="8 7"/>`;
+   s+=isUO(t)?`<g transform="translate(${o+6} 8) scale(.5)">${x==='a'?uoIcon(t===16?14:t===17?15:t,x===me?MC:hot?'#6d757c':OFF):`<path d="M50 90V18M30 38 50 16 70 38" stroke="${x===me?MC:hot?'#6d757c':OFF}" stroke-width="14" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`}</g>`:x==='i'?`<g transform="translate(${o+4} 6) scale(.54)">${$('arrow').innerHTML.replace(/#fff/g,MC).replace(/#1d4fb8/g,'#1b2126')}</g>`:`<path transform="translate(${o} 0)" d="${dCell[x]}" stroke="${x===me?(hot&&g.gl?GC[g.gl][1]:MC):hot?'#6d757c':OFF}" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`});let VW=n*W;if(N){const w=N>4?36:42,on=me==='r'?N-1:0;VW=N===1?62:N*w;s='';for(let i=0;i<N;i++){const o=i*w;if(i)s+=`<path d="M${o} 6V60" stroke="#aeb6bc" stroke-width="2.5" stroke-dasharray="8 7"/>`;s+=i===on?`<path transform="translate(${N===1?0:o+w/2-31*.78} ${N===1?0:7}) scale(${N===1?1:.78})" d="${dCell[me]}" stroke="${hot&&g.gl?GC[g.gl][1]:MC}" stroke-width="${N===1?8:9.5}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`:`<path d="M${o+w/2} 22V46" stroke="#7d8890" stroke-width="7" stroke-linecap="round"/>`}}$('dirS').setAttribute('viewBox',`0 0 ${VW} 66`);$('dirS').style.width=VW+'px';$('dirS').innerHTML=s;const ro=isRot(t);if(ro){$('dirS').innerHTML=rotIcon(rotSw(g),g.rb&&g.rb.n||0,MC)}$('dirC').classList.toggle('ro',ro)}
  const tip=hot?laneTip(g):'';$('dirD').textContent=fmtD(d);const tx=tip?tip+' 차로로':hot&&isUO(t)?(t===15?'지하차도로':t===14?'고가도로로':'옆길로'):'';$('dirL').hidden=!tx;if(tx)$('dirL').textContent=tx;el.classList.toggle('on',hot);el.style.left=anchor().x+'px';el.hidden=false;if(isRot(t))fitSvg($('dirS'))}
 let roadsKey='';
 function drawRoads(o,g,d){const el=$('roads');if(o&&o.n<2)o=null;el.hidden=!o;if(!o){roadsKey='';return}const r=turnAngle(g.type)>0?1:-1,rows=o.n,H=46*rows,x=r>0?22:62,tx=r>0?70:14,key=rows+'|'+r,sv=$('roadsSvg'),tb=$('roadsTxt');
@@ -2422,7 +1826,7 @@ function loadKakaoSdk(){const k=store.get('js','');if(!k||!/iPhone|iPad|Android/
 $('kakao').onclick=()=>{if(!store.get('js','')){toast('설정에서 카카오 JavaScript 키를 입력하면 쓸 수 있습니다');return}
  try{Kakao.Navi.start({name:pv.dest.name,x:pv.dest.x,y:pv.dest.y,coordType:'wgs84'})}catch(e){toast('카카오내비를 열지 못했습니다. JavaScript 키와 도메인 등록을 확인해 주세요')}};
 
-document.body.classList.toggle('night',isNight());sizeMap();startGeo();loadHaz();loadMap();loadVec();loadKakaoSdk();voices();
+document.body.classList.toggle('night',isNight());sizeMap();startGeo();loadHaz();loadRoad();loadMap();loadVec();loadKakaoSdk();voices();
 $('verT').textContent='버전 '+VER;
 // 저장소에 더 새로운 파일이 올라와 있으면 알려 준다 (안내 중에는 표시하지 않음)
 async function checkVer(){if(nav)return;try{const r=await fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const m=(await r.text()).match(/const VER=(\d+)/);if(m&&+m[1]>VER&&!nav){$('upd').hidden=false;$('upd').onclick=()=>location.replace(location.pathname+'?v='+m[1])}}catch(e){}}

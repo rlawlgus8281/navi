@@ -1,0 +1,194 @@
+#!/usr/bin/env python3
+"""릴리스(data)에 올린 공공데이터로 내비 자료를 만든다.
+
+  python tools/build_data.py --src <내려받은 폴더> --out <저장소> [--csv] [--node] [--date YYYY-MM-DD]
+
+파일 이름이 아니라 열 제목으로 종류를 알아보므로 이름은 아무래도 좋다.
+  단속카메라 + 과속방지턱        -> safety.json
+  노면색깔유도선 + 휴게소 충전기  -> road.json
+  표준노드링크 zip               -> spd/*.bin (도로별 제한속도와 차로 수)
+"""
+import argparse,csv,collections as C,glob,io,json,math,os,re,shutil,struct,sys,tempfile,zipfile
+
+def rd(f):
+    b=open(f,'rb').read()
+    try:t=b.decode('utf-8-sig')
+    except UnicodeDecodeError:t=b.decode('cp949','replace')
+    return list(csv.DictReader(io.StringIO(t,newline='')))
+def head(f):
+    b=open(f,'rb').read(4000).split(b'\n')[0]
+    try:return b.decode('utf-8-sig')
+    except UnicodeDecodeError:return b.decode('cp949','replace')
+KIND={'cam':'무인교통단속카메라관리번호','bump':'과속방지턱관리번호','line':'최근 재도색 시기','ev':'충전기수'}
+def find(src):
+    F={}
+    for f in sorted(glob.glob(src+'/**/*',recursive=True),key=os.path.getmtime):
+        if f.lower().endswith('.csv'):
+            h=head(f)
+            for k,w in KIND.items():
+                if w in h:F[k]=f
+        elif f.lower().endswith('.zip'):
+            try:
+                if any(n.endswith('MOCT_LINK.dbf') for n in zipfile.ZipFile(f).namelist()):F['node']=f
+            except zipfile.BadZipFile:print('열 수 없는 zip:',f)
+    return F
+def ok(a,b): return 33<=a<=38.7 and 124.5<=b<=131
+def num(s):
+    try: return float(s)
+    except: return None
+def dump(p,o):json.dump(o,open(p,'w',encoding='utf-8'),ensure_ascii=False,separators=(',',':'))
+
+def safety(CAM,BUMP,out,date):
+    st=C.Counter()
+    rows=[]
+    for x in CAM:
+        st['원본']+=1
+        k=x['단속구분'].lstrip('0').replace('+0','+')
+        if k in('3','4'): st['주차·버스차로 제외']+=1;continue
+        a,b=num(x['위도']),num(x['경도'])
+        if a is None or b is None or not ok(a,b): st['좌표 오류']+=1;continue
+        rows.append(dict(id=x['무인교통단속카메라관리번호'],k=k,a=a,b=b,l=int(num(x['제한속도']) or 0),s=x['설치장소'],d=x['데이터기준일자'],p=x['단속구간위치구분'].lstrip('0'),m=num(x['과속단속구간길이']) or 0,z=x['보호구역구분'].lstrip('0'),t=x['도로종류'],n=x['도로노선명']))
+    # 같은 관리번호(문자+숫자)는 가장 최근 기록만
+    new={}
+    for r in rows:
+        if re.match(r'[A-Za-z]+\d',r['id']) and (r['id'] not in new or r['d']>new[r['id']]['d']): new[r['id']]=r
+    q=[r for r in rows if not re.match(r'[A-Za-z]+\d',r['id']) or new[r['id']] is r]; st['같은 번호 중복']=len(rows)-len(q)
+    # 서로 다른 장소가 한 좌표에 4곳 이상 = 대표 좌표
+    place=lambda s:re.sub(r'\(.*|\s|\d+(,\d+)*차로','',s)
+    g=C.defaultdict(set)
+    for r in q:g[(r['a'],r['b'])].add(place(r['s']))
+    q2=[r for r in q if len(g[(r['a'],r['b'])])<4]; st['대표 좌표']=len(q)-len(q2)
+    seen={};cams=[]
+    for r in q2:
+        if r['k']=='99' and r['p'] in('1','2'): kind=3 if r['p']=='1' else 4
+        elif r['k']=='99': kind=5
+        elif '+' in r['k']: kind=2
+        elif r['k']=='2': kind=1
+        else: kind=0
+        hw=1 if r['t'].startswith('고속') or '고속도로' in r['n'] or '고속도로' in r['s'] else 0
+        c=[round(r['a']*1e5),round(r['b']*1e5),kind,r['l'] if 20<=r['l']<=120 else 0,hw|(2 if r['z']=='2' else 4 if r['z']=='1' else 0)]
+        if tuple(c) in seen: st['완전 중복']+=1;continue
+        seen[tuple(c)]=1;m=r['m'];m=m if m>=100 else m*1000;cams.append(c+[round(m) if kind in(3,4) and 200<=m<=40000 else 0])
+    st['카메라 최종']=len(cams)
+    bp=[]
+    for x in BUMP:
+        st['방지턱 원본']+=1
+        a,b=num(x['WGS84위도']),num(x['WGS84경도'])
+        if a is None or b is None or not ok(a,b): st['방지턱 좌표 오류']+=1;continue
+        if len(x['WGS84위도'].split('.')[-1])<4 or len(x['WGS84경도'].split('.')[-1])<4: st['방지턱 좌표 부정확']+=1;continue
+        bp.append((round(a*1e5),round(b*1e5)))
+    c=C.Counter(bp);st['방지턱 대표 좌표']=sum(v for v in c.values() if v>=5)
+    bs=sorted(k for k,v in c.items() if v<5);st['방지턱 최종']=len(bs)
+    flat=[];pa=pb=0
+    for a,b in bs: flat+=[a-pa,b-pb];pa,pb=a,b
+    cams.sort();fc=[];pa=pb=0
+    sec={}
+    for i,c_ in enumerate(cams):
+        fc+=[c_[0]-pa,c_[1]-pb]+c_[2:5];pa,pb=c_[0],c_[1]
+        if c_[5]: sec[i]=c_[5]
+    assert len(cams)>5000 and len(bs)>20000,'자료가 너무 적습니다. 파일을 확인해 주세요'
+    dump(out+'/safety.json',dict(v=1,date=date,src='공공데이터포털: 전국무인교통단속카메라표준데이터, 행정안전부 과속방지턱정보',cams=fc,sec=sec,bumps=flat))
+    for k,v in st.items():print(' ',k,v)
+
+def road(GL,EV,out,date):
+    def col(s):
+        s=s.replace(' ','')
+        if '/' in s or not s:return ''
+        if s.startswith('분'):return 'p'
+        if s.startswith('연'):return 'l'
+        if s.startswith('녹'):return 'g'
+        if s.startswith('청'):return 'b'
+        if s.startswith('주황'):return 'o'
+        return ''
+    fac=lambda s:[x for x in (re.sub(r'(JCT|JC|IC|분기점|나들목|하이패스|영업소|\(.*?\)|\s)','',y) for y in s.split('/')) if len(x)>=2 and '휴게소' not in x and '쉼터' not in x]
+    line=lambda s:re.sub(r'(고속도로|\(.*?\)|제|\s)','',s).removesuffix('선')
+    out_=[];st=C.Counter()
+    for x in GL:
+        k=x['구분']
+        if not re.match('분기점|나들목',k):st['분기점·나들목 아님']+=1;continue
+        if re.search('진입|진출',x['방향']) :st['방향 없음']+=1;continue
+        a,b=col(x['색상 좌']),col(x['색상 우']);ta,tb=[re.sub(r'\s+',' ',x[n]).strip() for n in('노면문자 좌','노면문자 우')]
+        if not((a and ta) or (b and tb)):st['색이나 방면 글자 없음']+=1;continue
+        for f in fac(x['시설물 명칭']):out_.append('|'.join([line(x['노선명']),f,'J' if k.startswith('분기점') else 'I',a,b,ta.replace('|',''),tb.replace('|','')]))
+
+    gl='\n'.join(sorted(set(out_))).replace('\\','').replace('`','')
+    Q=C.OrderedDict()
+    for r in EV:
+        m=re.match(r'^(.+?)(?:\((.+)\))?$',r['시설명'].strip());n=int(r['충전기수'] or 0)
+        k=(m[1],m[2] or '',{'휴게소':'R','졸음쉼터':'S'}.get(r['시설구분'],'R'));q=Q.setdefault(k,[0,0]);q[0]+=n
+        if r['설치(운영)기관']=='테슬라':q[1]+=n
+    A='\n'.join(f'{a}|{b}|{k}|{q[0]}|{q[1] or ""}' for (a,b,k),q in Q.items() if q[0])
+
+    assert gl.count('\n')>300 and A.count('\n')>50,'자료가 너무 적습니다. 파일을 확인해 주세요'
+    dump(out+'/road.json',dict(v=1,date=date,src='한국도로공사: 노면색깔유도선 재도색 현황, 고속도로 휴게소 전기차 충전기 현황',gl=gl,ev=A));print('  유도선',gl.count('\n')+1,'휴게소·쉼터',A.count('\n')+1)
+
+# 표준노드링크 읽기: 선 좌표(경위도 1e-5도)와 속성
+import numpy as np,struct
+def load(d,tol=3.0):
+    from pyproj import Transformer
+    f=open(d+'/MOCT_LINK.dbf','rb');h=f.read(32);n,hl,rl=struct.unpack('<IHH',h[4:12]);F={};o=1
+    while 1:
+        q=f.read(32)
+        if q[0]==13:break
+        F[q[:11].split(b'\0')[0].decode()]=(o,q[16]);o+=q[16]
+    a=np.memmap(d+'/MOCT_LINK.dbf',np.uint8,'r',hl,(n,rl));col=lambda k:np.char.strip(np.ascontiguousarray(a[:,F[k][0]:F[k][0]+F[k][1]]).view('S%d'%F[k][1]).ravel())
+    spd=np.array([int(float(x or 0)) for x in col('MAX_SPD')]);rank=col('ROAD_RANK');use=col('ROAD_USE');name=col('ROAD_NAME');con=col('CONNECT');lan=np.array([min(15,int(float(x or 0))) for x in col('LANES')])
+    s=open(d+'/MOCT_LINK.shp','rb').read();ix=np.frombuffer(open(d+'/MOCT_LINK.shx','rb').read(),'>i4',offset=100).reshape(-1,2)
+    P=[];L=[]
+    for off,_ in ix:
+        b=int(off)*2+8;t,=struct.unpack_from('<i',s,b)
+        if t==0:P.append(np.zeros((0,2)));continue
+        np_,m=struct.unpack_from('<ii',s,b+36);P.append(np.frombuffer(s,'<f8',m*2,b+44+4*np_).reshape(-1,2))
+    def dp(p):
+        if len(p)<3:return p
+        k=np.zeros(len(p),bool);k[0]=k[-1]=True;st=[(0,len(p)-1)]
+        while st:
+            i,j=st.pop()
+            if j-i<2:continue
+            v=p[j]-p[i];l=np.hypot(*v);q=p[i+1:j]-p[i];d_=np.abs(q[:,0]*v[1]-q[:,1]*v[0])/l if l>0 else np.hypot(q[:,0],q[:,1]);m=int(d_.argmax())
+            if d_[m]>tol:k[i+1+m]=True;st+=[(i,i+1+m),(i+1+m,j)]
+        return p[k]
+    P=[dp(p) for p in P];c=np.concatenate(P);T=Transformer.from_crs('+proj=tmerc +lat_0=38 +lon_0=127 +k=1 +x_0=200000 +y_0=600000 +ellps=GRS80 +units=m','EPSG:4326',always_xy=True)
+    x,y=T.transform(c[:,0],c[:,1]);q=np.stack([np.round(x*1e5),np.round(y*1e5)],1).astype(np.int64);cut=np.cumsum([len(p) for p in P])[:-1]
+    return np.split(q,cut),spd,rank,use,name,con,lan
+
+CELL=5000   # 0.05도
+def speed(z,out,date):
+    import numpy as np
+    tmp=tempfile.mkdtemp()
+    with zipfile.ZipFile(z) as q:
+        for n in q.namelist():
+            if os.path.basename(n).startswith('MOCT_LINK.'):
+                with q.open(n) as a,open(tmp+'/'+os.path.basename(n),'wb') as b:shutil.copyfileobj(a,b)
+    P,spd,rank,use,name,con,lan=load(tmp);shutil.rmtree(tmp);T=C.defaultdict(list)
+    for i,p in enumerate(P):
+        if use[i]==b'1' or len(p)<2 or not 10<=spd[i]<=120:continue
+        for c in {(int(x)//CELL,int(y)//CELL) for x,y in p}:T[c].append(i)
+    d=out+'/spd';shutil.rmtree(d,ignore_errors=True);os.makedirs(d);tot=0
+    def vi(b,v):
+        while v>127:b.append(v&127|128);v>>=7
+        b.append(v)
+    zz=lambda v:v*2 if v>=0 else -v*2-1
+    for (cx,cy),L in T.items():
+        L.sort(key=lambda i:(int(P[i][0][1])//200,int(P[i][0][0])));N={b'':0};b=bytearray();x0,y0=cx*CELL,cy*CELL
+        for i in L:
+            n=name[i];n=b'' if n==b'-' else n;k=N.setdefault(n,len(N));p=P[i];b.append(int(spd[i])//10|(16 if rank[i] in(b'101',b'102') else 0)|(32 if con[i]!=b'0' else 0));b.append(int(lan[i]));vi(b,k);vi(b,len(p));x,y=x0,y0
+            for j,(u,v) in enumerate(p):
+                u,v=int(u),int(v);vi(b,zz(u-x));vi(b,zz(v-y));x,y=u,v
+                if j==0:x0,y0=u,v
+        h=bytearray(b'SP2');vi(h,len(N))
+        for n in N:
+            t=n.decode('cp949','replace').encode();vi(h,len(t));h+=t
+        vi(h,len(L));open(f'{d}/{cx}_{cy}.bin','wb').write(h+b);tot+=len(h)+len(b)
+    dump(d+'/index.json',dict(v=2,date=date,src='국토교통부 표준노드링크',cell=CELL,n=len(P),t=sorted(f'{a}_{b}' for a,b in T)));print('  도로 구간',len(P),'칸',len(T),'크기 %.1fMB'%(tot/1e6))
+
+if __name__=='__main__':
+    a=argparse.ArgumentParser();a.add_argument('--src',required=True);a.add_argument('--out',required=True);a.add_argument('--csv',action='store_true');a.add_argument('--node',action='store_true');a.add_argument('--date',default=__import__('datetime').date.today().isoformat());a=a.parse_args();F=find(a.src);print('찾은 파일',{k:os.path.basename(v) for k,v in F.items()});al=not(a.csv or a.node)
+    if a.csv or al:
+        if 'cam' in F and 'bump' in F:safety(rd(F['cam']),rd(F['bump']),a.out,a.date)
+        else:print('단속카메라 또는 과속방지턱 CSV가 없어 safety.json은 그대로 둡니다')
+        if 'line' in F and 'ev' in F:road(rd(F['line']),rd(F['ev']),a.out,a.date)
+        else:print('유도선 또는 휴게소 충전기 CSV가 없어 road.json은 그대로 둡니다')
+    if a.node or al:
+        if 'node' in F:speed(F['node'],a.out,a.date)
+        else:print('표준노드링크 zip이 없어 spd는 그대로 둡니다')
