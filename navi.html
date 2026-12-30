@@ -511,7 +511,7 @@ body.sh #top.hz{width:376px;padding:3px 10px 3px 2px}body.sh #top #haz{flex-dire
 
 <script>
 'use strict';
-const VER=70;
+const VER=71;
 const $=id=>document.getElementById(id);
 let fix=null,nav=null,pv=null;
 // 오류 기록: 키와 주소는 지우고 짧게 남긴다 (위치 상태 화면에서 확인)
@@ -1269,7 +1269,7 @@ function diagRows(){const g=st.gaps.slice().sort((a,b)=>a-b),a=st.acc,koV=voices
  const sec=v=>(v/1000).toFixed(1)+'초';
  return[['위치 수신',st.n+'회'],['측정 시간',st.t0?Math.round((st.last-st.t0)/1000)+'초':'없음'],['갱신 간격 (평균)',g.length?sec(avg(g)):'없음'],['갱신 간격 (최대)',g.length?sec(g[g.length-1]):'없음'],
  ['오차 (평균)',a.length?Math.round(avg(a))+'m':'없음'],['오차 (최대)',a.length?Math.round(Math.max(...a))+'m':'없음'],['위치 튐',st.jump+'회'],['속도 제공',st.n?Math.round(st.spd/st.n*100)+'%':'없음'],['방향 제공',st.n?Math.round(st.head/st.n*100)+'%':'없음'],
- ['한국어 음성',koV?'있음':'없음 (알림음 사용)'],['지도 표시',mapReady?'가능':'불가'],['안내 지도',vBad?'카카오맵 ('+vBad+')':vec()?'회전 지도':store.get('navMap','vec')==='vec'?'회전 지도 준비 안 됨 (카카오맵 사용)':'카카오맵'],['안내 상태',nav?`${nav.sim?'모의주행':'안내'} ${Math.round(nav.al)}m / 화면 ${Math.round(nav.show)}m / 따라가기 ${follow?'켜짐':'꺼짐'}`:'없음'],['오류 기록',errN+'회: '+errLog],['단속 자료',hazState],['경로의 충전소',nav?(nav.rt.evN==null?'찾는 중이거나 고속도로 없음':nav.rt.evN+'곳'):'안내 중 아님'],['최근 소리',sndLog],['무음 무시 설정',navigator.audioSession?navigator.audioSession.type:'지원 안 함'],['버전',VER+' (첫 화면 내 위치 아이콘 작게)'],['화면 크기',innerWidth+' x '+innerHeight],['오류',geoErr||'없음'],['브라우저',navigator.userAgent]]}
+ ['한국어 음성',koV?'있음':'없음 (알림음 사용)'],['지도 표시',mapReady?'가능':'불가'],['안내 지도',vBad?'카카오맵 ('+vBad+')':vec()?'회전 지도':store.get('navMap','vec')==='vec'?'회전 지도 준비 안 됨 (카카오맵 사용)':'카카오맵'],['안내 상태',nav?`${nav.sim?'모의주행':'안내'} ${Math.round(nav.al)}m / 화면 ${Math.round(nav.show)}m / 따라가기 ${follow?'켜짐':'꺼짐'}`:'없음'],['오류 기록',errN+'회: '+errLog],['단속 자료',hazState],['경로의 충전소',nav?(nav.rt.evN==null?'찾는 중이거나 고속도로 없음':nav.rt.evN+'곳'):'안내 중 아님'],['최근 소리',sndLog],['무음 무시 설정',navigator.audioSession?navigator.audioSession.type:'지원 안 함'],['버전',VER+' (첫 터치 때 나던 띵 소리 없앰)'],['화면 크기',innerWidth+' x '+innerHeight],['오류',geoErr||'없음'],['브라우저',navigator.userAgent]]}
 function drawDiag(){const l=$('diagList');l.textContent='';for(const[k,v]of diagRows()){const a=document.createElement('dt'),b=document.createElement('dd');a.textContent=k;b.textContent=v;l.append(a,b)}}
 
 /* ---------- 소리 ---------- */
@@ -1286,13 +1286,13 @@ function tune(ns){const r=16000,tot=Math.round(ns.reduce((s,n)=>s+n[1]+n[2],0)*r
  let o=0;for(const[f,l,g,soft]of ns){const L=l*r;for(let i=0;i<L;i++){const t=i/r,e=Math.min(1,t/.008,(l-t)/.03)*(soft?Math.exp(-t*4.5):1);v.setInt16(44+(o+i)*2,(Math.sin(2*Math.PI*f*t)*.8+Math.sin(4*Math.PI*f*t)*.2)*e*27000,true)}o+=Math.round((l+g)*r)}
  let q='';for(let i=0;i<b.length;i+=8192)q+=String.fromCharCode.apply(null,b.subarray(i,i+8192));return'data:audio/wav;base64,'+btoa(q)}
 const FX={warn:tune([[1250,.13,.05],[1250,.13,.05],[1250,.13,.02]]),pass:tune([[1047,.18,.02,1],[1568,.55,0,1]])},fx={};
-function playFx(k){if(store.get('voice','on')==='off')return;session();const p=fx[k]||(fx[k]=new Audio(FX[k]));try{p.muted=false;p.currentTime=0;const r=p.play();if(r)r.catch(()=>{})}catch(e){}}
+function playFx(k){if(store.get('voice','on')==='off')return;session();const p=fx[k]||(fx[k]=new Audio());try{p.muted=false;if(p.fxK!==k){p.fxK=k;p.src=FX[k]}else p.currentTime=0;const r=p.play();if(r)r.catch(()=>{})}catch(e){}}
 let warnOn=false;setInterval(()=>{if(warnOn&&nav&&store.get('warnS','on')==='on')playFx('warn')},900);
 const wavs={};const wavOf=n=>wavs[n]||(wavs[n]=wav(n));
 function session(){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}}
 function getPlayer(){if(!player){player=new Audio();player.setAttribute('playsinline','');player.preload='auto'}return player}
 // 첫 터치에서 재생기만 미리 허용받는다. 음성은 여기서 건드리지 않는다(실제 안내 음성을 밀어낼 수 있음)
-function unlock(){session();if(unlocked)return;const p=getPlayer();p.src=wavOf(0);const r=p.play();if(r)r.then(()=>unlocked=true,()=>{});for(const k in FX){const a=fx[k]||(fx[k]=new Audio(FX[k]));a.muted=true;const q=a.play();if(q)q.then(()=>{if(a.muted){a.pause();a.currentTime=0;a.muted=false}},()=>{})}}
+function unlock(){session();if(unlocked)return;const p=getPlayer();p.src=wavOf(0);const r=p.play();if(r)r.then(()=>unlocked=true,()=>{});for(const k in FX){if(fx[k]&&fx[k].fxK)continue;const a=fx[k]||(fx[k]=new Audio());a.src=wavOf(0);const q=a.play();if(q)q.catch(()=>{})}}
 document.addEventListener('click',unlock,{capture:true});
 function beep(n=1,why=''){session();const p=getPlayer();p.src=wavOf(n);p.volume=1;const r=p.play();if(r)r.then(()=>{unlocked=true;sndLog=why+'알림음 재생'},e=>{sndLog=why+'알림음 막힘: '+e.name})}
 // 자연스러운 음성(프리미엄·향상·신경망)이 있으면 먼저 쓴다
