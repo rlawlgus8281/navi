@@ -400,6 +400,19 @@ body.sh.jxo #signMain{min-height:200px}body.sh #jxW,body.sh #jxW.lg{height:200px
 body.sh #jxW,body.sh #jxW.lg{width:184px}body.sh.jxo #sign,body.sh.jxo #sign.big{width:calc(var(--cw) - 192px)}
 @media (max-height:374px){body.sh #jxW,body.sh #jxW.lg{width:146px}body.sh.jxo #sign,body.sh.jxo #sign.big{width:calc(var(--cw) - 154px)}}
 @media (max-width:760px){body.sh.jxo #dist{font-size:28px!important}}
+/* 테슬라처럼 큰 가로 화면: 안내 중 왼쪽 계기판·안내판·상세 그림을 크게 */
+@media (min-width:1000px) and (min-height:680px){body{--tw:min(500px,44vw)}
+body #top,body #top.hz,body.nav #bar{width:var(--tw)}body #top.hz{padding:11px 16px 11px 6px}
+body #top #speed b,body #top.hz #speed b{font-size:72px!important}body #top.hz.d3 #speed b{font-size:62px!important}body #top #speed small{font-size:16px}
+body #top #hazLim{width:66px;height:66px;border-width:8px;font-size:29px}body #top.l3 #hazLim{font-size:24px}body #top #hazLim.bump{width:68px;height:62px;border:0}
+body #top #hazD{font-size:20px}body #top #hazT,body #top #haz.over #hazT{font-size:16.5px}
+body #top.hz #tpL svg{width:40px;height:auto}body #top.hz #tpP{font-size:32px}body #top.hz #tpK{font-size:19px}body #top.hz #tpA{font-size:18px}body #top.hz #tpA b{font-size:21px}
+body #sign,body #sign.big{max-width:var(--tw)}body #signMain{padding:13px 20px 13px 15px;gap:16px}
+body #dist,body #sign.near #dist{font-size:56px}body #what,body #sign.near #what{font-size:27px}body #toT{font-size:20px}
+body #arrow,body #sign.near #arrow{width:80px;height:80px}body #arrow.ro,body #sign.near #arrow.ro,body #arrow.uo,body #sign.near #arrow.uo{width:102px;height:102px}
+body #then{font-size:25px}body #then svg{width:34px;height:34px}body #then small{font-size:17px}
+body #jxW{width:min(340px,calc(100vh - 400px))}body #jxW.lg{width:min(420px,40vw,calc(100vh - 360px))}body #jxT,body #jxW.lg #jxT{font-size:18px}body #jxT .gl{font-size:16px}
+}
 </style>
 </head>
 <body>
@@ -561,7 +574,7 @@ body.sh #jxW,body.sh #jxW.lg{width:184px}body.sh.jxo #sign,body.sh.jxo #sign.big
 
 <script>
 'use strict';
-const VER=80;
+const VER=81;
 const $=id=>document.getElementById(id);
 let fix=null,nav=null,pv=null;
 // 오류 기록: 키와 주소는 지우고 짧게 남긴다 (위치 상태 화면에서 확인)
@@ -738,7 +751,7 @@ function loadMap(){const key=store.get('js','');if(!key){mapMsg('지도를 보�
  s.onload=()=>{if(!window.kakao||!kakao.maps){clearTimeout(to);fail();return}kakao.maps.load(()=>{clearTimeout(to);try{sizeMap();K=new kakao.maps.Map($('map'),{center:LL(fix?fix.p:store.get('last',[128.6811,35.2279])),level:4});mapReady=true;mapMsg('');bindMap();layout();drawRoute();if(pv)fitRoutes();else recenter()}catch(e){fail()}})};
  document.head.append(s)}
 // 안내 중에는 지도를 돌려도 모서리가 비지 않게 화면보다 큰 정사각형으로 만든다
-let aX=0;function anchor(){const w=innerWidth,q=innerHeight;if(aX&&nav&&document.body.classList.contains('sh'))return{x:aX,y:q*(northUp?.6:.72)};const s=isWide()?Math.min(400,w*.42):0;return{x:s+(w-s)/2,y:q*(northUp?.6:.72)}}
+let aX=0;function anchor(){const w=innerWidth,q=innerHeight;if(aX&&nav&&document.body.classList.contains('sh'))return{x:aX,y:q*(northUp?.6:.72)};const s=isWide()?nav&&w>=1000&&q>=680?Math.min(500,w*.44):Math.min(400,w*.42):0;return{x:s+(w-s)/2,y:q*(northUp?.6:.72)}}
 function sizeMap(){const m=$('map');if(nav&&!vec()){const a=anchor(),r=Math.max(Math.hypot(a.x,a.y),Math.hypot(innerWidth-a.x,a.y),Math.hypot(a.x,innerHeight-a.y),Math.hypot(innerWidth-a.x,innerHeight-a.y));D=Math.ceil(r+150)*2;m.style.width=m.style.height=D+'px'}else{D=0;const k=pv&&!nav?PK:1;m.style.width=innerWidth/k+'px';m.style.height=innerHeight/k+'px';m.style.transformOrigin=k<1?'0 0':'';m.style.transform=k<1?'scale('+k+')':'none';m.style.setProperty('--pk',1/k);m.style.setProperty('--r','0deg')}}
 function layout(){const v=!!nav&&vec();$('vmap').style.visibility=v?'visible':'hidden';$('map').style.visibility=v?'hidden':'visible';if(v)V.resize();sizeMap();kref=null;$('copy').hidden=!nav||v;if(!mapReady)return;const c=K.getCenter();K.relayout();K.setCenter(c);const lock=!!nav&&follow;K.setDraggable(!lock);K.setZoomable(!lock)}
 addEventListener('resize',()=>{layout();if(pv)fitRoutes()});
@@ -1155,8 +1168,8 @@ $('tpB').onclick=()=>{if(!nav)return;const v=$('tpR').hidden;if(v)$('tpR').value
 $('tpR').oninput=()=>{const n=nav;if(!n)return;const p=+$('tpR').value;store.set('bat',{p,t:Date.now()});Object.assign(n,{bp:p,b0:p,bU:0,bR:n.rt,bA:n.al});batNav(n);topK='';topBar();tpEd(true)};
 function place(){place_();const z=$('zoom'),x=$('jxW');z.classList.remove('off');if(!x.hidden){const a=x.getBoundingClientRect();for(const e of[z,$('pkB'),$('evB'),$('ovw')]){e.classList.remove('off');const b=e.getBoundingClientRect();e.classList.toggle('off',b.width>0&&b.left<a.right+4&&b.top<a.bottom+4&&b.bottom>a.top)}}else for(const e of[z,$('pkB'),$('evB'),$('ovw')])e.classList.remove('off')}
 function place_(){topBar();const s=$('sign'),l=$('left'),x=$('jxW'),w=isWide(),on=!x.hidden,lg=x.classList.contains('lg'),y=s.offsetTop+s.offsetHeight+10,x0=s.offsetLeft;
- const sh=w&&innerHeight<480;document.body.classList.toggle('sh',sh);document.body.classList.toggle('jxo',on);l.classList.toggle('row',sh||(on&&lg&&!w));if(sh){const br=$('bar').getBoundingClientRect(),sr=$('zoom').getBoundingClientRect(),dc=$('dirC');aX=br.width?Math.round((br.right+(sr.width?sr.left:innerWidth-70))/2):0;if(on){x.style.top=s.offsetTop+'px';x.style.left=x0+s.offsetWidth+8+'px'}const y2=s.offsetTop+s.offsetHeight+8;l.style.left='';l.style.top=y2+'px';dc.style.top=y2+'px';document.body.classList.toggle('nod',on||$('top').hidden||y2+62>br.top-4);return}aX=0;$('dirC').style.top='';document.body.classList.remove('nod');
- if(on){x.style.top=y+'px';x.style.left=(lg||!w||!l.offsetWidth||!l.offsetHeight?x0:x0+l.offsetWidth+10)+'px'}
+ const sh=w&&innerHeight<480;document.body.classList.toggle('sh',sh);document.body.classList.toggle('jxo',on);l.classList.toggle('row',sh||(on&&lg&&!w));if(sh){x.style.width='';const br=$('bar').getBoundingClientRect(),sr=$('zoom').getBoundingClientRect(),dc=$('dirC');aX=br.width?Math.round((br.right+(sr.width?sr.left:innerWidth-70))/2):0;if(on){x.style.top=s.offsetTop+'px';x.style.left=x0+s.offsetWidth+8+'px'}const y2=s.offsetTop+s.offsetHeight+8;l.style.left='';l.style.top=y2+'px';dc.style.top=y2+'px';document.body.classList.toggle('nod',on||$('top').hidden||y2+62>br.top-4);return}aX=0;$('dirC').style.top='';document.body.classList.remove('nod');
+ if(on){x.style.top=y+'px';x.style.left=(lg||!w||!l.offsetWidth||!l.offsetHeight?x0:x0+l.offsetWidth+10)+'px';x.style.width='';if(w){const o=$('bar').getBoundingClientRect().top-10-y-x.offsetHeight;if(o<0&&o>-400)x.style.width=Math.max(170,x.offsetWidth+o*1.15)+'px'}}
  l.style.left=on&&lg&&w?x0+x.offsetWidth+10+'px':'';l.style.top=(on&&!w?y+x.offsetHeight+8:y)+'px'}
 const jxBig=v=>{const e=$('jxW');if(v!=null)store.set('jxBig',v);const g=store.get('jxBig',0);e.classList.toggle('lg',!!g);$('jxP').setAttribute('d',g?'M20 4 14 10M14 5v5h5M4 20l6-6M10 19v-5H5':'M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7');jxKey=''};
 function jxTap(){jxBig(store.get('jxBig',0)?0:1);if(nav&&fix)guide(fix)}
@@ -1330,7 +1343,7 @@ function diagRows(){const g=st.gaps.slice().sort((a,b)=>a-b),a=st.acc,koV=voices
  const sec=v=>(v/1000).toFixed(1)+'초';
  return[['위치 수신',st.n+'회'],['측정 시간',st.t0?Math.round((st.last-st.t0)/1000)+'초':'없음'],['갱신 간격 (평균)',g.length?sec(avg(g)):'없음'],['갱신 간격 (최대)',g.length?sec(g[g.length-1]):'없음'],
  ['오차 (평균)',a.length?Math.round(avg(a))+'m':'없음'],['오차 (최대)',a.length?Math.round(Math.max(...a))+'m':'없음'],['위치 튐',st.jump+'회'],['속도 제공',st.n?Math.round(st.spd/st.n*100)+'%':'없음'],['방향 제공',st.n?Math.round(st.head/st.n*100)+'%':'없음'],
- ['한국어 음성',koV?'있음':'없음 (알림음 사용)'],['지도 표시',mapReady?'가능':'불가'],['안내 지도',vBad?'카카오맵 ('+vBad+')':vec()?'회전 지도':store.get('navMap','vec')==='vec'?'회전 지도 준비 안 됨 (카카오맵 사용)':'카카오맵'],['안내 상태',nav?`${nav.sim?'모의주행':'안내'} ${Math.round(nav.al)}m / 화면 ${Math.round(nav.show)}m / 따라가기 ${follow?'켜짐':'꺼짐'}`:'없음'],['오류 기록',errN+'회: '+errLog],['단속 자료',hazState],['경로의 충전소',nav?(nav.rt.evN==null?'찾는 중이거나 고속도로 없음':nav.rt.evN+'곳'):'안내 중 아님'],['최근 소리',sndLog],['무음 무시 설정',navigator.audioSession?navigator.audioSession.type:'지원 안 함'],['버전',VER+' (상세 그림 왼쪽으로, 어느 화면에서나 같은 그림)'],['화면 크기',innerWidth+' x '+innerHeight],['오류',geoErr||'없음'],['브라우저',navigator.userAgent]]}
+ ['한국어 음성',koV?'있음':'없음 (알림음 사용)'],['지도 표시',mapReady?'가능':'불가'],['안내 지도',vBad?'카카오맵 ('+vBad+')':vec()?'회전 지도':store.get('navMap','vec')==='vec'?'회전 지도 준비 안 됨 (카카오맵 사용)':'카카오맵'],['안내 상태',nav?`${nav.sim?'모의주행':'안내'} ${Math.round(nav.al)}m / 화면 ${Math.round(nav.show)}m / 따라가기 ${follow?'켜짐':'꺼짐'}`:'없음'],['오류 기록',errN+'회: '+errLog],['단속 자료',hazState],['경로의 충전소',nav?(nav.rt.evN==null?'찾는 중이거나 고속도로 없음':nav.rt.evN+'곳'):'안내 중 아님'],['최근 소리',sndLog],['무음 무시 설정',navigator.audioSession?navigator.audioSession.type:'지원 안 함'],['버전',VER+' (테슬라 화면의 왼쪽 안내를 더 크게)'],['화면 크기',innerWidth+' x '+innerHeight],['오류',geoErr||'없음'],['브라우저',navigator.userAgent]]}
 function drawDiag(){const l=$('diagList');l.textContent='';for(const[k,v]of diagRows()){const a=document.createElement('dt'),b=document.createElement('dd');a.textContent=k;b.textContent=v;l.append(a,b)}}
 
 /* ---------- 소리 ---------- */
