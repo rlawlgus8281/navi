@@ -318,6 +318,29 @@ body #top #hazLim{width:50px;height:50px;border-width:6px;font-size:22px}body #t
 @media (max-width:375px){body #top #hazLim{width:43px;height:43px;border-width:5px;font-size:19px}body #top #hazLim.bump{width:47px;height:43px}body #top #hazD{font-size:14px}body #top #hazT,body #top #haz.over #hazT{font-size:12px}#top.hz #tpP{font-size:22px}#top.hz #tpK{font-size:13px}#top.hz #tpB{padding-left:9px}#top.hz{padding-right:8px}#top.hz #tpL{gap:4px}#top.hz #tpL svg{width:25px}}
 @media (min-width:900px),(orientation:landscape) and (min-width:640px){#top.hz{width:max(352px,min(400px,42vw))}}
 body.sh #top.hz{width:376px;padding:3px 10px 3px 2px}body.sh #top #haz{flex-direction:row;gap:7px;justify-content:center}body.sh #top #haz>div:last-child{flex-direction:column;gap:0;align-items:flex-start}body.sh #top #hazLim{width:36px;height:36px;border-width:4px;font-size:16px}body.sh #top #hazLim.bump{width:36px;height:33px}body.sh #top #hazT,body.sh #top #haz.over #hazT{font-size:11.5px}body.sh #top.hz #tpP{font-size:22px}body.sh #top.hz #tpK{font-size:14px;width:auto;margin-left:auto}body.sh #top.hz #tpL{flex-wrap:nowrap}body.sh #top.hz #tpS{flex-basis:27%}body.sh #top.hz #tpH{flex-basis:29%}body.sh #top.hz #tpK{font-size:13px}
+/* ===== 첫 화면과 경로 화면 ===== */
+#vmap[style*=hidden] .maplibregl-control-container{display:none}
+#home svg,#preview svg{width:24px;height:24px;flex:none}
+#openSearch{display:flex;align-items:center;gap:11px;color:var(--ink)}#openSearch svg{color:var(--accent)}
+#openSet{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;color:var(--ink)}#openSet small{font-size:12px;font-weight:700}
+#favs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:64px;font-size:15px;border:0;background:var(--bg)}#favs svg{color:var(--accent)}#favs #evH svg{color:#17a34a}
+#fav2 button{min-height:46px;font-size:16px}#fav2.none .add{flex:1;max-width:none;position:static;min-height:44px;font-size:15px;text-align:center}
+#rec:empty{display:none}#rec{margin-top:6px;border-top:1px solid var(--line);padding-top:2px}
+#rec button{display:flex;align-items:center;gap:11px;width:100%;min-height:52px;padding:5px 6px;text-align:left;border-radius:10px}#rec button+button{border-top:1px solid var(--line);border-radius:0}#rec svg{color:var(--sub);width:21px;height:21px}
+#rec span{min-width:0;flex:1}#rec b,#rec small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#rec b{font-size:17px}#rec small{font-size:13px;color:var(--sub);margin-top:1px}#rec small:empty{display:none}
+@media (max-height:560px){#rec{display:none}#favs button{flex-direction:row;gap:6px;min-height:46px!important;font-size:15px}#favs svg,#openSet svg{width:20px;height:20px}#openSet small{display:none}}
+#pvH{display:flex;gap:4px;align-items:flex-start;margin:-4px -6px 10px 0}#pvH>div{flex:1;min-width:0}#pvH h3{margin:5px 0 0!important;font-size:20px;line-height:1.25;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}#pvA{margin:2px 0 0;font-size:14px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#pvA:empty{display:none}
+#pvH button{width:46px;height:46px;flex:none;display:grid;place-items:center;border-radius:12px;color:var(--ink)}#oFav[aria-pressed=true]{color:#f0a500}#oFav[aria-pressed=true] path{fill:currentColor}
+#prio,#opts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 0 6px;padding:0;overflow:visible}#prio button,#opts button{padding:0 2px;font-size:15px;white-space:nowrap;min-height:44px}
+#prio{gap:0;background:var(--bg);border-radius:12px;padding:3px}#prio button{border:0;border-radius:10px;min-height:40px;background:none;color:var(--sub)}#prio button[aria-pressed=true]{background:var(--card);color:var(--accent);box-shadow:0 1px 4px rgba(0,0,0,.18)}
+#opts{margin-bottom:10px}
+#routes .route{display:grid;grid-template-columns:auto 1fr;align-items:baseline;gap:2px 10px}#routes .route b{font-size:23px}#routes .route em{font-style:normal;font-weight:700;font-size:15px;white-space:nowrap}#routes .route small{grid-column:1/-1;margin:0;font-size:14px;line-height:1.35}
+#routes:not(.one) .route{flex:1 0 168px;grid-template-columns:1fr}#routes:not(.one) .route em{font-size:14px}
+#routes.one .route{padding:11px 14px}#routes.one .route b{font-size:28px}#routes.one .route em{font-size:18px;text-align:right}
+#batR{margin-top:8px;padding:4px 12px 0;background:var(--bg);border-radius:12px 12px 0 0}#batN{padding:0 12px 8px;background:var(--bg);border-radius:0 0 12px 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#batN.w{white-space:normal}#batI{height:34px;margin:0}
+#batR label{margin:0}#batR label,#batO{line-height:34px}#routes small{word-break:keep-all}@media (max-height:700px) and (orientation:portrait){#preview{max-height:calc(100% - 128px - var(--t));padding-top:12px}#pvB .main{min-height:50px!important}#pvB .btn{min-height:40px}#pvH{margin-bottom:6px}}
+#pvB{margin-top:8px}#pvB .btn{min-height:44px;font-size:15px}#pvB .main{min-height:56px;font-size:20px}
+@media (max-height:480px) and (orientation:landscape){#pvH{margin:-6px -8px 2px 0}#pvH h3{font-size:17px;margin:4px 0 0!important;-webkit-line-clamp:1}#pvA{display:none}#pvH button{height:38px}#prio,#opts{margin:0 0 5px;padding:0}#prio{padding:2px}#prio button{min-height:32px}#opts button{min-height:36px;font-size:14px}#routes .route b,#routes.one .route b{font-size:20px}#routes.one .route em{font-size:16px}#routes .route,#routes.one .route{padding:5px 12px}#routes .route small{font-size:13px}#batR{margin-top:4px;padding-top:0}#batI{height:28px}#batN{padding-bottom:4px}#pvB{margin-top:4px}#pvB .main{min-height:44px;font-size:17px}}
 </style>
 </head>
 <body>
@@ -329,9 +352,10 @@ body.sh #top.hz{width:376px;padding:3px 10px 3px 2px}body.sh #top #haz{flex-dire
 <div id="flash" hidden aria-hidden="true"><i></i></div>
 
 <section id="home" class="panel">
-  <div id="homeRow"><button id="openSearch">어디로 갈까요?</button><button id="openSet">설정</button></div>
-  <div id="favs"><button data-fav="home">집</button><button data-fav="work">회사</button><button id="evH">충전소</button><button id="pkH">주차장</button></div>
+  <div id="homeRow"><button id="openSearch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><span>어디로 갈까요?</span></button><button id="openSet" aria-label="설정"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg><small>설정</small></button></div>
+  <div id="favs"><button data-fav="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11.5 12 5l8 6.5M6 10.5V19h12v-8.5"/></svg><span>집</span></button><button data-fav="work"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="8" width="17" height="11.5" rx="2"/><path d="M9 8V5.5h6V8M3.5 13h17"/></svg><span>회사</span></button><button id="evH"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 2 5 13.5h6L10 22l9-12h-6.2Z" fill="currentColor"/></svg><span>충전소</span></button><button id="pkH"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 20V5h5.4a4.7 4.7 0 0 1 0 9.4H8"/></svg><span>주차장</span></button></div>
   <div id="fav2" aria-label="자주 가는 장소"></div>
+  <div id="rec" aria-label="최근 목적지"></div>
   <div id="resume" hidden><button id="resGo"></button><button id="resX" aria-label="이어가기 지우기">지우기</button></div>
 </section>
 
@@ -367,12 +391,12 @@ body.sh #top.hz{width:376px;padding:3px 10px 3px 2px}body.sh #top #haz{flex-dire
 </div></section>
 
 <section id="preview" class="panel" hidden>
-  <h3 id="pvName"></h3>
+  <div id="pvH"><div><h3 id="pvName"></h3><p id="pvA"></p></div><button id="oFav" aria-label="즐겨찾기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 4 2.5 5.1 5.6.8-4 4 .9 5.6-5-2.7-5 2.7.9-5.6-4-4 5.6-.8Z"/></svg></button><button id="pvClose" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
   <div class="chips" id="prio"><button data-p="RECOMMEND">추천</button><button data-p="TIME">최단시간</button><button data-p="DISTANCE">최단거리</button><button data-p="BIG">큰길우선</button></div>
-  <div class="chips" id="opts"><button id="oToll">유료도로 제외</button><button id="oHi">하이패스</button><button id="oVia">경유지 추가</button><button id="oPark">근처 주차장</button><button id="oFav">즐겨찾기 추가</button></div>
+  <div class="chips" id="opts"><button id="oToll">유료 제외</button><button id="oHi">하이패스</button><button id="oVia">+ 경유지</button><button id="oPark">주차장</button></div>
   <div id="routes"></div><p id="pvNote" class="note" hidden></p>
-  <div id="batR"><label for="batI">지금 배터리 <b id="batP"></b></label><input id="batI" type="range" min="1" max="100" step="1" aria-label="지금 배터리 퍼센트"><span id="batO"></span></div><p id="batN"></p>
-  <div id="pvB"><button id="go" class="btn main">안내 시작</button><button id="sim" class="btn">모의주행</button><button id="kakao" class="btn">카카오내비</button><button id="pvClose" class="btn">닫기</button></div>
+  <div id="batR"><label for="batI">지금 <b id="batP"></b></label><input id="batI" type="range" min="1" max="100" step="1" aria-label="지금 배터리 퍼센트"><span id="batO"></span></div><p id="batN"></p>
+  <div id="pvB"><button id="go" class="btn main">안내 시작</button><button id="sim" class="btn">모의주행</button><button id="kakao" class="btn">카카오내비로 열기</button></div>
 </section>
 
 <div id="side">
@@ -486,7 +510,7 @@ body.sh #top.hz{width:376px;padding:3px 10px 3px 2px}body.sh #top #haz{flex-dire
 
 <script>
 'use strict';
-const VER=65;
+const VER=66;
 const $=id=>document.getElementById(id);
 let fix=null,nav=null,pv=null;
 // 오류 기록: 키와 주소는 지우고 짧게 남긴다 (위치 상태 화면에서 확인)
@@ -697,7 +721,7 @@ spdK=k=>k<15?1.35:Math.max(1,(65+.0088*k*k)/126),batRate=v=>{const my=batMy();if
 // 경로의 a~b 구간에서 쓰는 퍼센트
 function batUse(rt,a,b){if(!rt.bu){const U=rt.bu=[0];const tt=rt.time[rt.time.length-1]||1,f=tt?Math.max(.5,rt.dur/tt):1;for(let i=1;i<rt.pts.length;i++){const d=rt.cum[i]-rt.cum[i-1],t=(rt.time[i]-rt.time[i-1])*f;U.push(U[i-1]+d*batRate(t>0?Math.min(33,d/t):14))}}const g=s=>{s=Math.max(0,Math.min(rt.len,s));const i=idxAt(rt,s),L=rt.cum[i+1]-rt.cum[i];return rt.bu[i]+(L?(s-rt.cum[i])/L:0)*(rt.bu[i+1]-rt.bu[i])};return g(b)-g(a)}
 const batNow=()=>{const b=store.get('bat',null);return b&&Date.now()-b.t<14*864e5?b:null},batTxt=p=>p<1?'부족할 수 있음':`약 ${Math.round(p)}%`,batOn=()=>store.get('batS','on')==='on';
-function batDraw(){$('batR').hidden=$('batN').hidden=!batOn();if(!pv||!batOn())return;const b=batNow(),I=$('batI'),o=$('batO');if(document.activeElement!==I||!b)I.value=b?Math.round(b.p):60;$('batP').textContent=b?Math.round(b.p)+'%':'';if(!b){o.className='';const u=batUse(pv.routes[pv.sel],0,pv.routes[pv.sel].len);o.textContent=useTxt(u);$('batN').textContent=SY.key?(batErr||'시트에서 배터리를 읽는 중입니다')+'. 막대로 직접 맞춰도 됩니다':'막대로 지금 배터리를 맞추세요. 여기를 눌러 기기 연결을 하면 시트에서 자동으로 읽습니다';return}const r=pv.routes[pv.sel],e=b.p-batUse(r,0,r.len),h=(Date.now()-b.t)/36e5;o.className=e<15?'low':'';o.textContent='도착 '+batTxt(e);$('batP').textContent=Math.round(b.p)+'%';const my=batMy();$('batN').textContent=[(b.src||(b.est?'지난 주행에서 계산':'직접 맞춤'))+' '+ago(b.t),my?`내 주행 ${my.n}번 평균으로 계산`:'인증 주행거리로 계산',h>20?'그 뒤 바뀌었으면 막대로 맞추세요':''].filter(Boolean).join(' · ')}
+function batDraw(){$('batR').hidden=$('batN').hidden=!batOn();$('batN').classList.toggle('w',!batNow());if(!pv||!batOn())return;const b=batNow(),I=$('batI'),o=$('batO');if(document.activeElement!==I||!b)I.value=b?Math.round(b.p):60;$('batP').textContent=b?Math.round(b.p)+'%':'';if(!b){o.className='';const u=batUse(pv.routes[pv.sel],0,pv.routes[pv.sel].len);o.textContent=useTxt(u);$('batN').textContent=SY.key?(batErr||'시트에서 배터리를 읽는 중입니다')+'. 막대로 직접 맞춰도 됩니다':'막대로 지금 배터리를 맞추세요. 여기를 눌러 기기 연결을 하면 시트에서 자동으로 읽습니다';return}const r=pv.routes[pv.sel],e=b.p-batUse(r,0,r.len),h=(Date.now()-b.t)/36e5;o.className=e<15?'low':'';o.textContent='도착 '+batTxt(e);$('batP').textContent=Math.round(b.p)+'%';const my=batMy();$('batN').textContent=[(b.src||(b.est?'지난 주행에서 계산':'직접 맞춤'))+' '+ago(b.t),my?`내 주행 ${my.n}번 평균`:'인증 주행거리 기준',h>20?'막대로 고칠 수 있음':''].filter(Boolean).join(' · ')}
 $('batI').oninput=()=>{const p=+$('batI').value;store.set('bat',{p,t:Date.now()});for(const r of pv?pv.routes:[])r.bu=null;batDraw()};
 // 직전 주행의 예상과 실제 입력값을 비교해 보정한다(12% 넘게 쓴 주행만, 도착 1시간 안에 넣은 값만)
 $('batI').onchange=()=>{const l=store.get('batT',null),p=+$('batI').value;if(l&&!batMy()&&Date.now()-l.t<36e5&&l.use>=12&&p<l.p0){const r=Math.max(.6,Math.min(1.7,(l.p0-p)/l.use)),k=store.get('batk',1);store.set('batk',+Math.max(.6,Math.min(1.8,k*(.5+.5*r))).toFixed(3));toast('실제 배터리에 맞춰 계산을 조정했습니다',3000)}store.set('batT',null);for(const r of pv?pv.routes:[])r.bu=null;batDraw()};
@@ -1244,7 +1268,7 @@ function diagRows(){const g=st.gaps.slice().sort((a,b)=>a-b),a=st.acc,koV=voices
  const sec=v=>(v/1000).toFixed(1)+'초';
  return[['위치 수신',st.n+'회'],['측정 시간',st.t0?Math.round((st.last-st.t0)/1000)+'초':'없음'],['갱신 간격 (평균)',g.length?sec(avg(g)):'없음'],['갱신 간격 (최대)',g.length?sec(g[g.length-1]):'없음'],
  ['오차 (평균)',a.length?Math.round(avg(a))+'m':'없음'],['오차 (최대)',a.length?Math.round(Math.max(...a))+'m':'없음'],['위치 튐',st.jump+'회'],['속도 제공',st.n?Math.round(st.spd/st.n*100)+'%':'없음'],['방향 제공',st.n?Math.round(st.head/st.n*100)+'%':'없음'],
- ['한국어 음성',koV?'있음':'없음 (알림음 사용)'],['지도 표시',mapReady?'가능':'불가'],['안내 지도',vBad?'카카오맵 ('+vBad+')':vec()?'회전 지도':store.get('navMap','vec')==='vec'?'회전 지도 준비 안 됨 (카카오맵 사용)':'카카오맵'],['안내 상태',nav?`${nav.sim?'모의주행':'안내'} ${Math.round(nav.al)}m / 화면 ${Math.round(nav.show)}m / 따라가기 ${follow?'켜짐':'꺼짐'}`:'없음'],['오류 기록',errN+'회: '+errLog],['단속 자료',hazState],['경로의 충전소',nav?(nav.rt.evN==null?'찾는 중이거나 고속도로 없음':nav.rt.evN+'곳'):'안내 중 아님'],['최근 소리',sndLog],['무음 무시 설정',navigator.audioSession?navigator.audioSession.type:'지원 안 함'],['버전',VER+' (주차장 요금·운영 시간·무료만 보기)'],['화면 크기',innerWidth+' x '+innerHeight],['오류',geoErr||'없음'],['브라우저',navigator.userAgent]]}
+ ['한국어 음성',koV?'있음':'없음 (알림음 사용)'],['지도 표시',mapReady?'가능':'불가'],['안내 지도',vBad?'카카오맵 ('+vBad+')':vec()?'회전 지도':store.get('navMap','vec')==='vec'?'회전 지도 준비 안 됨 (카카오맵 사용)':'카카오맵'],['안내 상태',nav?`${nav.sim?'모의주행':'안내'} ${Math.round(nav.al)}m / 화면 ${Math.round(nav.show)}m / 따라가기 ${follow?'켜짐':'꺼짐'}`:'없음'],['오류 기록',errN+'회: '+errLog],['단속 자료',hazState],['경로의 충전소',nav?(nav.rt.evN==null?'찾는 중이거나 고속도로 없음':nav.rt.evN+'곳'):'안내 중 아님'],['최근 소리',sndLog],['무음 무시 설정',navigator.audioSession?navigator.audioSession.type:'지원 안 함'],['버전',VER+' (첫 화면과 경로 화면 편하게)'],['화면 크기',innerWidth+' x '+innerHeight],['오류',geoErr||'없음'],['브라우저',navigator.userAgent]]}
 function drawDiag(){const l=$('diagList');l.textContent='';for(const[k,v]of diagRows()){const a=document.createElement('dt'),b=document.createElement('dd');a.textContent=k;b.textContent=v;l.append(a,b)}}
 
 /* ---------- 소리 ---------- */
@@ -1335,7 +1359,9 @@ function openSheet(id){$(id).hidden=false;$(id).scrollTop=0;if(id==='settings'){
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>{$(b.dataset.close).hidden=true;favTarget=null});
 // 자주 가는 장소: 홈 화면 단추, 이름 붙이기, 순서 바꾸기. label이 부르는 이름이다
 const favName=p=>p.label||p.name||'이름 없는 곳',favGo=p=>choose({name:favName(p),addr:p.addr||p.name||'',x:p.x,y:p.y},'send'),favSet=l=>{store.set('favs',l);favDraw()};
-function favDraw(){const l=store.get('favs',[]),b=$('fav2');b.textContent='';for(const p of l){const e=document.createElement('button');e.type='button';e.textContent=favName(p);e.onclick=()=>guarded(()=>{favTarget=null;favGo(p)});b.append(e)}const a=document.createElement('button');a.type='button';a.className='add';a.textContent=l.length?'편집':'+ 자주 가는 장소 추가';a.onclick=()=>guarded(()=>store.get('favs',[]).length?openFavs():openSearch('fav'));b.append(a);if(!$('favS').hidden)favList()}
+const RCI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3 2"/></svg>';
+function recDraw(){const b=$('rec'),S=[store.get('fav.home',null),store.get('fav.work',null),...store.get('favs',[])].filter(Boolean),L=store.get('recent',[]).filter(p=>!S.some(q=>same(p,q))).slice(0,2);b.textContent='';for(const p of L){const e=document.createElement('button'),s=document.createElement('span'),n=document.createElement('b'),m=document.createElement('small'),[x,y]=nmCut(p.name);e.type='button';e.innerHTML=RCI;n.textContent=x||'이름 없는 곳';m.textContent=y||(p.addr&&p.addr!==p.name?p.addr:'');s.append(n,m);e.append(s);e.onclick=()=>guarded(()=>{favTarget=null;choose(p)});b.append(e)}}
+function favDraw(){recDraw();const l=store.get('favs',[]),b=$('fav2');b.textContent='';for(const p of l){const e=document.createElement('button');e.type='button';e.textContent=favName(p);e.onclick=()=>guarded(()=>{favTarget=null;favGo(p)});b.append(e)}const a=document.createElement('button');a.type='button';a.className='add';a.textContent=l.length?'편집':'+ 자주 가는 장소';b.classList.toggle('none',!l.length);a.onclick=()=>guarded(()=>store.get('favs',[]).length?openFavs():openSearch('fav'));b.append(a);if(!$('favS').hidden)favList()}
 function openFavs(){$('favS').hidden=false;favList()}
 function favList(){const l=store.get('favs',[]),b=$('favL');b.textContent='';$('favNo').textContent=l.length?`${l.length}곳 저장됨. 위에 있는 순서대로 홈 화면에 나옵니다.`:'아직 저장한 장소가 없습니다.';l.forEach((p,i)=>{const w=document.createElement('div'),s=document.createElement('span'),n=document.createElement('b'),m=document.createElement('small'),mk=(t,la,f,dis)=>{const e=document.createElement('button');e.type='button';e.textContent=t;e.setAttribute('aria-label',favName(p)+' '+la);e.disabled=!!dis;e.onclick=f;return e};w.className='fvr';n.textContent=favName(p);m.textContent=[p.label&&p.label!==p.name?p.name:'',p.addr].filter(Boolean).join(' · ');s.append(n,m);
   w.append(s,mk('▲','위로',()=>{const q=[...l];[q[i-1],q[i]]=[q[i],q[i-1]];favSet(q)},!i),mk('이름','이름 바꾸기',()=>favEdit(p)),mk('삭제','삭제',()=>{favSet(l.filter(q=>q!==p));toast(favName(p)+' 삭제했습니다',2500)}));b.append(w)})}
@@ -1353,7 +1379,7 @@ let schNo=0;
 $('schForm').onsubmit=async e=>{e.preventDefault();const q=$('q').value.trim();if(!q)return;const my=++schNo;$('q').blur();$('schNote').textContent='검색 중';$('results').textContent='';
  try{const l=await searchPlaces(q);if(my!==schNo)return;$('schNote').textContent=l.length?'검색 결과':'결과가 없습니다. 다른 이름이나 주소로 검색해 보세요.';listPlaces(l)}catch(x){if(my===schNo)$('schNote').textContent=x.message}};
 let viaNow=null;$('oVia').onclick=()=>{if(viaNow){viaNow=null;loadRoutes(pv.dest);return}viaFor=pv.dest;openSearch('via')};let viaFor=null;
-$('oPark').onclick=async()=>{const d=pv.dest,b=$('oPark');b.disabled=true;try{const j=await kapi(`https://dapi.kakao.com/v2/local/search/category.json?category_group_code=PK6&x=${d.x}&y=${d.y}&radius=800&sort=distance&size=15`),L=(j.documents||[]).map(q=>({name:q.place_name,addr:`목적지에서 ${fmtD(meters([+q.x,+q.y],[+d.x,+d.y]))} · ${q.road_address_name||q.address_name||''}`,x:+q.x,y:+q.y})).filter(q=>!/전기차|충전소/.test(q.name));favTarget=null;$('schTitle').textContent='목적지 근처 주차장';$('q').value='';$('schNote').textContent=L.length?'직선거리 순서입니다. 요금과 빈 자리는 나오지 않습니다.':'800m 안에서 찾지 못했습니다.';$('results').textContent='';for(const p of L){const e=placeBtn(p);e.onclick=()=>choose({...p,addr:p.addr.replace(/^목적지에서 .*? · /,'')},'send');$('results').append(e)}$('search').hidden=false}catch(e){toast(e.message,6000)}finally{b.disabled=false}};
+$('oPark').onclick=()=>openPk();
 async function choose(p,temp){if(favTarget==='via'){favTarget=null;$('search').hidden=true;if(viaFor){viaNow={name:p.name,x:p.x,y:p.y};return loadRoutes(viaFor)}return}if(!favTarget)viaNow=null;if(favTarget==='fav'){favTarget=null;$('search').hidden=true;openFavs();favEdit(p);return}if(favTarget){store.set('fav.'+favTarget,p);toast((favTarget==='home'?'집을':'회사를')+' 저장했습니다');favTarget=null;$('search').hidden=true;return}
  if(!temp||temp==='send')syDest(p);if(!temp)store.set('recent',[p,...store.get('recent',[]).filter(r=>r.x!==p.x||r.y!==p.y)].slice(0,8));
  await loadRoutes(p,0)}
@@ -1361,18 +1387,20 @@ async function loadRoutes(p){if(navigator.geolocation&&(!fix||Date.now()-fix.t>1
  toast('경로 찾는 중',12000);
  try{const rs=await fetchRoutes(from,p,real&&fix.v>2?fix.h:null,!viaNow,viaNow);if(my!==reqNo)return;$('toast').hidden=true;$('search').hidden=true;pv={dest:p,routes:rs,sel:0,real,via:viaNow};showPreview()}
  catch(e){if(my===reqNo){toast(e.message,7000);$('schNote').textContent=e.message;if(pv)chips()}}}
-function chips(){const o=opt();document.querySelectorAll('#prio button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===o.p));$('oToll').setAttribute('aria-pressed',!!o.toll);$('oHi').setAttribute('aria-pressed',!!o.hi);const f=isFav(pv.dest);$('oFav').setAttribute('aria-pressed',f);$('oFav').textContent=f?'즐겨찾기 해제':'즐겨찾기 추가';$('oVia').setAttribute('aria-pressed',!!viaNow);$('oVia').textContent=viaNow?'경유지 빼기: '+(viaNow.name||'').slice(0,10):'경유지 추가'}
+function chips(){const o=opt();document.querySelectorAll('#prio button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===o.p));$('oToll').setAttribute('aria-pressed',!!o.toll);$('oHi').setAttribute('aria-pressed',!!o.hi);const f=isFav(pv.dest);$('oFav').setAttribute('aria-pressed',f);$('oFav').setAttribute('aria-label',f?'즐겨찾기에서 빼기':'즐겨찾기에 넣기');$('oVia').setAttribute('aria-pressed',!!viaNow);$('oVia').textContent=viaNow?'경유지 빼기':'+ 경유지';const[a,b]=nmCut(pv.dest.name),sub=b||(pv.dest.addr&&pv.dest.addr!==pv.dest.name?pv.dest.addr:'');$('pvName').textContent=a;$('pvA').textContent=(viaNow?`경유: ${nmCut(viaNow.name||'고른 곳')[0]}`+(sub?' · ':''):'')+sub}
+// 주소로 된 이름은 길 이름을 크게, 시·군·구는 작게 나눈다
+function nmCut(n){const m=/^((?:서울|부산|대구|인천|광주|대전|울산|세종|경기|강원|충북|충남|전북|전남|경북|경남|제주)\S*\s+(?:\S+[시군구]\s+){0,2})(\S.*)$/.exec(n||'');return m?[m[2],m[1].trim()]:[n||'','']}
 const same=(a,b)=>Math.abs(a.x-b.x)<1e-6&&Math.abs(a.y-b.y)<1e-6,isFav=p=>store.get('favs',[]).some(q=>same(p,q));
 function setOpt(c){store.set('opt',{...opt(),...c});chips();loadRoutes(pv.dest)}
 document.querySelectorAll('#prio button').forEach(b=>b.onclick=()=>setOpt({p:b.dataset.p}));
 $('oToll').onclick=()=>setOpt({toll:!opt().toll});$('oHi').onclick=()=>setOpt({hi:!opt().hi});
 $('oFav').onclick=()=>{const p=pv.dest;if(!isFav(p))return favEdit(p);favSet(store.get('favs',[]).filter(q=>!same(p,q)));chips();toast('즐겨찾기에서 뺐습니다')};
-function showPreview(){$('home').hidden=true;$('preview').hidden=false;$('side').hidden=!isWide();$('pvName').textContent=pv.dest.name;chips();const b=$('routes');b.textContent='';
- pv.routes.forEach((r,i)=>{const x=document.createElement('button');x.className='route num';x.setAttribute('aria-pressed',i===pv.sel);const t=document.createElement('b'),s=document.createElement('small');t.textContent=fmtT(r.dur);s.append(`${clock(r.dur)} 도착`,document.createElement('br'),(()=>{const e=document.createElement('i');e.textContent=' · ';return e})(),`${fmtD(r.dist)} · ${r.toll?'통행료 '+r.toll.toLocaleString()+'원':'통행료 없음'}`,(()=>{const k=store.get('camS','on')==='off'?0:hazOf(r).filter(q=>q.k!==9).length,e=document.createElement('span');e.className='cn';if(k)e.append(document.createElement('br'),`단속 ${k}곳`);return e})());x.append(t,s);x.onclick=()=>{pv.sel=i;showPreview()};b.append(x)});
+function showPreview(){$('home').hidden=true;$('preview').hidden=false;$('side').hidden=!isWide();chips();const b=$('routes');b.textContent='';
+ pv.routes.forEach((r,i)=>{const x=document.createElement('button');x.className='route num';x.setAttribute('aria-pressed',i===pv.sel);const t=document.createElement('b'),s=document.createElement('small');const ar=document.createElement('em'),k=store.get('camS','on')==='off'?0:hazOf(r).filter(q=>q.k!==9).length;t.textContent=fmtT(r.dur);ar.textContent=clock(r.dur)+' 도착';s.textContent=[fmtD(r.dist),r.toll?'통행료 '+r.toll.toLocaleString()+'원':'통행료 없음',k?`단속 ${k}곳`:''].filter(Boolean).join(' · ');b.classList.toggle('one',pv.routes.length===1);x.append(t,ar,s);x.onclick=()=>{pv.sel=i;showPreview()};b.append(x)});
  $('go').disabled=!pv.real;$('pvNote').hidden=pv.real;$('pvNote').textContent='현재 위치를 찾지 못해 지도 중심에서 출발합니다. 모의주행만 할 수 있습니다.';
  $('kakao').hidden=!/iPhone|iPad|Android/i.test(navigator.userAgent)||/Tesla/i.test(navigator.userAgent);
  batDraw();batPull();drawRoute();fitRoutes()}
-function closePreview(){reqNo++;pv=null;$('preview').hidden=true;$('side').hidden=false;$('home').hidden=false;drawRoute();recenter()}
+function closePreview(){reqNo++;pv=null;$('preview').hidden=true;$('side').hidden=false;$('home').hidden=false;recDraw();drawRoute();recenter()}
 $('pvClose').onclick=closePreview;
 
 /* ---------- 몇 번째 길 ----------
@@ -1668,7 +1696,7 @@ $('chkB').onclick=()=>{if(nav){toast('안내를 종료한 뒤 점검해 주세�
 $('chkCp').onclick=async()=>{try{await navigator.clipboard.writeText(chkTxt);toast('복사했습니다. 대화창에 붙여 넣어 주세요')}catch(e){const t=document.createElement('textarea');t.value=chkTxt;$('chk').append(t);t.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}t.remove();toast(ok?'복사했습니다. 대화창에 붙여 넣어 주세요':'복사하지 못했습니다. 화면을 캡처해 주세요')}};
 const overNote=()=>{const p=+$('overP').value,f=l=>Math.floor(l*(1+p/100)+1e-6)+1;$('overN').textContent=`경고음과 빨간 깜빡임이 켜지는 속도: 제한 30은 ${f(30)}, 50은 ${f(50)}, 80은 ${f(80)}, 100은 ${f(100)}km/h부터.`+(p?' 제한속도를 넘었지만 기준보다 낮으면 속도 숫자만 주황색이 됩니다.':'')};$('overP').onchange=overNote;
 /* ---------- 충전소 찾기 ---------- */
-const showResume=()=>{const p=store.get('resume',null);$('resume').hidden=!p;if(p)$('resGo').textContent='이어서 가기: '+p.name};
+const showResume=()=>{recDraw();const p=store.get('resume',null);$('resume').hidden=!p;if(p)$('resGo').textContent='이어서 가기: '+p.name};
 $('resGo').onclick=()=>guarded(()=>{const p=store.get('resume',null);if(p)choose(p,true)});$('resX').onclick=()=>{store.set('resume',null);showResume()};
 let evMode='near',evNo=0;
 function openEv(){$('evl').hidden=false;$('evl').scrollTop=0;evMode=nav?'way':'near';evFind()}
@@ -1704,9 +1732,10 @@ function pkFeeOf(a){const[,,,,,,,,fee,bt,bf,at,af,dy]=a;if(fee===0)return{t:'무
 function pkHour(t){const n=new Date(),w=n.getDay(),v=t.split('|')[w===0?2:w===6?1:0];if(!v)return'오늘은 운영일이 아님';if(v==='24')return'24시간';const[a,b]=v.split('-'),m=q=>+q.slice(0,2)*60+ +q.slice(3),x=n.getHours()*60+n.getMinutes(),A=m(a),B=m(b),on=A<B?x>=A&&x<B:x>=A||x<B;return`${a}~${b}`+(on?'':' (지금은 시간 아님)')}
 const pkCore=n=>n.replace(/\s|\(.*?\)|공영|민영|유료|무료|노상|노외|부설|주차장|주차타워|주차빌딩|주차/g,'');
 function pkNear(j,p,r){const y=p[1]*1e5,x=p[0]*1e5,dy=r/1.1057,dx=dy/Math.cos(p[1]*R),o=[];for(const a of j.p){if(Math.abs(a[0]-y)>dy||Math.abs(a[1]-x)>dx)continue;const q=[a[1]/1e5,a[0]/1e5],d=meters(p,q);if(d<=r)o.push({name:/주차|파킹/.test(a[2])?a[2]:a[2]+' 주차장',raw:a[2],addr:a[3],jb:a[4],x:q[0],y:q[1],d,a,pub:!!a[6],kind:['길가 주차장','','건물·시설 부설'][a[5]],sp:a[7],f:pkFeeOf(a),h:pkHour(j.h[a[14]]),ym:a[15]})}return o}
-function openPk(){for(const s of document.querySelectorAll('.sheet'))s.hidden=true;$('pkl').hidden=false;$('pkl').scrollTop=0;pkMode=nav?'dest':'near';pkFind()}
-async function pkFind(){const my=++pkNo,box=$('pkRes'),nt=$('pkNote'),ds=pkMode==='dest'&&nav,free=store.get('pkFree',0);$('pkTab').hidden=!nav;document.querySelectorAll('#pkTab button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.e===(ds?'dest':'near')));document.querySelectorAll('#pkFee button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.e==='free')===!!free));box.textContent='';nt.textContent='찾는 중';let L=[],N=[],kErr='',pErr=false;
- const p=ds?[+nav.dest.x,+nav.dest.y]:fix?fix.p:mapReady?center():null;if(!p){nt.textContent='위치를 아직 찾지 못했습니다';return}
+function openPk(){for(const s of document.querySelectorAll('.sheet'))s.hidden=true;$('pkl').hidden=false;$('pkl').scrollTop=0;pkMode=pkD()?'dest':'near';pkFind()}
+const pkD=()=>nav?nav.dest:pv?pv.dest:null;
+async function pkFind(){const my=++pkNo,box=$('pkRes'),nt=$('pkNote'),ds=pkMode==='dest'&&!!pkD(),free=store.get('pkFree',0);$('pkTab').hidden=!pkD();document.querySelectorAll('#pkTab button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.e===(ds?'dest':'near')));document.querySelectorAll('#pkFee button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.e==='free')===!!free));box.textContent='';nt.textContent='찾는 중';let L=[],N=[],kErr='',pErr=false;
+ const p=ds?[+pkD().x,+pkD().y]:fix?fix.p:mapReady?center():null;if(!p){nt.textContent='위치를 아직 찾지 못했습니다';return}
  const pj=loadPark().catch(()=>{pErr=true;return null});
  try{const r=await pkAsk(p,1000,1);L=r.a;if(!r.end&&my===pkNo)L.push(...(await pkAsk(p,1000,2)).a)}catch(e){kErr=e.message}
  const j=await pj;if(my!==pkNo)return;if(j)N=pkNear(j,p,1000);if((free||!L.length)&&!(free?N.filter(q=>q.f.c===0):N).length){if(j)N=pkNear(j,p,5000);if(!kErr&&!L.length)try{L=(await pkAsk(p,5000,1)).a}catch(e){kErr=e.message}if(my!==pkNo)return}
@@ -1718,7 +1747,7 @@ async function pkFind(){const my=++pkNo,box=$('pkRes'),nt=$('pkNote'),ds=pkMode=
  for(const p of U){const b=document.createElement('button'),s=document.createElement('span'),n=document.createElement('b'),m=document.createElement('small'),d=document.createElement('em'),i=[p.f?p.f.t:'요금 정보 없음',p.h,p.sp?p.sp+'칸':'',p.pub?'공영':'',p.kind].filter(Boolean).join(' · '),q=document.createElement('small');b.className='item';b.type='button';n.textContent=p.name;q.className='q'+(p.f?p.f.c===0?' fr':'':' no');q.textContent=i;s.append(n,q);if(p.f&&p.f.s){const t=document.createElement('small');t.textContent=p.f.s;s.append(t)}m.textContent=p.addr;s.append(m);d.textContent=fmtD(p.d);b.append(s,d);b.onclick=()=>pkGo({name:p.name,addr:p.addr,x:p.x,y:p.y},ds);box.append(b)}}
 document.querySelectorAll('#pkFee button').forEach(b=>b.onclick=()=>{store.set('pkFree',b.dataset.e==='free'?1:0);pkFind()});
 // 목적지 근처 주차장은 새 목적지가 된다. 내 주변 주차장은 들렀다 가는 것으로 보고 원래 목적지를 기억해 둔다
-async function pkGo(p,ds){if(!nav){favTarget=null;$('pkl').hidden=true;return choose(p,true)}const n=nav,f=fix;toast('주차장 경로 찾는 중',12000);
+async function pkGo(p,ds){if(!nav){favTarget=null;$('pkl').hidden=true;return choose(p,ds?'send':true)}const n=nav,f=fix;toast('주차장 경로 찾는 중',12000);
  try{const rs=await fetchRoutes(f.p,p,f.h!=null&&f.v>2?f.h:null,false,ds?n.via:null);if(nav!==n)return;$('pkl').hidden=true;if(!ds&&!n.ev)store.set('resume',n.dest);const sim=n.sim,ev=n.ev,via=ds?n.via:null;stop();pv={dest:p,via,routes:rs,sel:0,real:!sim};start(sim);if(!ds||ev)nav.ev=1;toast(ds?'목적지 근처 주차장으로 안내합니다.':'주차장으로 안내합니다. 도착하거나 종료하면 원래 목적지로 이어서 갈 수 있습니다.',6000)}catch(e){if(nav===n)toast(e.message,7000)}}
 $('pkB').onclick=$('pkH').onclick=$('pkGo2').onclick=()=>guarded(openPk);document.querySelectorAll('#pkTab button').forEach(b=>b.onclick=()=>{pkMode=b.dataset.e;pkFind()});
 // 안내 중에 고르면 원래 목적지를 기억해 두고 충전소로 바꾼다. 경로를 찾은 뒤에 바꾸므로 실패해도 지금 안내는 계속된다
