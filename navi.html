@@ -652,7 +652,7 @@ body.sh.nod #dirC{left:var(--dx)!important;top:auto!important;bottom:calc(var(--
 
 <script>
 'use strict';
-const VER=101;
+const VER=102;
 const $=id=>document.getElementById(id);
 let fix=null,nav=null,pv=null;
 // 오류 기록: 키와 주소는 지우고 짧게 남긴다 (위치 상태 화면에서 확인)
@@ -852,7 +852,7 @@ function bindMap(){const w=$('wrap');let lp,s=null;const cancel=()=>clearTimeout
  w.addEventListener('pointerdown',e=>{s=[e.clientX,e.clientY];cancel();if(!nav&&!pv&&e.isPrimary)lp=setTimeout(()=>pickAt(s[0],s[1]),700)},true);
  w.addEventListener('pointermove',e=>{if(!s||Math.hypot(e.clientX-s[0],e.clientY-s[1])<12)return;cancel();if(nav&&follow){follow=false;freeAt=Date.now();$('recenter').hidden=false;layout();if(mk)K.setCenter(LL(mk.p))}else if(nav)freeAt=Date.now()},true);
  ['pointerup','pointercancel'].forEach(k=>w.addEventListener(k,()=>{s=null;cancel()},true));
- kakao.maps.event.addListener(K,'dragstart',cancel);kakao.maps.event.addListener(K,'zoom_start',cancel);
+ kakao.maps.event.addListener(K,'zoom_changed',pvZ);kakao.maps.event.addListener(K,'dragstart',cancel);kakao.maps.event.addListener(K,'zoom_start',cancel);
  kakao.maps.event.addListener(K,'rightclick',e=>{cancel();pick([e.latLng.getLng(),e.latLng.getLat()])})}
 function pickAt(x,y){const c=K.getProjection().coordsFromContainerPoint(new kakao.maps.Point(x,y));pick([c.getLng(),c.getLat()])}
 function pick(p){if(nav||pv)return;guarded(()=>choose({name:'지도에서 고른 위치',addr:'',x:p[0],y:p[1]},true))}
@@ -861,13 +861,13 @@ const TC={1:'#e5383b',2:'#f4772b',3:'#f2a91e',4:'#12a150',6:'#5c1313'},TD={1:'#9
 let ovR=[],ovH=[],ovS=[],pinO=null;
 const clear=a=>{for(const o of a)o.setMap(null);a.length=0};
 function pline(path,color,w,z,op=1){const l=new kakao.maps.Polyline({map:K,path:path.map(LL),strokeWeight:pv&&!nav?w/PK:w,strokeColor:color,strokeOpacity:op,strokeStyle:'solid',zIndex:z});ovR.push(l);return l}
-function drawLine(rt,a,b,w){const i0=idxAt(rt,Math.max(0,a)),i1=Math.min(rt.pts.length-1,idxAt(rt,Math.min(rt.len,b))+1);pline(rt.pts.slice(i0,i1+1),'#ffffff',w+(nav?6:4),3);if(!nav)pline(rt.pts.slice(i0,i1+1),'#1d3b66',w+1.8,3);let s=i0;
- for(let i=i0+1;i<=i1;i++)if(i===i1||rt.ts[i+1]!==rt.ts[i]){pline(rt.pts.slice(s,i+1),TC[rt.ts[i]]||(nav?TC[4]:'#2f7de1'),w,4);s=i}}
+function drawLine(rt,a,b,w){const i0=idxAt(rt,Math.max(0,a)),i1=Math.min(rt.pts.length-1,idxAt(rt,Math.min(rt.len,b))+1);if(nav)pline(rt.pts.slice(i0,i1+1),'#ffffff',w+6,3);let s=i0;
+ for(let i=i0+1;i<=i1;i++)if(i===i1||rt.ts[i+1]!==rt.ts[i]){pline(rt.pts.slice(s,i+1),TC[rt.ts[i]]||(nav?TC[4]:'#2f7de1'),w,4);if(!nav)pline(rt.pts.slice(s,i+1),TD[rt.ts[i]]||'#1f5aa6',w+2,3);s=i}}
 function mark(cls,txt,p,z){const e=document.createElement('div'),u=document.createElement('div');u.className='up';e.className=cls;e.textContent=txt;u.append(e);return new kakao.maps.CustomOverlay({map:K,position:LL(p),content:u,xAnchor:.5,yAnchor:.5,zIndex:z})}
 function drawHaz(rt,a,b,max){clear(ovH);const cs=store.get('camS','on')!=='off',bs=store.get('bumpS','on')!=='off';let n=0;for(const q of hazOf(rt)){if(q.al<a||q.al>b)continue;const bump=q.k===9;if(bump?!bs||!nav:!cs)continue;if(++n>max)break;ovH.push(mark(bump?'bumpI':'camI',bump?'':q.lim||'!',at(rt,q.al).p,bump?5:6))}}
-function drawRoute(){vDraw();if(!mapReady)return;clear(ovR);clear(ovH);clear(ovS);if(pinO){pinO.setMap(null);pinO=null}line=null;const cur=nav?nav.rt:pv?pv.routes[pv.sel]:null;if(!cur)return;
+function drawRoute(){vDraw();if(!mapReady)return;clear(ovR);clear(ovA);arK='';clear(ovH);clear(ovS);if(pinO){pinO.setMap(null);pinO=null}line=null;const cur=nav?nav.rt:pv?pv.routes[pv.sel]:null;if(!cur)return;
  const d=nav?nav.dest:pv.dest;if(nav){const u=document.createElement('div');u.className='up pn';u.innerHTML='<svg viewBox="0 0 30 40" width="30" height="40" style="display:block"><path d="M15 38C13 30 2 25 2 15a13 13 0 0 1 26 0c0 10-11 15-13 23Z" fill="#e5383b" stroke="#fff" stroke-width="2.5"/><circle cx="15" cy="15" r="4.6" fill="#fff"/></svg>';pinO=new kakao.maps.CustomOverlay({map:K,position:LL([d.x,d.y]),content:u,xAnchor:.5,yAnchor:1,zIndex:7})}else pinO=mark('pin','',[d.x,d.y],7);{const v=(nav||pv).via;if(v)ovS.push(mark('altT via','경유 '+(v.name||''),[v.x,v.y],8))}
- if(nav)navLine(true);else{pv.routes.forEach((r,i)=>{if(i===pv.sel)return;pline(r.pts,'#ffffff',7,1);const l=pline(r.pts,'#8d98a3',4,2);kakao.maps.event.addListener(l,'click',()=>{pv.sel=i;showPreview()})});drawLine(cur,0,cur.len,4.5);ovS.push(mark('stI','',cur.pts[0],6));altTags(cur)}}
+ if(nav)navLine(true);else{pv.routes.forEach((r,i)=>{if(i===pv.sel)return;pline(r.pts,'#616b7a',7,1);const l=pline(r.pts,'#838d9c',5.2,2);kakao.maps.event.addListener(l,'click',()=>{pv.sel=i;showPreview()})});drawLine(cur,0,cur.len,6);pvArr();ovS.push(mark('stI','',cur.pts[0],6));altTags(cur)}}
 /* ---------- 배터리 예상 ----------
    웹페이지는 차에서 배터리를 읽을 수 없어 입력한 값에서 계산한다. 환경부 인증 1회 충전 주행거리(km)를 도심/고속, 상온/저온으로 나눠 쓰고,
    다음에 입력한 실제 값과 비교해 내 차에 맞게 보정한다 */
@@ -891,13 +891,21 @@ function batEnd(n){if(n.sim||n.bp==null||!(n.bU>0))return;const p=Math.max(1,n.b
 // 다른 경로 위에 시간 차이를 적은 이름표를 붙인다. 고른 경로와 가장 멀리 떨어진 곳에 둔다
 function altTags(cur){if(pv.routes.length<2)return;const S=r=>{const o=[];for(let i=1;i<40;i++)o.push(at(r,r.len*i/40).p);return o};pv.routes.forEach((r,i)=>{const me=i===pv.sel,O=me?pv.routes.filter(q=>q!==r).flatMap(S):S(cur);let b=null;for(const p of S(r)){let m=1e9;for(const q of O)m=Math.min(m,meters(p,q));if(!b||m>b.m)b={m,p}}if(!me&&b.m<120)return;const d=Math.round((r.dur-cur.dur)/60),t=mark(me?'altT on':'altT',me?fmtT(r.dur):d?(d>0?'+':'−')+Math.abs(d)+'분':'비슷함',b.p,me?9:8);t.getContent&&t.getContent().addEventListener('click',()=>{if(!pv)return;pv.sel=i;showPreview()});ovS.push(t)})}
 // 안내 중에는 차 주변 구간만 그려 가볍게 유지한다
+// 카카오맵 경로선 위의 방향 화살표와, 다음 회전 지점의 흰 화살표. 정해진 자리에 두어 차를 따라 미끄러지지 않게 한다
+let ovA=[],arK='';function pvArr(){clear(ovA);if(!pv||nav||!mapReady)return;const rt=pv.routes[pv.sel],m=2**(K.getLevel()-3)/PK,S=Math.max(44*m,rt.len/90);for(let s=S*.7;s<rt.len-S*.4;s+=S){const p=at(rt,s).p,a=at(rt,s-7*m).p,b=at(rt,s+7*m).p,h=(meters(a,b)>1?bearing(a,b):at(rt,s).h)*R,f=(x,y)=>[p[0]+(Math.sin(h)*x+Math.cos(h)*y)*m/(111320*Math.cos(p[1]*R)),p[1]+(Math.cos(h)*x-Math.sin(h)*y)*m/110574];ovA.push(new kakao.maps.Polyline({map:K,path:[f(-1.5,-2.1),f(1.4,0),f(-1.5,2.1)].map(LL),strokeWeight:1.7/PK,strokeColor:'#fff',strokeOpacity:1,strokeStyle:'solid',zIndex:5}))}}
+let pvT=0;const pvZ=()=>{clearTimeout(pvT);pvT=setTimeout(pvArr,120)};
+function arrUp(){const n=nav;if(!n||!mapReady||vec())return;const rt=n.rt,L=K.getLevel(),m=2**(L-3),mpp=78271.5*Math.cos(mk.p[1]*R)/2**vCam.z,S=12.5*2**Math.max(0,Math.round(Math.log2(78*mpp/12.5))),g=rt.guides.find(q=>q.al>n.show-6&&!minor(q)),
+ T=g&&!/^(101|1000|300|301|84|85)$/.test(g.type)&&g.al-n.show<450?g:null,i0=Math.floor((n.show+16*mpp)/S)+1,k=[L,S,i0,T?T.al:'',rt.len].join();if(k===arK)return;arK=k;clear(ovA);
+ const off=(q,f,s)=>{const c=Math.cos(q.h*R),d=Math.sin(q.h*R);return[q.p[0]+(d*f+c*s)*m/(111320*Math.cos(q.p[1]*R)),q.p[1]+(c*f-d*s)*m/110574]},ln=(P,c,w,z)=>ovA.push(new kakao.maps.Polyline({map:K,path:P.map(LL),strokeWeight:w,strokeColor:c,strokeOpacity:1,strokeStyle:'solid',zIndex:z}));let a=1e9,b=-1;
+ if(T){const e=isExit(T.type)?60:26,nx=rt.guides.find(q=>q.al>T.al+3&&!minor(q));a=Math.max(0,(isRot(T.type)&&T.rb&&!T.rb.none?Math.min(T.al,T.rb.s0+8):T.al)-e);b=Math.min(rt.len-1,T.al+e,nx?Math.max(T.al+12,nx.al-8):1e9);const P=[at(rt,a).p];for(let i=idxAt(rt,a)+1;i<rt.pts.length&&rt.cum[i]<b;i++)P.push(rt.pts[i]);const E=at(rt,b);P.push(E.p);const H=[off(E,-7,-9),off(E,4,0),off(E,-7,9)];ln(P,'#0b3d22',11.5,6);ln(H,'#0b3d22',11.5,6);ln(P,'#fff',7,7);ln(H,'#fff',7,7)}
+ for(let i=i0;i<i0+9;i++){const s=i*S;if(s>rt.len-6)break;if(s>a-14*m&&s<b+14*m)continue;const q=at(rt,s);ln([off(q,-2.4,-4.2),off(q,2.2,0),off(q,-2.4,4.2)],'#fff',3.2,6)}}
 let gyL=null;function greyUp(){const n=nav;if(!gyL||!line||!n||line.rt!==n.rt)return;const a=Math.max(0,line.from),b=n.show-1;if(b<=a+1)return;const rt=n.rt,P=[at(rt,a).p];for(let i=idxAt(rt,a)+1;i<rt.pts.length&&rt.cum[i]<b;i++)P.push(rt.pts[i]);P.push(at(rt,b).p);gyL.setPath(P.map(LL))}
-function navLine(force){const n=nav;if(!mapReady||!n||vec())return;if(!force&&line&&line.rt===n.rt&&n.al<line.to-3000&&n.al>line.from)return;clear(ovR);line={rt:n.rt,from:n.al-600,to:Math.min(n.rt.len+4000,n.al+7000)};drawLine(n.rt,line.from,line.to,10.5);{const E=at(n.rt,n.rt.len).p,G=[+n.dest.x,+n.dest.y];if(meters(E,G)>6)ovR.push(new kakao.maps.Polyline({map:K,path:[E,G].map(LL),strokeWeight:5.5,strokeColor:'#e5383b',strokeOpacity:1,strokeStyle:'shortdot',zIndex:4}))}gyL=pline([at(n.rt,Math.max(0,line.from)).p,at(n.rt,Math.max(0,line.from)+.5).p],'#98a2ac',10.5,5);greyUp();drawHaz(n.rt,line.from,line.to,80)}
+function navLine(force){const n=nav;if(!mapReady||!n||vec())return;if(!force&&line&&line.rt===n.rt&&n.al<line.to-3000&&n.al>line.from)return;clear(ovR);line={rt:n.rt,from:n.al-600,to:Math.min(n.rt.len+4000,n.al+7000)};drawLine(n.rt,line.from,line.to,13);{const E=at(n.rt,n.rt.len).p,G=[+n.dest.x,+n.dest.y];if(meters(E,G)>6)ovR.push(new kakao.maps.Polyline({map:K,path:[E,G].map(LL),strokeWeight:5.5,strokeColor:'#e5383b',strokeOpacity:1,strokeStyle:'shortdot',zIndex:4}))}gyL=pline([at(n.rt,Math.max(0,line.from)).p,at(n.rt,Math.max(0,line.from)+.5).p],'#98a2ac',13,5);greyUp();drawHaz(n.rt,line.from,line.to,80)}
 function drawSkip(rt,a){if(nav)vSkip(a);if(!mapReady)return;clear(ovS);for(const v of a||[])ovS.push(mark('noI','×',at(rt,v).p,8))}
 let PK=1;function fitRoutes(){if(!mapReady||!pv)return;const old=PK;PK=1;sizeMap();K.relayout();const P=[];pv.routes.forEach(r=>P.push(...r.pts));for(const q of[pv.dest,pv.via])if(q&&pv.routes[0].pts.some((p,i)=>i%5===0&&meters(p,[q.x,q.y])<3000))P.push([+q.x,+q.y]);let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const p of P){a=Math.min(a,p[0]);c=Math.max(c,p[0]);b=Math.min(b,p[1]);d=Math.max(d,p[1])}
  const q=$('preview').getBoundingClientRect(),e=$('edge').offsetHeight,w=isWide(),B=w?{l:q.right+44,t:e+44,r:innerWidth-60,b:innerHeight-44}:{l:44,t:e+34,r:innerWidth-44,b:Math.max(e+150,q.top-34)},bd=new kakao.maps.LatLngBounds();bd.extend(LL([a,b]));bd.extend(LL([c,d]));K.setBounds(bd,B.t,innerWidth-B.r,innerHeight-B.b,B.l);
  const f=p=>K.getProjection().containerPointFromCoords(LL(p)),m=f([a,b]),n=f([c,d]),z=Math.min((B.r-B.l)/Math.max(1,Math.abs(n.x-m.x)),(B.b-B.t)/Math.max(1,Math.abs(n.y-m.y))),L=K.getLevel();let v=0;while(z/2**v>1.02)v++;if(z/2**v<.6)v--;v=Math.max(v,-2);if(L-v<3)v=L-3;if(L-v>14)v=L-14;PK=Math.min(1,z/2**v);if(PK>.97)PK=1;
- sizeMap();K.relayout();K.setLevel(L-v);const mid=LL([(a+c)/2,(b+d)/2]);K.setCenter(mid);const g=K.getProjection(),W_=innerWidth/PK,H_=innerHeight/PK;K.setCenter(g.coordsFromContainerPoint(new kakao.maps.Point(W_-(B.l+B.r)/2/PK,H_-(B.t+B.b)/2/PK)));if(PK!==old)drawRoute()}
+ sizeMap();K.relayout();K.setLevel(L-v);const mid=LL([(a+c)/2,(b+d)/2]);K.setCenter(mid);const g=K.getProjection(),W_=innerWidth/PK,H_=innerHeight/PK;K.setCenter(g.coordsFromContainerPoint(new kakao.maps.Point(W_-(B.l+B.r)/2/PK,H_-(B.t+B.b)/2/PK)));if(PK!==old)drawRoute();else pvArr()}
 const zoomBy=v=>{if(nav&&(follow||vec())){if(follow){zAdj=Math.max(-2.5,Math.min(2,zAdj-v*.5));store.set('zAdj2',zAdj)}else{freeAt=Date.now();V.zoomTo(V.getZoom()-v,{duration:200})}return}if(!mapReady)return;{freeAt=Date.now();K.setLevel(Math.max(1,Math.min(14,K.getLevel()+v)))}};
 
 let kref=null;function kpt(p){const pj=K.getProjection(),f=(x,y)=>pj.containerPointFromCoords(LL([x,y]));if(!nav||!follow||!kref||kref.l!==K.getLevel()){const a=f(p[0],p[1]);if(!nav||!follow){kref=null;return a}const e=.01,x1=f(p[0]+e,p[1]),x0=f(p[0]-e,p[1]),y1=f(p[0],p[1]+e),y0=f(p[0],p[1]-e);kref={l:K.getLevel(),p:[p[0],p[1]],a,ex:[(x1.x-x0.x)/2/e,(x1.y-x0.y)/2/e],ey:[(y1.x-y0.x)/2/e,(y1.y-y0.y)/2/e]}}
@@ -2062,7 +2070,7 @@ function frame(t){requestAnimationFrame(frame);if(!fix){lastF=t;$('car').hidden=
    const km=isWide()?.68:.62;if((k<km-.02&&L<8||k>km*2+.08&&L>1)&&t-lvT>900){const q2=Math.max(1,Math.min(8,Math.ceil(Lf+Math.log2(km))));if(q2!==L){lvT=t;L=q2;K.setLevel(L);K.setCenter(pos);kref=null;q=kpt(p);k=2**(L-Lf)}}kS=Math.max(.55,Math.min(3.2,k));
    if(Math.hypot(q.x-D/2,q.y-D/2)>120){K.setCenter(pos);kref=null;q=kpt(p)}
    cam.h=(cam.h+angDiff(cam.h,northUp?0:mk.h)*ez(2.6)+360)%360;rot=-cam.h;
-   el.style.transform=`translate3d(${a.x-D/2}px,${a.y-D/2}px,0) rotate(${rot.toFixed(2)}deg) scale(${kS.toFixed(4)}) translate3d(${(D/2-q.x).toFixed(2)}px,${(D/2-q.y).toFixed(2)}px,0)`;cx=a.x;cy=a.y;const pk=(1/kS).toFixed(2);if(pk!==pkL){pkL=pk;el.style.setProperty('--pk',pk)}if(t-gyT>250){gyT=t;greyUp()}}
+   el.style.transform=`translate3d(${a.x-D/2}px,${a.y-D/2}px,0) rotate(${rot.toFixed(2)}deg) scale(${kS.toFixed(4)}) translate3d(${(D/2-q.x).toFixed(2)}px,${(D/2-q.y).toFixed(2)}px,0)`;cx=a.x;cy=a.y;const pk=(1/kS).toFixed(2);if(pk!==pkL){pkL=pk;el.style.setProperty('--pk',pk)}if(t-gyT>250){gyT=t;greyUp();arrUp()}}
   else{if(pkL!=='1'){pkL='1';el.style.setProperty('--pk',1)}el.style.transform=`translate3d(${a.x-D/2}px,${a.y-D/2}px,0)`;cx=a.x-D/2+q.x;cy=a.y-D/2+q.y}
   el.style.setProperty('--r',(-rot).toFixed(1)+'deg')}
  else{const k=pv?PK:1;cx=q.x*k;cy=q.y*k}
