@@ -689,7 +689,7 @@ body #top.hz #tpL{display:grid!important;grid-template-columns:auto auto!importa
 
 <script>
 'use strict';
-const VER=114;
+const VER=115;
 const $=id=>document.getElementById(id);
 let fix=null,nav=null,pv=null;
 // 오류 기록: 키와 주소는 지우고 짧게 남긴다 (위치 상태 화면에서 확인)
@@ -1587,24 +1587,26 @@ function turnAngle(t){if(t===1)return-90;if(t===2)return 90;if(t===3)return 180;
  const h=t>=18&&t<=29?t-17:t>=30&&t<=41?t-29:t>=70&&t<=81?t-69:0;if(h)return h===12?0:h<=6?h*30:h*30-360;return 0}
 const isUO=t=>t>=14&&t<=17;
 // 지하차도(15)·고가(14)로 들어가기, 옆길(17·16)로 가기
-// 안내판 그림: 왼쪽은 지하로 내려가거나 고가로 올라가는 본선, 오른쪽은 옆길. 가야 할 길에만 흰 화살표
-function uoSign(t){const un=t===15||t===17,inn=t===14||t===15,on='#141b26',off='#2b3a55',ln='#eef3fb',
- // 화살표: 굵은 흰색 한 덩어리
- ar=inn?(un?'<path d="M25 95 28 62H17L33 38 49 62H38L41 95Z" fill="#fff"/>':'<path d="M19 94 27 42H16L32 16 47 42H37L37 94Z" fill="#fff"/>')
-  :un?'<path d="M15 95 18 80Q20 71 30 70L58 67Q67 66 67 58V45H55L73 20 91 45H79V62Q79 77 63 78L35 81Q31 81.500 30.500 85L29 95Z" fill="#fff"/>':'<path d="M13 95 16 81Q18 72 28 71L62 68Q71 67 71 59V44H59L77 19 95 44H83V63Q83 78 67 79L33 82Q29 82.500 28.500 86L27 95Z" fill="#fff"/>',
- dash=(d,o)=>`<path d="${d}" stroke="${ln}" stroke-width="2.600" stroke-linecap="round" opacity="${o}" fill="none"/>`;
- if(un){const m=inn?on:off,s=inn?off:on;return`<path d="M66 98 62 20H80L99 98Z" fill="${s}"/>${inn?dash('M73 30V40M76 52V64M79 78V92',.45):''}<path d="M1 98 14 34H54L61 98Z" fill="${m}"/>${inn?'':dash('M34 56V64M34 74V80',.4)}<path d="M8 44V27Q8 3 34 3T60 27V44H50V28Q50 14 34 14T18 28V44Z" fill="${inn?'#fff':'#b9c8e6'}"/><path d="M18 45V28Q18 14 34 14T50 28V45Z" fill="#05080f"/>${ar}`}
- const m=inn?on:off,s=inn?off:on;
- // 고가: 오른쪽 옆면(콘크리트)과 기둥이 보이고, 끝이 옆길보다 높다
- const k=inn?'#fff':'#c3d0ea',k2=inn?'#8fa5d2':'#7f93c0',A='stroke="#fff" stroke-width="12.500" fill="none"';
- return`<path d="M66 98 74 60H86L100 98Z" fill="${s}"/>${inn?dash('M80.500 67V72M82 78V84M84 90V95',.45):''}<path d="M56 24H71V30.500H68.500V62H61V30.500H56ZM52 50H67V57H64V84H55.500V57H52Z" fill="${k2}"/><path d="M52 62 57 3 63 8 57 70 55 98H51Z" fill="${k}"/><path d="M1 98 10 58 21 3H57.500L52 62 51.500 98Z" fill="${m}"/><path d="M1 98 10 58 21 3" stroke="${k}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>${inn?'':dash('M39.500 12 38 25M36.500 37 34.500 52',.4)}`+(inn?`<path d="M25.500 95 30 62 36 34" ${A}/><path d="M40.500 11 52.500 40 21 34Z" fill="#fff"/>`:`<path d="M19 96Q19.500 85 31 84L63 82.500Q77 81.500 78.500 68L79 60" ${A}/><path d="M80 36 97 62H62Z" fill="#fff"/>`)}
-let uoS=0;
+let uoS=0,gN=0;
+// 안내판 그림: 원근이 있는 진한 도로, 흰 가장자리, 테두리가 있는 굵은 흰 화살표
+function roadPic(t){const id='rg'+(++gN%60),id2=id+'b',D=`<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#59616d"/><stop offset=".55" stop-color="#252b35"/><stop offset="1" stop-color="#10141b"/></linearGradient><linearGradient id="${id2}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#46516a"/><stop offset="1" stop-color="#2a3550"/></linearGradient></defs>`,on=`url(#${id}) #1b212b`,off=`url(#${id2}) #38445e`,
+ poly=(p,f)=>`<path d="M${p}Z" fill="${f}"/>`,ln=(d,w=3,c='#fff')=>`<path d="${d}" stroke="${c}" stroke-width="${w}" fill="none" stroke-linecap="butt" stroke-linejoin="round"/>`,dash=(d,o=.55)=>`<path d="${d}" stroke="#fff" stroke-width="2.200" opacity="${o}" fill="none"/>`,
+ arw=(body,head)=>`<path d="${body}" stroke="#10141b" stroke-width="17" fill="none"/><path d="M${head}Z" fill="#10141b" stroke="#10141b" stroke-width="5" stroke-linejoin="round"/><path d="${body}" stroke="#fff" stroke-width="12" fill="none"/><path d="M${head}Z" fill="#fff"/>`;
+ if(isUO(t)){const un=t===15||t===17,inn=t===14||t===15,m=inn?on:off,s=inn?off:on;
+  const up=inn?arw(un?'M30 97 32 60':'M29 97 35 50',un?'33 36 49 63 16 63':'37.500 22 53 51 19 49'):arw('M20 96Q24 80 42 75T70 56','83 33 85 66 57 50');
+  if(un)return D+poly('60 98 58 26 78 26 98 98',s)+(inn?dash('M69 34V44M73 54V66M77 78V92'):'')+ln('M78 26 98 98')+poly('3 98 14 36 56 36 60 98',m)+(inn?'':dash('M35 48V58M34 70V76'))+ln('M14 36 3 98')+ln('M57.500 30 60 98',3.500)+`<path d="M6 42V25Q6 2 35 2T64 25V42H53V27Q53 14 35 14T17 27V42Z" fill="${inn?'#fff':'#c9d5ee'}" stroke="#10141b" stroke-width="1.500"/><path d="M17 42.500V27Q17 14 35 14T53 27V42.500Z" fill="#04060b"/>`+up;
+  return D+poly('54 98 52 32 76 32 98 98',s)+(inn?dash('M65 40V50M69 60V72M74 82V94'):'')+ln('M76 32 98 98',3.500)+poly('2 98 21 3 49 3 57 98',m)+(inn?'':dash('M35 10V24M34 34V50M31 62V76'))+ln('M21 3 2 98',3.500)+poly('48 3 53.500 3 60 74 54.500 74',inn?'#fff':'#dbe4f5')+up}
+ const L=[5,8,11,43,46,48,82].includes(t),out=[7,8,9,42,43,44].includes(t),inp=[10,11,12,45,46,47,48,49].includes(t);
+ // 본선은 곧게, 빠지는 길은 옆으로 휜다
+ const road=poly('6 98 15 4 46 4 50 98',off)+dash('M31 9V22M30 34V48M29 60V76')+`<path d="M40 98 43 66Q47 34 98 20V56Q72 62 68 98Z" fill="${on}"/>`+ln('M15 4 6 98',3.500)+ln('M46 4 46.500 43Q56 29 98 19',3.500)+ln('M98 57Q72 63 68.500 98',3.500)+arw('M52 97Q53 60 77 45','95 33 82 62 63 34');
+ const bd=!uoS&&(out||inp)?(X=>`<rect x="${X}" y="-5" width="42" height="23" rx="6" fill="#0c9155" stroke="#fff" stroke-width="2.500"/><text x="${X+21}" y="12.500" text-anchor="middle" font-size="16.500" font-weight="900" fill="#fff" font-family="-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif">${out?'출구':'입구'}</text>`)(L?-4:62):'';
+ return D+(L?`<g transform="translate(100 0) scale(-1 1)">${road}</g>`:road)+bd}
 function fitSvg(s){try{const b=s.getBBox();if(!b.width&&!b.height)return;const z=Math.max(b.width,b.height)+16;s.setAttribute('viewBox',`${b.x+b.width/2-z/2} ${b.y+b.height/2-z/2} ${z} ${z}`)}catch(e){}}
 function rotIcon(sw,num,c){sw=Math.max(35,Math.min(325,sw));const r=27,a=(180-sw)*R,p=(q,o=0)=>[50+q*Math.sin(a+o),50-q*Math.cos(a+o)].map(v=>v.toFixed(1)).join(' '),S=`fill="none" stroke-linecap="round" stroke-linejoin="round"`;
  return`<circle cx="50" cy="50" r="${r}" stroke="${c}" stroke-width="9" opacity=".3" fill="none"/><path d="M50 104V${50+r}A${r} ${r} 0 ${sw>180?1:0} 0 ${p(r)}L${p(48)}" stroke="${c}" stroke-width="11" ${S}/><path d="M${p(43,.36)}L${p(60)}L${p(43,-.36)}Z" fill="${c}" stroke="${c}" stroke-width="5" stroke-linejoin="round"/>`+(num?`<text x="50" y="51" fill="${c}" font-size="33" font-weight="900" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif">${num}</text>`:'')}
 const rotSw=g=>g&&g.rb&&!g.rb.none?g.rb.sw:g?((180-turnAngle(g.type))%360+360)%360||360:180;
-function drawArrow(t,g){if(isRot(t)&&g)$('arrow').innerHTML=rotIcon(rotSw(g),g.rb&&g.rb.n||0,'#fff');else arrow0(t);$('arrow').classList.toggle('ro',isRot(t));$('arrow').classList.toggle('uo',isUO(t)&&!uoS);fitSvg($('arrow'))}
-function arrow0(t){const s=$('arrow'),W='stroke="#fff" stroke-width="11" fill="none" stroke-linecap="round" stroke-linejoin="round"';if(isUO(t)){s.innerHTML=uoSign(t);return}
+function drawArrow(t,g){if(isRot(t)&&g)$('arrow').innerHTML=rotIcon(rotSw(g),g.rb&&g.rb.n||0,'#fff');else arrow0(t);$('arrow').classList.toggle('ro',isRot(t));$('arrow').classList.toggle('uo',(isUO(t)||isExit(t))&&!uoS);fitSvg($('arrow'))}
+function arrow0(t){const s=$('arrow'),W='stroke="#fff" stroke-width="11" fill="none" stroke-linecap="round" stroke-linejoin="round"';if(isUO(t)||isExit(t)){s.innerHTML=roadPic(t);return}
  if(t===101||t===1000){s.innerHTML='<path d="M50 92C28 62 22 52 22 38a28 28 0 0 1 56 0c0 14-6 24-28 54Z" fill="#fff"/><circle cx="50" cy="38" r="11" fill="#1d4fb8"/>';return}
  if(t===3||t===23){s.innerHTML=`<path d="M70 90V38a20 20 0 0 0-40 0v32" ${W}/><path d="M14 56 30 74 46 56" ${W}/>`;return}
  const a=turnAngle(t),x=50+36*Math.sin(a*R),y=54-36*Math.cos(a*R),hd=(q)=>{const b=(a+q)*R;return`${x+22*Math.sin(b)} ${y-22*Math.cos(b)}`};
@@ -1812,9 +1814,9 @@ const RW={motorway:11.5,trunk:11,primary:11,secondary:10,tertiary:8,minor:6};
 function drawUnder(g){const el=$('jxW'),t=g.type,dn=t===15||t===17,me=t===15||t===14,rt=nav.rt;let mir=1,known=0;
  if(!me){const q=at(rt,g.al),o=q.p,M=.0016,F=roadsIn(o[0]-M,o[1]-M,o[0]+M,o[1]+M);if(F){known=1;const kx=111320*Math.cos(o[1]*R),h=bearing(at(rt,Math.max(0,g.al-30)).p,at(rt,Math.max(1,g.al-2)).p)*R;let b=null;for(const w of F)if(w.properties.brunnel===(dn?'tunnel':'bridge')&&RW[w.properties.class])for(const l of w.lines)for(const p of[l[0],l[l.length-1]]){const e=(p[0]-o[0])*kx,n=(p[1]-o[1])*110574,y=e*Math.sin(h)+n*Math.cos(h),X=e*Math.cos(h)-n*Math.sin(h);if(y>-15&&y<130&&Math.abs(X)<35&&(!b||y<b[1]))b=[X,y]}if(b&&b[0]>4)mir=-1}}
  const key='U'+g.al+t+mir+known+dcol()+innerWidth+el.className;el.hidden=false;if(key===jxKey)return true;jxKey=key;
- const{x,W,H,u}=jxCanvas(el),sm=u<1,col=dcol(),hz=H*(dn?.37:.42),f=dn?Math.max(H*1.12,W*.6):H*1.05,ht=dn?6.4:7,P=eye(W,hz,f,ht,dn?(sm?3.6:3):(sm?6.6:7.5),mir),K=kit(x,P,2.2,900,false);
+ const{x,W,H,u}=jxCanvas(el),sm=u<1,col=dcol(),hz=H*(dn?.37:.6),f=dn?Math.max(H*1.12,W*.6):H*1.02,ht=dn?6.4:5.6,P=eye(dn?W:W*(1+(me?.5:.1)*mir),hz,f,ht,dn?(sm?3.6:3):me?10.6:11.6,mir),K=kit(x,P,2.2,900,false);
  skyBg(x,W,H,hz,sdOf(g),true);
- const Y0=dn?5.5:8,Yp=dn?31:34,D_=4.5,zf=p=>{const t=Math.max(0,Math.min(1,(p[1]-Y0)/(Yp-Y0-2)));return dn?-D_*t:5.4*ss_(t)},rx=()=>0,sx=()=>13.4,hw=5.7,GL=n=>{for(const[X,Y,h]of n){const p=P(X,Y);tree2(x,p[0],p[1],h/Y*f,Math.round(X))}};
+ const Y0=dn?5.5:9,Yp=dn?31:33,D_=4.5,HT=9.4,zf=p=>{const t=Math.max(0,Math.min(1,(p[1]-Y0)/(Yp-Y0-2)));return dn?-D_*t:HT*ss_(t)},rx=()=>0,sx=()=>dn?13.4:18.6,hw=5.7,GL=n=>{for(const[X,Y,h]of n){const p=P(X,Y);tree2(x,p[0],p[1],h/Y*f,Math.round(X))}};
  // 나무 몇 그루: 양쪽 바깥에만
  GL([[-19,62,6.5],[31,70,6.5],[-15.5,38,6],[25.5,44,6]]);
  // 오른쪽 옆길: 같은 방향으로 곧게
@@ -1836,17 +1838,21 @@ function drawUnder(g){const el=$('jxW'),t=g.type,dn=t===15||t===17,me=t===15||t=
   railing(x,P,top,-hw-.3);railing(x,P,top.filter(p=>p[1]>Y0+1),hw+.3);
  }else{main();
   const up=seqL(rx,Y0,Yp),br=seqL(rx,Yp,150);
-  // 다리 옆면과 기둥
-  for(const y of[Yp+44,Yp+22,Yp+4])K.quad([[hw-1.6,y,0],[hw-.2,y,0],[hw-.2,y,4.6],[hw-1.6,y,4.6]],'#b9c0c3');K.band(br,hw,hw,'#c7cdcf',()=>4.4,()=>5.4);
-  for(let i=0;i<up.length-1;i++){const a=up[i],b=up[i+1];K.quad([[hw,a[1],0],[hw,b[1]+.06,0],[hw,b[1]+.06,zf(b)],[hw,a[1],zf(a)]],mix('#dfe3e2','#c3c9ca',i/up.length))}
-  K.band([...up,...br],-hw,hw,'#868c91',zf);K.band([...up,...br],-hw+.25,-hw+.5,'#fff',zf);K.band([...up,...br],hw-.5,hw-.25,'#fff',zf);for(const s of[-1,1])K.dash(seqL(rx,2.6,90,.8),s*1.95,.2,'rgba(255,255,255,.92)',2.6,3.4,p=>p[1]<Y0?0:zf(p));
-  railing(x,P,[...up,...br.filter(p=>p[1]<90)],-hw+.05,zf);railing(x,P,[...up,...br.filter(p=>p[1]<90)],hw-.05,zf)}
+  // 먼 곳부터: 기둥 → 상판 밑면 → 상판 옆면 → 오르막 옹벽 → 길
+  const TH=1.5,un=HT-TH,pier=(y,z)=>{const w=1.5,c=hw-2.6;K.quad([[-c-w,y,0],[-c,y,0],[-c,y,z-1],[-c-w,y,z-1]],'#aab2b6');K.quad([[c,y,0],[c+w,y,0],[c+w,y,z-1],[c,y,z-1]],'#dde1e1');K.quad([[c+w,y,0],[c+w,y+1.6,0],[c+w,y+1.6,z-1],[c+w,y,z-1]],'#b4bbbe');K.quad([[-hw+.6,y,z-1.1],[hw-.3,y,z-1.1],[hw-.3,y,z+.05],[-hw+.6,y,z+.05]],'#cbd1d2')};
+  for(const y of[150,118,92,71,54])pier(y,un);K.band(br,-hw,hw,'#7d868b',()=>un);
+  const iW=up.findIndex(p=>zf(p)>4.6),wall=up.slice(0,iW+1),open=up.slice(iW);pier(41,un);
+  K.band(open,-hw,hw,'#747d82',p=>zf(p)-TH);{const p=open[0],q=open.find(p=>p[1]>open[0][1]+6)||open[open.length-1];pier(q[1]+1,zf(q)-TH)}
+  K.band([...open,...br],hw,hw,'#e6e9e8',p=>zf(p)-TH,p=>zf(p)+.15);K.band([...open,...br],hw,hw,'#bfc6c8',p=>zf(p)-TH,p=>zf(p)-TH+.4);
+  for(let i=0;i<wall.length-1;i++){const a=wall[i],b=wall[i+1];K.quad([[hw,a[1],0],[hw,b[1]+.06,0],[hw,b[1]+.06,zf(b)+.15],[hw,a[1],zf(a)+.15]],mix('#e6e9e8','#d2d7d8',i/wall.length))}
+  {const G=x.createLinearGradient(0,P(0,Yp,HT)[1],0,H);G.addColorStop(0,'#8b9298');G.addColorStop(.7,ASP);K.band(up,-hw,hw,G,zf)}K.band(up,-hw+.25,-hw+.5,'#fff',zf);K.band(up,hw-.5,hw-.25,'#fff',zf);for(const s of[-1,1])K.dash(seqL(rx,2.6,Yp-3,.8),s*1.95,.2,'rgba(255,255,255,.92)',2.6,3.4,p=>p[1]<Y0?0:zf(p));
+  railing(x,P,up,-hw+.05,zf);railing(x,P,[...up,...br.filter(p=>p[1]<120)],hw-.05,zf)}
  // 옆길 바닥 화살표와 갈 길
- if(me)for(const y of[17,30])roadArr(K,13.4,y,1.5,'rgba(255,255,255,.75)');
- const z2=p=>p[1]<Y0?0:zf(p);me?wayLine(x,P,seqL(rx,3,dn?Yp-.5:Yp-1,.7),1.7,col,z2,dn?6:7):wayLine(x,P,seqL(y=>sx()-(1-ss_((y-2)/9))*3.2,3,44,.7),1.7,col,null,9);
+ if(me)for(const y of[17,30])roadArr(K,sx(),y,1.5,'rgba(255,255,255,.75)');
+ const z2=p=>p[1]<Y0?0:zf(p);me?wayLine(x,P,seqL(rx,3,dn?Yp-.5:Yp-6,.7),1.7,col,z2,dn?6:8):wayLine(x,P,seqL(y=>sx()-(1-ss_((y-2)/9))*3.2,3,44,.7),1.7,col,null,9);
  // 노란 표지와 X
- const nm=dn?'지하차도':'고가도로',fs=sm?17:18,a=P(0,Yp,dn?1.1:5.4),b=P(13.4,dn?30:27);x.font=`800 ${fs}px ${FT}`;const by=dn?a[1]-fs*1.95-(sm?9:11):a[1]-fs*1.95-(sm?14:16),B=board2(x,W,a[0]+(dn?0:-(sm?4:0)*mir),Math.max(4,by),[nm],me?(dn?180:0):null,{bg:'#fcc419',fg:'#1c2126',fs,leg:a[1]});
- if(me)xMark(x,Math.max(16,Math.min(W-16,b[0])),b[1]-(sm?20:24),sm?13:15);else{xMark(x,B[0]+B[2]/2,B[1]+B[3]+(dn?(a[1]-B[1]-B[3])+f*.075:16),sm?11:13);const c=P(13.4,46),w2=x.measureText('옆길').width+fs*2.6;board2(x,W,mir>0?B[0]+B[2]+5+w2/2:B[0]-5-w2/2,Math.max(4,B[1]-(sm?3:0)),['옆길'],0,{fs,leg:c[1]-3,legs:[.5]})}
+ const nm=dn?'지하차도':'고가도로',fs=sm?17:18,a=P(0,Yp,dn?1.1:HT+1),b=P(sx(),dn?30:27);x.font=`800 ${fs}px ${FT}`;const by=dn?a[1]-fs*1.95-(sm?9:11):a[1]-fs*1.95-(sm?14:16),B=board2(x,W,a[0]+(dn?0:-(sm?4:0)*mir),Math.max(4,by),[nm],me?(dn?180:0):null,{bg:'#fcc419',fg:'#1c2126',fs,leg:a[1]});
+ if(me)xMark(x,Math.max(16,Math.min(W-16,b[0])),b[1]-(sm?20:24),sm?13:15);else{xMark(x,B[0]+B[2]/2,B[1]+B[3]+(dn?(a[1]-B[1]-B[3])+f*.075:16),sm?11:13);const c=P(sx(),46),w2=x.measureText('옆길').width+fs*2.6;board2(x,W,mir>0?B[0]+B[2]+5+w2/2:B[0]-5-w2/2,Math.max(4,B[1]-(sm?3:0)),['옆길'],0,{fs,leg:c[1]-3,legs:[.5]})}
  $('jxT').textContent=act(g);return true}
 function drawJx(g,d){const el=$('jxW'),lim=isUO(g.type)?500:800;if(store.get('jxS','on')==='off'||d>lim||d<3){el.hidden=true;return false}
  jxNew();if(isUO(g.type))return drawUnder(g);const key=g.al+'|'+(g.gl||'')+dcol()+innerWidth+el.className;el.hidden=false;if(key===jxKey)return true;jxKey=key;
@@ -2090,7 +2096,7 @@ let thenK='';function guide(f){const n=nav,rt=n.rt,next=rt.guides.filter(g=>g.al
  if(d<=(ex?700:260)){if(n.tg!==g){n.tg=g;vTurn(g)}}else if(n.tg&&n.al>n.tg.al+40){n.tg=null;vTurn(null)}
 if(od)$('what').textContent=(od.n>1?od.n+'번째 길로 ':'이번 길로 ')+brief(g);
  if(n.gid!==g){if(n.gid)drawSkip(rt,null);n.gid=g}
- const h=next[1];$('then').hidden=!h||!$('roads').hidden||!$('jxW').hidden;if(h){const k=h.type+'|'+fmtD(h.al-g.al);if(k!==thenK){thenK=k;const A=$('arrow'),o=A.innerHTML;uoS=1;drawArrow(h.type,h);uoS=0;$('then').innerHTML=`<small>다음</small><svg viewBox="${A.getAttribute('viewBox')}">${A.innerHTML}</svg><span class="num">${fmtD(h.al-g.al)}</span>`;A.innerHTML=o;A.classList.toggle('ro',isRot(g.type));A.classList.toggle('uo',isUO(g.type));fitSvg(A)}}
+ const h=next[1];$('then').hidden=!h||!$('roads').hidden||!$('jxW').hidden;if(h){const k=h.type+'|'+fmtD(h.al-g.al);if(k!==thenK){thenK=k;const A=$('arrow'),o=A.innerHTML;uoS=1;drawArrow(h.type,h);uoS=0;$('then').innerHTML=`<small>다음</small><svg viewBox="${A.getAttribute('viewBox')}">${A.innerHTML}</svg><span class="num">${fmtD(h.al-g.al)}</span>`;A.innerHTML=o;A.classList.toggle('ro',isRot(g.type));A.classList.toggle('uo',isUO(g.type)||isExit(g.type));fitSvg(A)}}
  // 제공 소요 시간(신호 대기 등 포함)에 맞춰 남은 시간을 비례 조정
  const tot=rt.time[rt.time.length-1]||1,left=(tot-at(rt,n.al).time)/tot*rt.dur;
  $('eta').textContent=clock(left)+' 도착';{const e=batNav(n);$('rest').textContent=`${fmtD(rt.len-n.al)} · ${fmtT(left)}${(!$('top').hidden&&!document.body.classList.contains('sh'))||(e===''&&!batOn())?' 남음':''}`;const tp=!$('top').hidden&&!document.body.classList.contains('sh');if(e===''&&batOn()&&!tp){const b=document.createElement('span');b.className='bt';b.textContent=useTxt(batUse(rt,n.al,rt.len));$('rest').append(b);if($('rest').scrollWidth>$('rest').clientWidth+1)b.textContent='−'+Math.max(1,Math.round(batUse(rt,n.al,rt.len)))+'%'}if(e!==''&&!tp){const b=document.createElement('span');b.className='bt'+(e<15?' low':'');b.setAttribute('aria-label','도착할 때 배터리 예상');b.innerHTML='<svg viewBox="0 0 22 12" width="19" height="11" aria-hidden="true"><rect x="1" y="1" width="17" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="3" y="3" width="'+(13*Math.max(.08,Math.min(1,e/100))).toFixed(1)+'" height="6" rx="1" fill="currentColor"/><rect x="19.2" y="4" width="2" height="4" rx="1" fill="currentColor"/></svg> '+(e<1?'부족':Math.round(e)+'%');$('rest').append(b)}}
