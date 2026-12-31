@@ -491,10 +491,10 @@ body.sh.nod #dirC{left:var(--dx)!important;top:auto!important;bottom:calc(var(--
 #jdM{position:absolute;left:50%;top:50%;width:100%;height:100%;transform:translate(-50%,-50%);transition:transform .5s linear}
 #map .up.pn{transform-origin:50% 100%}
 #dirC.fr #dirD,#dirC.fr #dirL,#dirC.ct #dirL{color:#eef1f3!important}
-/* 휴대폰: 지나칠 길 안내는 한 줄만 */
-@media (max-width:999px),(max-height:679px){#roads{zoom:1!important;padding:7px 14px 8px;gap:0;width:auto}#roads svg{display:none}#roads p{display:none;height:auto;flex-direction:row;align-items:center;justify-content:flex-start;gap:6px;font-size:15px;font-weight:700;white-space:nowrap}#roads p b{font-size:17px}
-#roads[data-k=rd] p:last-child,#roads[data-k=uo] p:last-child,#roads[data-k=ex] p:first-child{display:flex}#roads[data-k=uo] p b,#roads[data-k=ex] p b:not(.gl){display:none}
-#roads[data-k=rd] p span::before{content:'앞 길은 '}#roads p.no::before{content:'×';flex:none;width:19px;height:19px;border-radius:50%;background:#c62828;border:1.5px solid #fff;color:#fff;font-size:17px;line-height:18px;text-align:center;box-sizing:border-box}}
+/* 휴대폰: 지나칠 길 안내는 작은 그림 옆에 한 줄씩 */
+@media (max-width:999px),(max-height:679px){#roads{zoom:1!important;padding:5px 14px 6px 12px;gap:10px;align-items:center}#roads svg{zoom:.6}#roads p{height:27.6px;flex-direction:row;align-items:center;justify-content:flex-start;gap:6px;font-size:14.5px;font-weight:600;white-space:nowrap}#roads p b{font-size:17px}#roads p b.gl{align-self:center;font-size:13.5px;padding:2px 7px}
+#roads[data-k=uo] p.no b,#roads[data-k=ex] p b:not(.gl):not(:empty){display:none}#roads[data-k=ex] p:last-child b{display:inline!important}}
+@media (max-width:389px){#roads p{font-size:13px;gap:5px}#roads p b{font-size:15px}#roads p b.gl{font-size:12px;padding:2px 5px}#roads{gap:8px;padding-left:9px;padding-right:9px}}
 </style>
 </head>
 <body>
@@ -656,7 +656,7 @@ body.sh.nod #dirC{left:var(--dx)!important;top:auto!important;bottom:calc(var(--
 
 <script>
 'use strict';
-const VER=105;
+const VER=106;
 const $=id=>document.getElementById(id);
 let fix=null,nav=null,pv=null;
 // 오류 기록: 키와 주소는 지우고 짧게 남긴다 (위치 상태 화면에서 확인)
