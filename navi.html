@@ -688,7 +688,7 @@ body #top.hz #tpL{display:grid!important;grid-template-columns:auto auto!importa
 
 <script>
 'use strict';
-const VER=111;
+const VER=112;
 const $=id=>document.getElementById(id);
 let fix=null,nav=null,pv=null;
 // 오류 기록: 키와 주소는 지우고 짧게 남긴다 (위치 상태 화면에서 확인)
@@ -790,6 +790,8 @@ function parseRoute(r){const pts=[],cum=[],time=[],nm=[],ts=[],guides=[];let len
   if(!best)continue;const al=g.type===101?len:best.al;prev=al;
   guides.push({al,type:g.type,text:g.guidance||g.name||'',name:g.name||'',said:{}})}
  if(!guides.some(g=>g.type===101))guides.push({al:len,type:101,text:'목적지',name:'',said:{}});
+ // 방향을 알려 주지 않는 출구·입구인데 내 길이 왼쪽으로 뚜렷이 휘면 왼쪽 그림을 쓴다
+ for(const g of guides)if([7,10,42,45].includes(g.type)&&g.al>70&&g.al+100<len&&angDiff(bearing(at(o,g.al-60).p,at(o,g.al-5).p),bearing(at(o,g.al+20).p,at(o,g.al+100).p))<-18){g.type++;g.nosd=1}
  return o}
 
 /* ---------- 단속카메라·방지턱 (공공데이터) ----------
@@ -1563,7 +1565,7 @@ function say(text,n=1,tap=false){const m=store.get('voice','on');if(m==='off'){s
 // 이어지는 안내는 짧은 이름으로: 그다음 바로 오른쪽 출구예요
 function thenSay(h){const a=act(h),sd=(/왼쪽|오른쪽/.exec(a)||[''])[0],w=h.type===1000?'경유지':/회전교차로|로터리/.test(a)?'회전교차로':/옆길/.test(a)?'옆길':/지하차도/.test(a)?'지하차도':/고가/.test(a)?'고가도로':/톨게이트/.test(a)?'톨게이트':/출구/.test(a)?(sd+' 출구').trim():/입구|들어가/.test(a)?(sd+' 입구').trim():/유턴/.test(a)?'유턴':/좌회전/.test(a)?'좌회전':/우회전/.test(a)?'우회전':sd?sd+' 길':'';return w?` 그다음 바로 ${w}${(w.charCodeAt(w.length-1)-44032)%28?'이에요':'예요'}.`:''}
 function act(g){return actW(g).replace(/(왼쪽|오른쪽) 길로 직진하세요/,'$1 길로 가세요')}
-function actW(g){const t=g.type,s={1:'좌회전하세요',2:'우회전하세요',3:'유턴하세요',5:'왼쪽 길로 가세요',6:'오른쪽 길로 가세요',7:'출구로 나가세요',8:'왼쪽 출구로 나가세요',9:'오른쪽 출구로 나가세요',10:'고속도로로 들어가세요',11:'왼쪽 고속도로 입구로 들어가세요',12:'오른쪽 고속도로 입구로 들어가세요',14:'고가도로로 올라가세요',15:'지하차도로 내려가세요',16:'고가도로 말고 옆길로 가세요',17:'지하차도 말고 옆길로 가세요',42:'도시고속도로 출구로 나가세요',43:'왼쪽 출구로 나가세요',44:'오른쪽 출구로 나가세요',45:'도시고속도로로 들어가세요',46:'왼쪽 도시고속도로 입구로 들어가세요',47:'오른쪽 도시고속도로 입구로 들어가세요',48:'왼쪽 고속도로로 들어가세요',49:'오른쪽 고속도로로 들어가세요',82:'왼쪽 길로 직진하세요',83:'오른쪽 길로 직진하세요'}[t];if(s)return s;
+function actW(g){const t=g.type,s={1:'좌회전하세요',2:'우회전하세요',3:'유턴하세요',5:'왼쪽 길로 가세요',6:'오른쪽 길로 가세요',7:'출구로 나가세요',8:'왼쪽 출구로 나가세요',9:'오른쪽 출구로 나가세요',10:'고속도로로 들어가세요',11:'왼쪽 고속도로 입구로 들어가세요',12:'오른쪽 고속도로 입구로 들어가세요',14:'고가도로로 올라가세요',15:'지하차도로 내려가세요',16:'고가도로 말고 옆길로 가세요',17:'지하차도 말고 옆길로 가세요',42:'도시고속도로 출구로 나가세요',43:'왼쪽 출구로 나가세요',44:'오른쪽 출구로 나가세요',45:'도시고속도로로 들어가세요',46:'왼쪽 도시고속도로 입구로 들어가세요',47:'오른쪽 도시고속도로 입구로 들어가세요',48:'왼쪽 고속도로로 들어가세요',49:'오른쪽 고속도로로 들어가세요',82:'왼쪽 길로 직진하세요',83:'오른쪽 길로 직진하세요',61:'배를 타는 구간이에요',62:'배에서 내리는 구간이에요',86:'갈라진 뒤 다시 합쳐지는 구간이에요'}[t];if(s)return g.nosd?s.replace(/^왼쪽 /,''):s;
  const c=t>=18&&t<=29?t-17:t>=30&&t<=41?t-29:t>=70&&t<=81?t-69:0,N=['','한','두','세','네','다섯','여섯','일곱','여덟','아홉','열','열한','열두'];
  if(c)return t<30?N[c]+' 시 방향으로 가세요':`회전교차로에서 ${N[c]} 시 방향으로 나가세요`;
  return t===101?'목적지예요':t===1000?'경유지예요':t===84||t===85||t===300?'톨게이트가 있어요':`${g.text} 방향이에요`}
@@ -1572,7 +1574,7 @@ const spoken=m=>m>=975?(Math.round(m/100)/10)+'킬로미터':Math.max(50,Math.ro
 
 // "도청 방면으로 우회전" → 방면과 동작으로 나눠 짧게
 const cut=t=>{const m=/^(.+?방면)(?:으로)? ?(.+)$/.exec(t||'');return m?[m[2],m[1]]:[t||'','']};
-const brief=g=>{const a=cut(g.text)[0];return a.replace(/회전교차로에서 (왼쪽|오른쪽) ?/,'회전교차로 ').replace(/고속도로 출구/,'출구').replace(/도시고속도로/,'도시고속')};
+const brief=g=>{const a=cut(g.text)[0];return a.replace(/(회전 ?교차로|로터리)에서 (?:(?:왼쪽|오른쪽) ?)?/,'$1 ').replace(/도시고속도로/,'도시고속').replace(/고속도로 출구/,'출구')};
 /* ---------- 화살표 ---------- */
 function turnAngle(t){if(t===1)return-90;if(t===2)return 90;if(t===3)return 180;if([5,8,11,43,46,48,82].includes(t))return-40;if([6,7,9,10,12,42,44,45,47,49,83].includes(t))return 40;
  const h=t>=18&&t<=29?t-17:t>=30&&t<=41?t-29:t>=70&&t<=81?t-69:0;if(h)return h===12?0:h<=6?h*30:h*30-360;return 0}
@@ -1593,9 +1595,9 @@ const rotSw=g=>g&&g.rb&&!g.rb.none?g.rb.sw:g?((180-turnAngle(g.type))%360+360)%3
 function drawArrow(t,g){if(isRot(t)&&g)$('arrow').innerHTML=rotIcon(rotSw(g),g.rb&&g.rb.n||0,'#fff');else arrow0(t);$('arrow').classList.toggle('ro',isRot(t));$('arrow').classList.toggle('uo',isUO(t)&&!uoS);fitSvg($('arrow'))}
 function arrow0(t){const s=$('arrow'),W='stroke="#fff" stroke-width="11" fill="none" stroke-linecap="round" stroke-linejoin="round"';if(isUO(t)){s.innerHTML=uoS?uoIcon(t,'#fff'):uoSign(t);return}
  if(t===101||t===1000){s.innerHTML='<path d="M50 92C28 62 22 52 22 38a28 28 0 0 1 56 0c0 14-6 24-28 54Z" fill="#fff"/><circle cx="50" cy="38" r="11" fill="#1d4fb8"/>';return}
- if(t===3){s.innerHTML=`<path d="M70 90V38a20 20 0 0 0-40 0v32" ${W}/><path d="M14 56 30 74 46 56" ${W}/>`;return}
+ if(t===3||t===23){s.innerHTML=`<path d="M70 90V38a20 20 0 0 0-40 0v32" ${W}/><path d="M14 56 30 74 46 56" ${W}/>`;return}
  const a=turnAngle(t),x=50+36*Math.sin(a*R),y=54-36*Math.cos(a*R),hd=(q)=>{const b=(a+q)*R;return`${x+22*Math.sin(b)} ${y-22*Math.cos(b)}`};
- const round=(t>=30&&t<=41)||(t>=70&&t<=81);
+ const round=(t>=30&&t<=41)||(t>=70&&t<=81);if(!round&&Math.abs(a)>=105){const q=Math.abs(a)>135,b=Math.abs(a)*R,X=q?76:82,Y=q?64:50,e=k=>`${X+22*Math.sin(b+k*R)} ${Y-22*Math.cos(b+k*R)}`;s.innerHTML=`<g${a<0?' transform="translate(100 0) scale(-1 1)"':''}><path d="${q?'M26 94V40A18 18 0 0 1 60 31L76 64':'M26 94V40Q26 23 42 30L82 50'}" ${W}/><path d="M${e(140)}L${X} ${Y}L${e(-140)}" ${W}/></g>`;return}
  s.innerHTML=`<path d="M50 94V54L${x} ${y}" ${W}/><path d="M${hd(140)}L${x} ${y}L${hd(-140)}" ${W}/>`+(round?'<circle cx="50" cy="54" r="13" fill="#1d4fb8" stroke="#fff" stroke-width="7"/>':'')}
 
 /* ---------- 목적지 → 경로 ---------- */
@@ -1696,7 +1698,8 @@ let dirKey='';
 const dCell={s:'M31 54V14M19 25 31 12 43 25',r:'M17 54V34Q17 24 27 24H48M37 12 50 24 37 36',l:'M45 54V34Q45 24 35 24H14M25 12 12 24 25 36',xr:'M20 54V42Q20 36 25 31L44 13M28 12H45V29',xl:'M42 54V42Q42 36 37 31L18 13M34 12H17V29',u:'M44 54V28Q44 14 31 14T18 28V44M8 34 18 46 28 34'};
 // 다음 안내가 무엇이든 항상 아래에 보여 준다
 const hotNow=(g,d)=>g.hot||(g.hot=d<=(isExit(g.type)?Math.max(700,Math.min(1500,fix.v*36)):Math.max(300,Math.min(800,fix.v*25))));
-const laneTip=g=>{const t=g.type,a=turnAngle(t);if(nav&&(countable(t)||t===3)&&lanesOf(nav.rt,g)===1)return'';if(isRot(t)||isUO(t)||t===101||t===7||t===10)return'';if(t===3)return'왼쪽';if(isExit(t))return[5,8,11,43,46,48,82].includes(t)?'왼쪽':'오른쪽';return Math.abs(a)<40||Math.abs(a)>170?'':a<0?'왼쪽':'오른쪽'};
+const noSd=g=>!!g.nosd||[7,10,42,45].includes(g.type);
+const laneTip=g=>{const t=g.type,a=turnAngle(t);if(nav&&(countable(t)||t===3)&&lanesOf(nav.rt,g)===1)return'';if(isRot(t)||isUO(t)||t===101||noSd(g))return'';if(t===3)return'왼쪽';if(isExit(t))return[5,8,11,43,46,48,82].includes(t)?'왼쪽':'오른쪽';return Math.abs(a)<40||Math.abs(a)>170?'':a<0?'왼쪽':'오른쪽'};
 const tgCells=(ln,hi)=>{const has=k=>[...ln].some(c=>k.includes(c)),K=hi?(has('hb')?'hb':'vy'):has('tb')?'tb':'vw',o=[];[...ln].forEach((c,i)=>{if(K.includes(c))o.push(i+1);else if(o[o.length-1]!==0)o.push(0)});return o.some(Boolean)?o:null};
 const tgSvg=o=>{let x=1,s='';for(const n of o){const w=n?n>9?42:34:30;s+=`<rect x="${x}" y="1" width="${w}" height="42" fill="${n?'#2f63d6':'#5b6067'}" stroke="#14171a" stroke-width="2"/>`+(n?`<text x="${x+w/2}" y="30" text-anchor="middle" font-size="24" font-weight="700" fill="#fff">${n}</text>`:[-7,0,7].map(q=>`<circle cx="${x+w/2+q}" cy="22" r="2.3" fill="#fff"/>`).join(''));x+=w}return[x+1,s]};
 const rotLn=g=>{const a=g.rb&&!g.rb.none?Math.min(g.al,g.rb.s0):g.al;if(g.lnR==null||g.lnA!==a||(!g.lnR&&Date.now()-g.lnT>1500)){g.lnA=a;g.lnT=Date.now();g.lnR=Math.min(6,lanesOf(nav.rt,{...g,al:a})||0)}return g.lnR};
@@ -1707,8 +1710,9 @@ el.classList.remove('fr','ct');if(g.type===300||g.type===84||g.type===85){const 
  $('dirC').classList.remove('tg');const t=g.type;let all,me;const hot=hotNow(g,d),OFF='#8d969d',MC=hot?dcol():OFF;
  if(countable(t)){if(!g.dr&&Date.now()-(g.drT||0)>500){g.drT=Date.now();g.dr=dirsAt(nav.rt,g)}const a=turnAngle(t);me=Math.abs(a)<30?'s':a<0?'l':'r';all=g.dr?g.dr.all:[me]}
  else if(t===3){me='u';all=['u']}else if(isExit(t)){me=[5,8,11,43,46,48,82].includes(t)?'xl':'xr';all=me==='xl'?['xl','s']:['s','xr']}else if(isUO(t)){me=t===14||t===15?'a':'b';all=['a','b']}else if(isRot(t)){me='i';all=['i']}else{el.hidden=true;return}
+ const sl=x=>(x==='r'||x==='l')&&x===me&&countable(t)&&Math.abs(turnAngle(t))<=60?'x'+x:x;
  const N=me==='l'||me==='r'||me==='u'?Math.min(7,lanesOf(nav.rt,g)):0;const k=N+'|'+g.al+'|'+(isRot(t)&&g.rb?g.rb.n||0:'')+t+all.join('')+(g.gl||'')+dcol()+hot;if(k!==dirKey){dirKey=k;const W=62,n=all.length;let s='';all.forEach((x,i)=>{const o=i*W;if(i)s+=`<path d="M${o} 7V59" stroke="#aeb6bc" stroke-width="2.5" stroke-dasharray="8 7"/>`;
-   s+=isUO(t)?(()=>{const on=x===me,cl=on?MC:hot?'#6d757c':OFF,bd=x==='a'?(t===15||t===17?'지하':'고가'):'옆길',y=on&&hot&&/^#(f|ff)/i.test(MC)?'#1b1e22':'#fff';return`<path d="M${o+31} 37V9M${o+20} 19 ${o+31} 8 ${o+42} 19" stroke="${cl}" stroke-width="7.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="${o+9}" y="43" width="44" height="22" rx="6" fill="${on?cl:'#59626a'}"/><text x="${o+31}" y="59.6" text-anchor="middle" font-size="16.5" font-weight="800" fill="${on?y:'#fff'}">${bd}</text>`})():x==='i'?`<g transform="translate(${o+4} 6) scale(.54)">${$('arrow').innerHTML.replace(/#fff/g,MC).replace(/#1d4fb8/g,'#1b2126')}</g>`:`<path transform="translate(${o} 0)" d="${dCell[x]}" stroke="${x===me?(hot&&g.gl?GC[g.gl][1]:MC):hot?'#6d757c':OFF}" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`});let VW=n*W;if(N){const w=N>4?36:42,on=me==='r'?N-1:0;VW=N===1?62:N*w;s='';for(let i=0;i<N;i++){const o=i*w;if(i)s+=`<path d="M${o} 6V60" stroke="#aeb6bc" stroke-width="2.5" stroke-dasharray="8 7"/>`;s+=i===on?`<path transform="translate(${N===1?0:o+w/2-31*.78} ${N===1?0:7}) scale(${N===1?1:.78})" d="${dCell[me]}" stroke="${hot&&g.gl?GC[g.gl][1]:MC}" stroke-width="${N===1?8:9.5}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`:`<path d="M${o+w/2} 22V46" stroke="#7d8890" stroke-width="7" stroke-linecap="round"/>`}}$('dirS').setAttribute('viewBox',`0 0 ${VW} 66`);$('dirS').style.width=VW+'px';$('dirS').innerHTML=s;const ro=isRot(t);if(ro){$('dirS').innerHTML=rotIcon(rotSw(g),g.rb&&g.rb.n||0,MC)}$('dirC').classList.toggle('ro',ro);$('dirC').classList.toggle('uo',isUO(t))}
+   s+=isUO(t)?(()=>{const on=x===me,cl=on?MC:hot?'#6d757c':OFF,bd=x==='a'?(t===15||t===17?'지하':'고가'):'옆길',y=on&&hot&&/^#(f|ff)/i.test(MC)?'#1b1e22':'#fff';return`<path d="M${o+31} 37V9M${o+20} 19 ${o+31} 8 ${o+42} 19" stroke="${cl}" stroke-width="7.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="${o+9}" y="43" width="44" height="22" rx="6" fill="${on?cl:'#59626a'}"/><text x="${o+31}" y="59.6" text-anchor="middle" font-size="16.5" font-weight="800" fill="${on?y:'#fff'}">${bd}</text>`})():x==='i'?`<g transform="translate(${o+4} 6) scale(.54)">${$('arrow').innerHTML.replace(/#fff/g,MC).replace(/#1d4fb8/g,'#1b2126')}</g>`:`<path transform="translate(${o} 0)" d="${dCell[sl(x)]}" stroke="${x===me?(hot&&g.gl?GC[g.gl][1]:MC):hot?'#6d757c':OFF}" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`});let VW=n*W;if(N){const w=N>4?36:42,on=me==='r'?N-1:0;VW=N===1?62:N*w;s='';for(let i=0;i<N;i++){const o=i*w;if(i)s+=`<path d="M${o} 6V60" stroke="#aeb6bc" stroke-width="2.5" stroke-dasharray="8 7"/>`;s+=i===on?`<path transform="translate(${N===1?0:o+w/2-31*.78} ${N===1?0:7}) scale(${N===1?1:.78})" d="${dCell[sl(me)]}" stroke="${hot&&g.gl?GC[g.gl][1]:MC}" stroke-width="${N===1?8:9.5}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`:`<path d="M${o+w/2} 22V46" stroke="#7d8890" stroke-width="7" stroke-linecap="round"/>`}}$('dirS').setAttribute('viewBox',`0 0 ${VW} 66`);$('dirS').style.width=VW+'px';$('dirS').innerHTML=s;const ro=isRot(t);if(ro){$('dirS').innerHTML=rotIcon(rotSw(g),g.rb&&g.rb.n||0,MC)}$('dirC').classList.toggle('ro',ro);$('dirC').classList.toggle('uo',isUO(t))}
  const tip=hot?laneTip(g):'';$('dirD').textContent=d<8?'지금':fmtD(d);const tx=tip?tip+' 차로로':hot&&isUO(t)?(t===15?'지하차도로':t===14?'고가도로로':'옆길로'):isRot(t)&&d<600?(n=>n?`진입 차로 ${n}개`:'')(rotLn(g)):'';$('dirL').hidden=!tx;if(tx)$('dirL').textContent=tx;el.classList.toggle('ct',/^차로 \d개$/.test(tx));el.classList.remove('fr');el.classList.toggle('on',hot);el.style.left=anchor().x+'px';el.hidden=false;if(isRot(t))fitSvg($('dirS'))}
 let roadsKey='';
 function drawRoads(o,g,d){const el=$('roads');el.dataset.k='rd';if(o&&o.n<2)o=null;el.hidden=!o;if(!o){roadsKey='';return}const r=turnAngle(g.type)>0?1:-1,rows=o.n,H=46*rows,x=r>0?22:62,tx=r>0?70:14,key=rows+'|'+r,sv=$('roadsSvg'),tb=$('roadsTxt');
@@ -1853,7 +1857,7 @@ function drawJx(g,d){const el=$('jxW'),lim=isUO(g.type)?500:800;if(store.get('jx
  const end=dir?88:70;wayLine(x,P,seqL(cx,3,end,.7),1.9,col,null,dir?11:12);K.chev(seqL(cx,3,end-14,.8),11,.5,'rgba(255,255,255,.96)');
  // 표지판: 카카오가 알려 준 방면만 쓴다
  const lines=cut_(g).split(/[,·\/ ]+/).filter(Boolean).slice(0,2);if(lines.length){const a=P(mw[0]-1.4,40),b=P(cx(40)+4.6,40),y=hz*(sm?.36:.32),X1=Math.min(a[0],b[0]),X2=Math.max(a[0],b[0]);x.fillStyle='#98a2a9';for(const q of[a,b])x.fillRect(q[0]-1.7,y,3.4,q[1]-y);x.fillRect(X1,y+3,X2-X1,2.4);x.fillRect(X1,y+15,X2-X1,2.4);board2(x,W,(X1+X2)/2-(sm?6:0)*mir,Math.max(3,y-(lines.length>1?10:4)),lines,dir?45*dir:0,{fs:sm?16:18})}
- const T=$('jxT');T.textContent='';if(g.gl){const s=document.createElement('span');s.className='gl';s.style.background=col;s.textContent=GC[g.gl][0]+' 유도선';T.append(s,'따라가세요')}else T.append((L?'왼쪽':'오른쪽')+'으로 '+(/^(10|11|12|45|46|47|48|49)$/.test(g.type)?'들어가세요':'빠지세요'));return true}
+ const T=$('jxT');T.textContent='';if(g.gl){const s=document.createElement('span');s.className='gl';s.style.background=col;s.textContent=GC[g.gl][0]+' 유도선';T.append(s,'따라가세요')}else{const inn=/^(10|11|12|45|46|47|48|49)$/.test(g.type);T.append(noSd(g)?(inn?'입구로 들어가세요':'출구로 나가세요'):g.type===82||g.type===83?(L?'왼쪽':'오른쪽')+' 길로 직진하세요':(L?'왼쪽':'오른쪽')+'으로 '+(inn?'들어가세요':'빠지세요'))}return true}
 const cut_=g=>cut(g.text)[1].replace(/ ?방면$/,'');
 
 /* ---------- 회전교차로 ----------
