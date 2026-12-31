@@ -28,7 +28,7 @@ progress{width:100%;height:12px;appearance:none;border:0;border-radius:6px;overf
 <p class="s" style="margin-top:18px">Voice generated with Typecast (https://typecast.ai)<br>사용한 캐릭터: <span id="cr">소영</span></p>
 </main><script>
 /*VP*/
-const $=i=>document.getElementById(i),API='https://api.typecast.ai',ADD=/[?&]add\b/.test(location.search),BASE=VP.list().filter(([k])=>!ADD||/^급속 충전 \d|^낙스 \d|직진하세요/.test(k)),NAME=ADD?[]:VP.names(),MAP=new Map([...BASE,...NAME]),TEXT=ADD?['급속 충전 3대, 낙스 2대 가능해요.','급속 충전 12대 가능해요.','이제 직진하세요.','이제 회전교차로에서 직진하세요.']:['300미터 앞에서 우회전하세요.','1킬로미터 앞에서 오른쪽 출구로 나가세요. 오른쪽 차로로 이동하세요.','500미터 앞에 과속 단속 카메라가 있어요. 제한속도는 110이에요.','200미터 앞 회전교차로에서 세 번째 출구로 나가세요.','목적지에 도착했어요. 수고하셨어요.'];
+const $=i=>document.getElementById(i),API='https://api.typecast.ai',ADD=/[?&]add\b/.test(location.search),BASE=VP.list().filter(([k])=>!ADD||/^DC콤보/.test(k)),NAME=ADD?[]:VP.names(),MAP=new Map([...BASE,...NAME]),TEXT=ADD?['DC콤보 3대 가능해요.','DC콤보 12대 가능해요.','DC콤보는 빈 자리가 없어요.']:['300미터 앞에서 우회전하세요.','1킬로미터 앞에서 오른쪽 출구로 나가세요. 오른쪽 차로로 이동하세요.','500미터 앞에 과속 단속 카메라가 있어요. 제한속도는 110이에요.','200미터 앞 회전교차로에서 세 번째 출구로 나가세요.','목적지에 도착했어요. 수고하셨어요.'];
 let LIST=[...BASE,...NAME];let key='',V=[],busy=false,stop=false,have=new Map(),db=null,au=new Audio(),cur=null;
 const msg=(i,t,bad)=>{const e=$(i);e.hidden=!t;e.textContent=t||'';e.classList.toggle('bad',!!bad)};
 const on=(i,y)=>{y?$(i).removeAttribute('data-off'):$(i).setAttribute('data-off','')};
@@ -64,12 +64,12 @@ async function pick(){const v=V.find(v=>v.voice_id===$('vo').value),M=v.models.m
 $('vo').onchange=pick;$('mo').onchange=async()=>{au.pause();msg('m2','');msg('m3','');await load();show()};
 $('b2').onclick=()=>run([...new Set(TEXT.flatMap(t=>VP.split(t)))],'m2','sm','아래 문장을 눌러 들어 보세요. 조각을 이어 붙인 실제 안내 모양입니다.');
 $('b3').onclick=()=>{if(busy==='all'){stop=true;$('b3').disabled=true;msg('m3','멈추는 중입니다.');return}run(LIST.map(x=>x[0]),'m3','all','다 만들었습니다. 아래에서 파일로 저장하세요.')};
-if(ADD){document.querySelector('.ck').hidden=$('b2').hidden=true;document.querySelector('h1').textContent='새 안내 음성 만들기';document.querySelector('h1+p').textContent='“급속 충전 3대, 낙스 2대 가능해요”와 “직진하세요” 같은 문장만 새로 만듭니다. 전에 만든 음성은 다시 만들지 않습니다.';document.querySelector('#s2 h2').textContent='2. 목소리 확인';document.querySelector('#s3 h2').textContent='3. 만들기'}
+if(ADD){document.querySelector('.ck').hidden=$('b2').hidden=true;document.querySelector('h1').textContent='DC콤보 음성 만들기';document.querySelector('h1+p').textContent='“DC콤보 3대 가능해요” 같은 문장만 새로 만듭니다. 전에 만든 음성은 다시 만들지 않습니다.';document.querySelector('#s2 h2').textContent='2. 목소리 확인';document.querySelector('#s3 h2').textContent='3. 만들기'}
 $('nm').onchange=()=>show();
 const pack=()=>{const v=V.find(v=>v.voice_id===$('vo').value),F=[],I=[];[...BASE,...NAME].forEach(([k,t],i)=>{if(!have.has(k))return;const f=String(i).padStart(4,'0')+'.mp3';I.push([f,k,t]);F.push([f,new Uint8Array(have.get(k))])});F.unshift(['index.json',new TextEncoder().encode(JSON.stringify({credit:'Voice generated with Typecast (https://typecast.ai)',voice:v?v.nm:'',model:$('mo').value,list:I}))]);return zip(F)};
 const MB=b=>(b.size/1048576).toFixed(1)+'MB';
-$('b4').onclick=()=>{const b=pack(),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=ADD?'kiro-voice-new.zip':'kiro-voice.zip';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),6e5);msg('m4',`저장을 요청했습니다 (${MB(b)}). 파일이 안 보이면 위의 “공유로 저장”을 눌러 주세요.`)};
-$('b5').onclick=async()=>{const b=pack(),f=new File([b],ADD?'kiro-voice-new.zip':'kiro-voice.zip',{type:'application/zip'});try{if(navigator.canShare&&!navigator.canShare({files:[f]}))throw new Error('지원 안 함');await navigator.share({files:[f]});msg('m4',`공유 창에서 보냈습니다 (${MB(b)}).`)}catch(e){msg('m4',e.name==='AbortError'?'공유를 닫았습니다. 다시 누르면 됩니다.':'이 브라우저에서는 공유가 안 됩니다 ('+(e.name==='Error'?e.message:e.name)+'). 이 화면을 캡처해 보내 주세요.',e.name!=='AbortError')}};
+$('b4').onclick=()=>{const b=pack(),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=ADD?'kiro-voice-dc.zip':'kiro-voice.zip';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),6e5);msg('m4',`저장을 요청했습니다 (${MB(b)}). 파일이 안 보이면 위의 “공유로 저장”을 눌러 주세요.`)};
+$('b5').onclick=async()=>{const b=pack(),f=new File([b],ADD?'kiro-voice-dc.zip':'kiro-voice.zip',{type:'application/zip'});try{if(navigator.canShare&&!navigator.canShare({files:[f]}))throw new Error('지원 안 함');await navigator.share({files:[f]});msg('m4',`공유 창에서 보냈습니다 (${MB(b)}).`)}catch(e){msg('m4',e.name==='AbortError'?'공유를 닫았습니다. 다시 누르면 됩니다.':'이 브라우저에서는 공유가 안 됩니다 ('+(e.name==='Error'?e.message:e.name)+'). 이 화면을 캡처해 보내 주세요.',e.name!=='AbortError')}};
 if(navigator.share&&navigator.canShare){$('b5').hidden=false;$('b4').className='q'}
 addEventListener('beforeunload',e=>{if(busy)e.preventDefault()});
 open_().then(d=>db=d).catch(()=>msg('m3','이 브라우저는 임시 저장이 막혀 있어, 화면을 닫으면 처음부터 만들어야 합니다.',true)).finally(show);
