@@ -164,8 +164,7 @@ def standard_csv(data_id):
     if len(rows) < total * 0.98:
         raise ValueError(f"덜 받아짐 {len(rows)}/{total}")
     buf = io.StringIO()
-    writer = csv.writer(buf, lineterminator="
-")
+    writer = csv.writer(buf, lineterminator=chr(10))
     writer.writerow([name for _, name in cols])
     for row in rows:
         writer.writerow(["" if row.get(c) is None else row[c] for c, _ in cols])
