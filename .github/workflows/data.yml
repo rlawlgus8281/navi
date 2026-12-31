@@ -5,6 +5,9 @@ on:
   release:
     types: [published, edited]
   workflow_dispatch:
+  workflow_run:
+    workflows: ['공공데이터 새 파일 받기']
+    types: [completed]
   push:
     branches: [main]
     paths: ['tools/*.py', '.github/workflows/data.yml']

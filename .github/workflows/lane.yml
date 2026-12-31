@@ -4,7 +4,7 @@ name: 겸용 차로·버스차로 갱신
 # 자료가 크게 줄거나 이상하면 저장하지 않고 멈추므로 앱은 전 자료를 그대로 쓴다.
 on:
   workflow_run:
-    workflows: ['OSM 최신 파일 갱신']
+    workflows: ['OSM 최신 파일 갱신', '공공데이터 새 파일 받기']
     types: [completed]
   release:
     types: [published, edited]
