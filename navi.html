@@ -500,12 +500,14 @@ body.sh.nod #dirC{left:var(--dx)!important;top:auto!important;bottom:calc(var(--
 #sign:has(#roads:not([hidden])){border-radius:14px;box-shadow:var(--sh)}
 #sign #roads{border-radius:0 0 14px 14px;box-shadow:none;margin-top:-1px}
 @media (min-width:1000px) and (min-height:680px){#sign #roads{padding:10px 24px 10px 20px;gap:22px;align-items:center}#sign #roads p{height:46px;flex-direction:row;align-items:center;justify-content:flex-start;gap:10px;font-size:20px;font-weight:600;white-space:nowrap}#sign #roads p b{font-size:25px}#sign #roads p b.gl{align-self:center;font-size:19px}#sign #roads[data-k=uo] p.no b,#sign #roads[data-k=ex] p.no b:not(.gl){display:none}}
+#recenter{position:absolute;z-index:6;display:flex;align-items:center;gap:7px;height:46px;padding:0 16px 0 12px;border:0;border-radius:23px;background:#1b1e22;color:#fff;font:inherit;font-size:16px;font-weight:700;white-space:nowrap;box-shadow:var(--sh)}#recenter[hidden]{display:none}#recenter svg{width:22px;height:22px;fill:none;stroke:#5aa2ff;stroke-width:2.4;stroke-linecap:round}
+@media (min-width:1000px) and (min-height:680px){#recenter{height:58px;border-radius:29px;font-size:20px;padding:0 22px 0 17px}#recenter svg{width:27px;height:27px}}
 </style>
 </head>
 <body>
 <div id="edge" aria-hidden="true"></div>
 <script>if(navigator.standalone===true)document.documentElement.classList.add("app")</script>
-<div id="wrap"><div id="map"></div><div id="vmap"></div><div id="car" hidden><svg viewBox="0 0 46 46"><circle cx="23" cy="23" r="21" fill="#fff" stroke="#2563eb" stroke-width="4"/><path d="M23 9 34 34 23 28 12 34Z" fill="#2563eb"/></svg></div><div id="dirC" hidden><svg id="dirS" aria-hidden="true"></svg><b id="dirD" class="num"></b><span id="dirL" hidden></span></div><div id="copy" hidden>지도 © Kakao</div></div>
+<div id="wrap"><div id="map"></div><div id="vmap"></div><div id="car" hidden><svg viewBox="0 0 46 46"><circle cx="23" cy="23" r="21" fill="#fff" stroke="#2563eb" stroke-width="4"/><path d="M23 9 34 34 23 28 12 34Z" fill="#2563eb"/></svg></div><button id="recenter" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6.5"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>내 위치로</button><div id="dirC" hidden><svg id="dirS" aria-hidden="true"></svg><b id="dirD" class="num"></b><span id="dirL" hidden></span></div><div id="copy" hidden>지도 © Kakao</div></div>
 <button id="upd" hidden>새 버전이 있습니다. 눌러서 바꾸기</button>
 <div id="mapMsg" role="status" hidden></div>
 <div id="flash" hidden aria-hidden="true"><i></i></div>
@@ -560,7 +562,6 @@ body.sh.nod #dirC{left:var(--dx)!important;top:auto!important;bottom:calc(var(--
 </section>
 
 <div id="side">
-  <button id="recenter" hidden>내 위치로</button>
   <div id="zoom"><button id="zIn" aria-label="지도 확대">+</button><button id="zOut" aria-label="지도 축소">−</button></div>
   <button id="pkB" aria-label="주차장 찾기"><svg viewBox="0 0 24 24"><path d="M8 21V4h5.6a5.2 5.2 0 0 1 0 10.4H8" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   <button id="evB" aria-label="전기차 충전소 찾기"><svg viewBox="0 0 24 24"><path d="M13.5 2 5 13.5h6L10 22l9-12h-6.2Z" fill="currentColor"/></svg></button>
@@ -661,7 +662,7 @@ body.sh.nod #dirC{left:var(--dx)!important;top:auto!important;bottom:calc(var(--
 
 <script>
 'use strict';
-const VER=107;
+const VER=108;
 const $=id=>document.getElementById(id);
 let fix=null,nav=null,pv=null;
 // 오류 기록: 키와 주소는 지우고 짧게 남긴다 (위치 상태 화면에서 확인)
@@ -1292,7 +1293,9 @@ function topBar(){const n=nav,on=!!n&&store.get('topS','on')!=='off',e=$('top'),
 let topK='',tpT=0;const tpEd=v=>{$('tpR').hidden=!v;$('top').classList.toggle('ed',v);clearTimeout(tpT);if(v)tpT=setTimeout(()=>tpEd(false),5000)};
 $('tpB').onclick=()=>{if(!nav)return;const v=$('tpR').hidden;if(v)$('tpR').value=nav.bp==null?60:Math.round(nav.bp);tpEd(v)};
 $('tpR').oninput=()=>{const n=nav;if(!n)return;const p=+$('tpR').value;store.set('bat',{p,t:Date.now()});Object.assign(n,{bp:p,b0:p,bU:0,bR:n.rt,bA:n.al});batNav(n);topK='';topBar();tpEd(true)};
-function place(){const jo=()=>document.body.classList.contains('jxo'),o0=jo();place_();if(o0!==jo())place_();const z=$('zoom'),x=$('jxW');z.classList.remove('off');if(!x.hidden){const a=x.getBoundingClientRect();for(const e of[z,$('pkB'),$('evB'),$('ovw')]){e.classList.remove('off');const b=e.getBoundingClientRect();e.classList.toggle('off',b.width>0&&b.left<a.right+4&&b.top<a.bottom+4&&b.bottom>a.top)}}else for(const e of[z,$('pkB'),$('evB'),$('ovw')])e.classList.remove('off')}
+function rcPos(){const e=$('recenter');if(e.hidden)return;const V=i=>{const r=$(i).getBoundingClientRect();return r.width>2&&r.height>2&&!$(i).hidden?r:null},b=V('bar'),w=isWide(),H=innerHeight,h=e.offsetHeight||46,W=e.offsetWidth||110;let x=12,y=H-20-h;if(b){if(w){x=b.right+14;y=b.bottom-h}else{x=b.left;y=b.top-(V('copy')?28:10)-h}}for(let k=0;k<3;k++)for(const i of['dirC','info','jxW']){const r=V(i);if(r&&x<r.right+6&&x+W>r.left-6&&y<r.bottom+6&&y+h>r.top-6)y=r.top-10-h}e.style.left=Math.round(x)+'px';e.style.top=Math.round(Math.max(8,y))+'px'}
+setInterval(rcPos,300);new MutationObserver(rcPos).observe($('recenter'),{attributes:true,attributeFilter:['hidden']});
+function place(){const jo=()=>document.body.classList.contains('jxo'),o0=jo();place_();if(o0!==jo())place_();const z=$('zoom'),x=$('jxW');z.classList.remove('off');if(!x.hidden){const a=x.getBoundingClientRect();for(const e of[z,$('pkB'),$('evB'),$('ovw')]){e.classList.remove('off');const b=e.getBoundingClientRect();e.classList.toggle('off',b.width>0&&b.left<a.right+4&&b.top<a.bottom+4&&b.bottom>a.top)}}else for(const e of[z,$('pkB'),$('evB'),$('ovw')])e.classList.remove('off');rcPos()}
 function place_(){topBar();const s=$('sign'),l=$('left'),x=$('jxW'),w=isWide(),on=!x.hidden,lg=x.classList.contains('lg'),y=s.offsetTop+s.offsetHeight+10,x0=s.offsetLeft;
  const sh=w&&innerHeight<480;document.body.classList.toggle('sh',sh);document.body.classList.toggle('jxo',on);l.classList.toggle('row',sh||(on&&lg&&!w));if(sh){x.style.width='';const br=$('bar').getBoundingClientRect(),sr=$('zoom').getBoundingClientRect(),dc=$('dirC');aX=br.width?Math.round((br.right+(sr.width?sr.left:innerWidth-70))/2):0;if(on){x.style.top=s.offsetTop+'px';x.style.left=x0+s.offsetWidth+8+'px'}const y2=s.offsetTop+s.offsetHeight+8;l.style.left='';l.style.top=y2+'px';const md=on||$('top').hidden||y2+62>br.top-4;document.body.classList.toggle('nod',md);dc.style.top=md?'':y2+'px';if(md){dc.style.setProperty('--dx',aX+'px');dc.style.setProperty('--dw',Math.max(150,Math.round((sr.width?sr.left:innerWidth-70)-br.right-14))+'px')}return}aX=0;$('dirC').style.top='';document.body.classList.remove('nod');{const bt=$('bar').offsetTop;aD=!w&&nav&&!northUp&&innerHeight>innerWidth&&bt>200?Math.max(0,Math.round(innerHeight*(document.body.classList.contains('tb')?.69:.72)-(bt-144))):0}
  const Y=s.offsetTop+s.offsetHeight+10,X=x0+s.offsetWidth+10,av=w?anchor().x-42-X:0;if(on&&av>=180){x.style.width='';x.style.top=s.offsetTop+'px';x.style.left=X+'px';if(x.offsetWidth>av)x.style.width=av+'px';const o=$('bar').getBoundingClientRect().top-10-s.offsetTop-x.offsetHeight;if(o<0)x.style.width=Math.max(170,x.offsetWidth+o*1.15)+'px';l.style.left='';l.style.top=Y+'px';return}
