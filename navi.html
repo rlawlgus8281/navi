@@ -651,7 +651,7 @@ body.sh.nod #dirC{left:var(--dx)!important;top:auto!important;bottom:calc(var(--
 
 <script>
 'use strict';
-const VER=99;
+const VER=100;
 const $=id=>document.getElementById(id);
 let fix=null,nav=null,pv=null;
 // 오류 기록: 키와 주소는 지우고 짧게 남긴다 (위치 상태 화면에서 확인)
@@ -861,7 +861,7 @@ let ovR=[],ovH=[],ovS=[],pinO=null;
 const clear=a=>{for(const o of a)o.setMap(null);a.length=0};
 function pline(path,color,w,z,op=1){const l=new kakao.maps.Polyline({map:K,path:path.map(LL),strokeWeight:pv&&!nav?w/PK:w,strokeColor:color,strokeOpacity:op,strokeStyle:'solid',zIndex:z});ovR.push(l);return l}
 function drawLine(rt,a,b,w){const i0=idxAt(rt,Math.max(0,a)),i1=Math.min(rt.pts.length-1,idxAt(rt,Math.min(rt.len,b))+1);pline(rt.pts.slice(i0,i1+1),'#ffffff',w+(nav?4.5:4),3);if(!nav)pline(rt.pts.slice(i0,i1+1),'#1d3b66',w+1.8,3);let s=i0;
- for(let i=i0+1;i<=i1;i++)if(i===i1||rt.ts[i+1]!==rt.ts[i]){pline(rt.pts.slice(s,i+1),(nav&&rt.ts[i]===4?0:TC[rt.ts[i]])||'#2f7de1',w,4);s=i}}
+ for(let i=i0+1;i<=i1;i++)if(i===i1||rt.ts[i+1]!==rt.ts[i]){pline(rt.pts.slice(s,i+1),TC[rt.ts[i]]||(nav?TC[4]:'#2f7de1'),w,4);s=i}}
 function mark(cls,txt,p,z){const e=document.createElement('div'),u=document.createElement('div');u.className='up';e.className=cls;e.textContent=txt;u.append(e);return new kakao.maps.CustomOverlay({map:K,position:LL(p),content:u,xAnchor:.5,yAnchor:.5,zIndex:z})}
 function drawHaz(rt,a,b,max){clear(ovH);const cs=store.get('camS','on')!=='off',bs=store.get('bumpS','on')!=='off';let n=0;for(const q of hazOf(rt)){if(q.al<a||q.al>b)continue;const bump=q.k===9;if(bump?!bs||!nav:!cs)continue;if(++n>max)break;ovH.push(mark(bump?'bumpI':'camI',bump?'':q.lim||'!',at(rt,q.al).p,bump?5:6))}}
 function drawRoute(){vDraw();if(!mapReady)return;clear(ovR);clear(ovH);clear(ovS);if(pinO){pinO.setMap(null);pinO=null}line=null;const cur=nav?nav.rt:pv?pv.routes[pv.sel]:null;if(!cur)return;
@@ -1821,7 +1821,7 @@ function drawDest(d){const n=nav,el=$('jxW');if(!n||!mapReady||!vec()||store.get
    const mk_=(html,ya,z)=>{const e=document.createElement('div');e.innerHTML=html;return[new kakao.maps.CustomOverlay({map:M,position:LL(D),content:e,xAnchor:.5,yAnchor:ya,zIndex:z}),e]};
    DM={M,pin:mk_('<svg viewBox="0 0 30 40" width="30" height="40" style="display:block"><path d="M15 38C13 30 2 25 2 15a13 13 0 0 1 26 0c0 10-11 15-13 23Z" fill="#e5383b" stroke="#fff" stroke-width="2.5"/><circle cx="15" cy="15" r="4.6" fill="#fff"/></svg>',1,5),car:mk_('<svg viewBox="0 0 46 46" width="30" height="30" style="display:block"><circle cx="23" cy="23" r="21" fill="#fff" stroke="#2563eb" stroke-width="4"/><path d="M23 9 34 34 23 28 12 34Z" fill="#2563eb"/></svg>',.5,6)}}
   const jd=$('jd'),W=jd.clientWidth,H=jd.clientHeight,M=DM.M;if(!was||DM.w!==W){DM.w=W;box.style.width=box.style.height=Math.ceil(Math.hypot(W,H))+30+'px';M.relayout()}
-  if(DM.rt!==rt||DM.d!==n.dest){DM.rt=rt;DM.d=n.dest;for(const l of DM.L||[])l.setMap(null);const P=[at(rt,Math.max(0,rt.len-600)).p,...rt.pts.filter((p,i)=>rt.cum[i]>rt.len-600)],ln=(path,c,w,z,st)=>new kakao.maps.Polyline({map:M,path:path.map(LL),strokeWeight:w,strokeColor:c,strokeOpacity:1,strokeStyle:st||'solid',zIndex:z});DM.L=[ln(P,'#fff',11,1),ln(P,'#2f7de1',7,2)];if(meters(E,D)>6)DM.L.push(ln([E,D],'#e5383b',4,3,'shortdot'));DM.pin[0].setPosition(LL(D))}
+  if(DM.rt!==rt||DM.d!==n.dest){DM.rt=rt;DM.d=n.dest;for(const l of DM.L||[])l.setMap(null);const P=[at(rt,Math.max(0,rt.len-600)).p,...rt.pts.filter((p,i)=>rt.cum[i]>rt.len-600)],ln=(path,c,w,z,st)=>new kakao.maps.Polyline({map:M,path:path.map(LL),strokeWeight:w,strokeColor:c,strokeOpacity:1,strokeStyle:st||'solid',zIndex:z});DM.L=[ln(P,'#fff',11,1),ln(P,TC[4],7,2)];if(meters(E,D)>6)DM.L.push(ln([E,D],'#e5383b',4,3,'shortdot'));DM.pin[0].setPosition(LL(D))}
   DM.car[0].setPosition(LL(C));const tr=northUp?0:hd;DM.h=DM.h==null||!was?tr:DM.h+angDiff(DM.h,tr);box.style.transform=`translate(-50%,-50%) rotate(${(-DM.h).toFixed(1)}deg)`;DM.car[1].style.transform=`rotate(${Math.round(hd)}deg)`;DM.pin[1].style.cssText=`transform-origin:50% 100%;transform:rotate(${DM.h.toFixed(1)}deg)`;
   // 내 위치와 도착지가 함께 들어오는 가장 자세한 단계
   const ex=(C[0]-D[0])*111320*Math.cos(D[1]*R),ey=(C[1]-D[1])*110574,th=DM.h*R,dx=Math.abs(ex*Math.cos(th)-ey*Math.sin(th)),dy=Math.abs(ex*Math.sin(th)+ey*Math.cos(th));let lv=1;while(lv<5&&(dx/2**(lv-3)>W-70||dy/2**(lv-3)>H-84))lv++;if(M.getLevel()!==lv)M.setLevel(lv);M.setCenter(LL([(C[0]+D[0])/2,(C[1]+D[1])/2+6*2**(lv-3)/110574]));
