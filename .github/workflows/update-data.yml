@@ -25,7 +25,7 @@ jobs:
         with:
           ref: main
       - name: 공공데이터 받아 릴리스에 올리기
-        run: python3 tools/fetch_release_data.py
+        run: python3 tools/fetch_release_data.py --skip-nodelink
       - name: 갱신 확인 기록 남기기
         if: always()
         run: |
