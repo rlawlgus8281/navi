@@ -1,7 +1,9 @@
 # 겸용 차로(오픈스트리트맵 turn:lanes)와 버스전용차로(전국버스전용차로정보표준데이터)를 앱용 작은 파일로 만든다
-# 쓰는 법: python3 build_lane.py kr.osm.pbf bus.csv 만든날짜
-import osmium,csv,io,json,math,re,sys,collections as C
-PBF,BUS,DATE=sys.argv[1:4]
+# 쓰는 법: python3 build_lane.py kr.osm.pbf bus.csv 저장할파일 [전파일]
+# 전 파일을 주면 견주어 보고, 자료가 크게 줄었으면 저장하지 않고 멈춘다(끝남 값 2)
+import osmium,csv,io,json,math,os,re,sys,collections as C
+PBF,BUS,OUT=sys.argv[1:4];OLD=sys.argv[4] if len(sys.argv)>4 else ''
+DATE=(osmium.io.Reader(PBF).header().get('osmosis_replication_timestamp') or '')[:10]
 B={'left':1,'sharp_left':1,'through':2,'right':4,'sharp_right':4,'reverse':8,'slight_left':16,'slight_right':32,'merge_to_left':2,'merge_to_right':2,'none':0,'':0}
 def lanes(v):
     o=[]
@@ -72,12 +74,27 @@ for r in csv.DictReader(io.StringIO(open(BUS,encoding='cp949').read())):
     N=[x for x in re.split(r'[+,]',r['도로노선명'].replace(' ','')) if x]
     S.append(dict(n=N,a=[float(r['버스전용차로기점경도']),float(r['버스전용차로기점위도'])],b=[float(r['버스전용차로종점경도']),float(r['버스전용차로종점위도'])],k=k,t=[wd,sa,ho],km=float(r['버스전용차로총연장'] or 0)));w['쓴 구간 '+k]+=1;w['대구']+=dg
 # 창원 원이대로 S-BRT: 도계광장~가음정사거리 9.3km 중앙버스전용차로 (부산일보 2024-05-26, 창원시). 표준데이터에는 없다
-P=[q for l in W1 for q in l];A=min(P,key=lambda q:q[0]);Z=max(P,key=lambda q:q[0]);d=[[0,1440]]
-S.append(dict(n=['원이대로'],a=list(A),b=list(Z),k='1',t=[d,d,d],km=9.3));print('원이대로 끝점',A,Z,len(W1))
+P=[q for l in W1 for q in l]
+if P:A=min(P,key=lambda q:q[0]);Z=max(P,key=lambda q:q[0])
+else:A,Z=(128.63088,35.2616),(128.69704,35.21214)
+d=[[0,1440]];S.append(dict(n=['원이대로'],a=list(A),b=list(Z),k='1',t=[d,d,d],km=9.3))
 def key(s):return tuple(s['n']),tuple(round(x,3) for x in s['a']),tuple(round(x,3) for x in s['b'])
 K={key(s):s for s in S}
 for s in S:
     r=K.get((tuple(s['n']),key(s)[2],key(s)[1]));s['d']=1 if r and r['t']!=s['t'] else 0   # 반대 방향이 다른 시간으로 따로 적혀 있으면 한 방향만
 Q=[[ '/'.join(s['n']),*[round(x*1e4) for x in s['a']+s['b']],s['k'],s['d'],s['t'][0],*( [s['t'][1],s['t'][2]] if s['t'][1] or s['t'][2] else [])] for s in S]
-print(dict(w));json.dump(dict(v=1,date=DATE,src='© OpenStreetMap 기여자(ODbL), 경찰청·지방자치단체 전국버스전용차로정보표준데이터',t=T,c=BL,b=Q),open('lane.json','w'),ensure_ascii=False,separators=(',',':'))
-import os;print('lane.json',os.path.getsize('lane.json'));[print(q) for q in Q[:3]+Q[-1:]]
+print(dict(w));T.sort();BL.sort();J=dict(v=1,date=DATE,src='© OpenStreetMap 기여자(ODbL), 경찰청·지방자치단체 전국버스전용차로정보표준데이터',t=T,c=BL,b=Q)
+# ---- 검사 ----
+bad=[]
+if not re.fullmatch(r'20\d\d-\d\d-\d\d',DATE):bad.append('오픈스트리트맵 날짜를 읽지 못함')
+if len(T)<900 or len(Q)<100:bad.append('자료가 너무 적음 %d %d'%(len(T),len(Q)))
+if any(not(12400000<=a[0]<=13200000 and 3300000<=a[1]<=3900000) for a in T+BL) or any(not(1240000<=x[1]<=1320000 and 330000<=x[2]<=390000) for x in Q):bad.append('좌표가 한국 밖')
+O=json.load(open(OLD)) if OLD and os.path.exists(OLD) else None
+if O:
+    for k,nm in(('t','겸용 차로'),('c','중앙버스(OSM)'),('b','버스전용차로')):
+        print(nm,len(O[k]),'→',len(J[k]))
+        if len(J[k])<len(O[k])*.8:bad.append(nm+' 자료가 20% 넘게 줄어듦')
+    if DATE<O['date']:bad.append('전 자료보다 오래된 파일')
+if bad:print('저장하지 않음:',' / '.join(bad));sys.exit(2)
+if O and all(O[k]==J[k] for k in 'tcb'):print('내용이 그대로라 저장하지 않음');sys.exit(0)
+json.dump(J,open(OUT,'w'),ensure_ascii=False,separators=(',',':'));print('저장',OUT,os.path.getsize(OUT),DATE)

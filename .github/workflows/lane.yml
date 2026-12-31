@@ -1,0 +1,63 @@
+name: 겸용 차로·버스차로 갱신
+# 매달 3일 새벽에 오픈스트리트맵 한국 파일(약 283MB)을 Geofabrik에서 받아 lane.json을 다시 만든다.
+# 릴리스 "data"의 bus.csv를 바꾸고 Update release를 눌러도 다시 만든다.
+# 자료가 크게 줄거나 이상하면 저장하지 않고 멈추므로 앱은 전 자료를 그대로 쓴다.
+on:
+  schedule:
+    - cron: '37 19 2 * *'
+  release:
+    types: [published, edited]
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['tools/build_lane.py', '.github/workflows/lane.yml']
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: navi-lane
+jobs:
+  lane:
+    if: github.event_name != 'release' || github.event.release.tag_name == 'data'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: 버스 자료 확인
+        id: bus
+        run: |
+          mkdir -p /tmp/src
+          gh release download data -R "$GITHUB_REPOSITORY" -D /tmp/src -p bus.csv
+          h=$(sha256sum /tmp/src/bus.csv | cut -c1-16)
+          echo "hash=$h" >> "$GITHUB_OUTPUT"
+          if [ "${{ github.event_name }}" = release ] && [ "$h" = "$(cat tools/bus.hash 2>/dev/null)" ]; then echo "버스 자료가 그대로"; echo "go=0" >> "$GITHUB_OUTPUT"; else echo "go=1" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/setup-python@v5
+        if: steps.bus.outputs.go == '1'
+        with:
+          python-version: '3.12'
+      - name: 오픈스트리트맵 받기
+        if: steps.bus.outputs.go == '1'
+        run: |
+          U=https://download.geofabrik.de/asia/south-korea-latest.osm.pbf
+          curl -fsSL --retry 4 --retry-delay 60 -o /tmp/src/kr.osm.pbf "$U"
+          curl -fsSL --retry 4 --retry-delay 60 -o /tmp/src/kr.md5 "$U.md5"
+          echo "$(cut -d' ' -f1 /tmp/src/kr.md5)  /tmp/src/kr.osm.pbf" | md5sum -c -
+          ls -l /tmp/src
+      - name: 만들고 검사하기
+        if: steps.bus.outputs.go == '1'
+        run: |
+          pip install -q osmium
+          python tools/build_lane.py /tmp/src/kr.osm.pbf /tmp/src/bus.csv lane.json lane.json
+          echo "${{ steps.bus.outputs.hash }}" > tools/bus.hash
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add lane.json tools/bus.hash
+          git diff --cached --quiet && exit 0
+          git commit -m "겸용 차로·버스차로 자료 갱신"
+          git pull --rebase -q origin main
+          git push -q origin HEAD:main
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" || true
