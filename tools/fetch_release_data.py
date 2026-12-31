@@ -5,25 +5,34 @@
 나머지는 계속 진행한 뒤 마지막에 실패 목록을 보고한다.
 """
 
+import csv
 import hashlib
+import io
 import json
 import os
 import re
 import subprocess
 import sys
 import time
+import urllib.parse
 import urllib.request
 import http.cookiejar
 
 REPO = os.environ["GITHUB_REPOSITORY"]
 UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"}
 
-# (릴리스 자산명, 고정 다운로드 주소)
+# (릴리스 자산명, 고정 다운로드 주소, 추가 헤더)
 FIXED = [
-    ("default.csv", "https://www.data.go.kr/download/15028200/standard.do?dataType=csv"),   # 단속카메라
-    ("_.csv", "https://file.localdata.go.kr/file/download/speed_bump_info/info"),                      # 과속방지턱
-    ("parking.csv", "https://www.data.go.kr/download/15012896/standard.do?dataType=csv"),   # 주차장
-    ("bus.csv", "https://www.data.go.kr/download/15028197/standard.do?dataType=csv"),       # 버스전용차로
+    # 과속방지턱: Referer가 없으면 403으로 거절된다
+    ("_.csv", "https://file.localdata.go.kr/file/download/speed_bump_info/info",
+     {"Referer": "https://file.localdata.go.kr/file/speed_bump_info/info"}),
+]
+
+# (릴리스 자산명, 공공데이터포털 데이터 ID) - 표준데이터는 JSON을 받아 CSV로 합친다
+STANDARD = [
+    ("default.csv", "15028200"),  # 단속카메라
+    ("parking.csv", "15012896"),  # 주차장
+    ("bus.csv", "15028197"),      # 버스전용차로
 ]
 
 # (릴리스 자산명, 공공데이터포털 데이터 ID) - 최신 atchFileId를 매번 조회한다
@@ -101,6 +110,41 @@ def check_csv(name, blob):
         raise ValueError("CSV 형식이 아닙니다")
 
 
+def standard_csv(data_id):
+    """표준데이터 JSON을 페이지 단위로 받아 기존 CSV 형식(CP949, 한글 헤더)으로 합친다."""
+    meta = json.loads(fetch(
+        f"https://www.data.go.kr/download/columList.json?pk={data_id}&ext=CSV"
+    ))
+    table = meta["svcTableNm"]
+    cols = meta["colNmList"]
+    names = [c["colNm"] for c in cols]
+    print(f"데이터 {data_id}: 테이블 {table}, 열 {len(names)}개")
+    rows = []
+    page = 1
+    while True:
+        params = [("publicDataPk", data_id), ("svcTableNm", table)]
+        params += [("colNmList", n) for n in names]
+        params += [("page", page), ("perPage", 1000), ("totalCount", 100000)]
+        url = "https://www.data.go.kr/download/standard.json?" + urllib.parse.urlencode(params)
+        resp = json.loads(fetch(url))
+        data = resp.get("data") or []
+        rows.extend(data)
+        print(f"데이터 {data_id}: {page}페이지 {len(data)}행 (누적 {len(rows)}행)")
+        if not data or page >= resp.get("totalPage", page):
+            break
+        page += 1
+        if page > 200:
+            raise ValueError("페이지가 너무 많습니다")
+    if not rows:
+        raise ValueError("받은 행이 없습니다")
+    buf = io.StringIO()
+    writer = csv.writer(buf, lineterminator="\r\n")
+    writer.writerow([c["colNmKor"] for c in cols])
+    for row in rows:
+        writer.writerow(["" if row.get(n) is None else row.get(n) for n in names])
+    return buf.getvalue().encode("cp949", "replace")
+
+
 def filedata_url(data_id):
     meta = json.loads(fetch(
         f"https://www.data.go.kr/tcs/dss/selectFileDataDownload.do"
@@ -164,9 +208,17 @@ def main():
             print(f"실패 표준노드링크: {e}")
             sys.exit(1)
         return
-    for name, url in FIXED:
+    for name, url, headers in FIXED:
         try:
-            blob = fetch(url)
+            blob = fetch(url, headers=headers)
+            check_csv(name, blob)
+            upload_if_changed(name, blob, assets)
+        except Exception as e:
+            failures.append(f"{name}: {e}")
+            print(f"실패 {name}: {e}")
+    for name, data_id in STANDARD:
+        try:
+            blob = standard_csv(data_id)
             check_csv(name, blob)
             upload_if_changed(name, blob, assets)
         except Exception as e:
