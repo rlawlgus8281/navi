@@ -11,6 +11,7 @@ import os
 import re
 import subprocess
 import sys
+import time
 import urllib.request
 import http.cookiejar
 
@@ -34,10 +35,21 @@ FILEDATA = [
 
 
 def fetch(url, opener=None, data=None, headers=None):
-    req = urllib.request.Request(url, data=data, headers={**UA, **(headers or {})})
-    open_fn = opener.open if opener else urllib.request.urlopen
-    with open_fn(req, timeout=120) as r:
-        return r.read()
+    # 공공데이터포털이 접속을 끊는 날이 있어 몇 번 다시 시도한다.
+    # 끝내 실패하면 예외가 올라가고, 기존 릴리스 자산은 그대로 남아
+    # 앱은 전 자료로 계속 작동한다.
+    last = None
+    for attempt in range(3):
+        try:
+            req = urllib.request.Request(url, data=data, headers={**UA, **(headers or {})})
+            open_fn = opener.open if opener else urllib.request.urlopen
+            with open_fn(req, timeout=120) as r:
+                return r.read()
+        except Exception as e:
+            last = e
+            print(f"받기 실패({attempt + 1}/3): {url} - {e}")
+            time.sleep(10 * (attempt + 1))
+    raise last
 
 
 def existing_assets():
@@ -57,10 +69,18 @@ def upload_if_changed(name, blob, assets):
         return "same"
     with open(name, "wb") as f:
         f.write(blob)
-    subprocess.run(
-        ["gh", "release", "upload", "data", name, "--clobber", "-R", REPO],
-        check=True,
-    )
+    for attempt in range(3):
+        try:
+            subprocess.run(
+                ["gh", "release", "upload", "data", name, "--clobber", "-R", REPO],
+                check=True,
+            )
+            break
+        except subprocess.CalledProcessError:
+            if attempt == 2:
+                raise
+            print(f"올리기 실패({attempt + 1}/3): {name}, 다시 시도합니다.")
+            time.sleep(10 * (attempt + 1))
     print(f"{name}: 릴리스에 올렸습니다.")
     return "updated"
 
