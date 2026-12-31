@@ -4,13 +4,15 @@
 전 파일과 칸 이름이 다르거나 줄 수가 20% 넘게 줄면 그 파일은 버린다. 바뀐 파일만 폴더에 남긴다."""
 import csv,html,io,json,os,re,sys,time,urllib.parse as U,urllib.request as Q,http.cookiejar as J
 B='https://www.data.go.kr';UA='Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/140 Safari/537.36'
+END=time.time()+20*60 # 20분이 넘으면 남은 것은 다음 번에
 OP=Q.build_opener(Q.HTTPCookieProcessor(J.CookieJar()))
-def get(u,ref=B,data=None,t=60,n=5):
+def get(u,ref=B,data=None,t=40,n=4):
     for i in range(n):
+        if time.time()>END:raise RuntimeError('시간이 다 됨')
         try:
             r=OP.open(Q.Request(u,data,{'User-Agent':UA,'Referer':ref,'X-Requested-With':'XMLHttpRequest'}),timeout=t);b=r.read();time.sleep(1.5);return b,r.headers
         except Exception as e:
-            print('  다시 시도',i+1,u.split('?')[0].split('/')[-1],e,flush=True);time.sleep(min(90,8*2**i))
+            print('  다시 시도',i+1,u.split('?')[0].split('/')[-1],e,flush=True);time.sleep([4,10,20,0][min(i,3)])
     raise RuntimeError('받지 못함 '+u.split('?')[0])
 def std(pk):
     "표준데이터: 화면의 CSV 내려받기 단추와 같은 방법"
@@ -33,7 +35,7 @@ def fil(pk):
     return get(f"{B}/cmm/cmm/fileDownload.do?"+U.urlencode(dict(atchFileId=j['atchFileId'],fileDetailSn=j['fileDetailSn'],dataNm=j['dataSetFileDetailInfo'].get('dataNm') or '')),ref)[0]
 def loc(nm):
     "과속방지턱: 행정안전부 배포처(공공데이터포털에 적힌 주소)"
-    return get(f'https://file.localdata.go.kr/file/download/{nm}/info',B+'/data/15028195/standard.do',t=240,n=4)[0]
+    return get(f'https://file.localdata.go.kr/file/download/{nm}/info',B+'/data/15028195/standard.do',t=120,n=3)[0]
 def rd(b):
     try:t=b.decode('utf-8-sig')
     except UnicodeDecodeError:t=b.decode('cp949','replace')
