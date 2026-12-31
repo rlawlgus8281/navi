@@ -1,0 +1,29 @@
+name: 표준노드링크 최신 파일 갱신
+
+# 매주 월요일 오전 4시(KST)에 표준노드링크 zip을 받아
+# 릴리스 "data"의 자산을 교체한다. its.go.kr이 응답하지 않으면
+# 기존 zip이 그대로 남아 앱은 전 자료로 계속 작동한다.
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 19 * * 0' # 일요일 19:00 UTC = 월요일 04:00 KST
+
+permissions:
+  contents: write
+
+concurrency:
+  group: navi-update-nodelink
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: 표준노드링크 받아 릴리스에 올리기
+        run: python3 tools/fetch_release_data.py --only nodelink
