@@ -6,7 +6,7 @@ on:
     types: [published, edited]
   workflow_dispatch:
   workflow_run:
-    workflows: ['공공데이터 새 파일 받기']
+    workflows: ['공공데이터 최신 파일 갱신']
     types: [completed]
   push:
     branches: [main]
