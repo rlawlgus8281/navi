@@ -34,7 +34,7 @@ FILEDATA = [
 ]
 
 
-def fetch(url, opener=None, data=None, headers=None):
+def fetch(url, opener=None, data=None, headers=None, timeout=120):
     # 공공데이터포털이 접속을 끊는 날이 있어 몇 번 다시 시도한다.
     # 끝내 실패하면 예외가 올라가고, 기존 릴리스 자산은 그대로 남아
     # 앱은 전 자료로 계속 작동한다.
@@ -43,7 +43,7 @@ def fetch(url, opener=None, data=None, headers=None):
         try:
             req = urllib.request.Request(url, data=data, headers={**UA, **(headers or {})})
             open_fn = opener.open if opener else urllib.request.urlopen
-            with open_fn(req, timeout=120) as r:
+            with open_fn(req, timeout=timeout) as r:
                 return r.read()
         except Exception as e:
             last = e
@@ -114,7 +114,7 @@ def filedata_url(data_id):
 def nodelink(assets):
     jar = http.cookiejar.CookieJar()
     opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(jar))
-    html = fetch("https://www.its.go.kr/nodelink/nodelinkRef", opener).decode("utf-8", "ignore")
+    html = fetch("https://www.its.go.kr/nodelink/nodelinkRef", opener, timeout=30).decode("utf-8", "ignore")
     m = re.search(r'name="_csrf"\s+content="([^"]+)"', html) or \
         re.search(r'content="([^"]+)"\s+name="_csrf"', html)
     if not m:
@@ -126,7 +126,7 @@ def nodelink(assets):
     resp = json.loads(fetch(
         "https://www.its.go.kr/opendata/getNodeLinkDataFileList", opener,
         data=body,
-        headers={"Content-Type": "application/json", "X-CSRF-TOKEN": m.group(1)},
+        headers={"Content-Type": "application/json", "X-CSRF-TOKEN": m.group(1)}, timeout=30,
     ))
     files = resp["body"]["data"]["fileVOList"]
     latest = max(files, key=lambda f: f.get("regDt", ""))
@@ -135,7 +135,7 @@ def nodelink(assets):
     name = re.sub(r"\[(\d{4}-\d{2}-\d{2})\]", r"\1.", orig)
     url = (f"https://www.its.go.kr/opendata/nodelinkFileSDownload"
            f"/{latest['atchFileId']}/{latest['nodeFileSeq']}")
-    blob = fetch(url, opener)
+    blob = fetch(url, opener, timeout=300)
     if len(blob) < 200_000_000 or not blob.startswith(b"PK"):
         raise ValueError(f"zip 파일이 아닙니다({len(blob)}바이트)")
     result = upload_if_changed(name, blob, assets)
@@ -151,8 +151,19 @@ def nodelink(assets):
 
 
 def main():
+    # --only nodelink: 표준노드링크만 / --skip-nodelink: 표준노드링크 제외
+    # 표준노드링크는 its.go.kr이 GitHub에서 응답하지 않을 수 있어 따로 돌린다.
+    only_nodelink = "--only" in sys.argv and "nodelink" in sys.argv
+    skip_nodelink = "--skip-nodelink" in sys.argv
     assets = existing_assets()
     failures = []
+    if only_nodelink:
+        try:
+            nodelink(assets)
+        except Exception as e:
+            print(f"실패 표준노드링크: {e}")
+            sys.exit(1)
+        return
     for name, url in FIXED:
         try:
             blob = fetch(url)
@@ -169,11 +180,12 @@ def main():
         except Exception as e:
             failures.append(f"{name}: {e}")
             print(f"실패 {name}: {e}")
-    try:
-        nodelink(assets)
-    except Exception as e:
-        failures.append(f"표준노드링크: {e}")
-        print(f"실패 표준노드링크: {e}")
+    if not skip_nodelink:
+        try:
+            nodelink(assets)
+        except Exception as e:
+            failures.append(f"표준노드링크: {e}")
+            print(f"실패 표준노드링크: {e}")
     if failures:
         print("실패한 파일:")
         for f in failures:
