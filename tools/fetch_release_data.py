@@ -19,13 +19,15 @@ import urllib.request
 import http.cookiejar
 
 REPO = os.environ["GITHUB_REPOSITORY"]
-UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"}
+UA = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
+      "Chrome/140 Safari/537.36"}
 
 # (릴리스 자산명, 고정 다운로드 주소, 추가 헤더)
 FIXED = [
     # 과속방지턱: Referer가 없으면 403으로 거절된다
     ("_.csv", "https://file.localdata.go.kr/file/download/speed_bump_info/info",
-     {"Referer": "https://file.localdata.go.kr/file/speed_bump_info/info"}),
+     {"Referer": "https://www.data.go.kr/data/15028195/standard.do",
+      "X-Requested-With": "XMLHttpRequest"}),
 ]
 
 # (릴리스 자산명, 공공데이터포털 데이터 ID) - 표준데이터는 JSON을 받아 CSV로 합친다
@@ -110,39 +112,73 @@ def check_csv(name, blob):
         raise ValueError("CSV 형식이 아닙니다")
 
 
+_opener = urllib.request.build_opener(
+    urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar())
+)
+
+
+def get_with_referer(url, referer, timeout=40):
+    """공공데이터포털용 받기. Referer와 쿠키를 이어서 보내고, 끊기면 다시 시도한다."""
+    waits = [4, 10, 20]
+    for i in range(4):
+        try:
+            req = urllib.request.Request(url, headers={
+                **UA,
+                "Referer": referer,
+                "X-Requested-With": "XMLHttpRequest",
+            })
+            with _opener.open(req, timeout=timeout) as r:
+                body = r.read()
+            time.sleep(1.5)
+            return body
+        except Exception as e:
+            print(f"받기 실패({i + 1}/4): {url.split('?')[0]} - {e}")
+            if i == 3:
+                raise
+            time.sleep(waits[i])
+
+
 def standard_csv(data_id):
-    """표준데이터 JSON을 페이지 단위로 받아 기존 CSV 형식(CP949, 한글 헤더)으로 합친다."""
-    meta = json.loads(fetch(
-        f"https://www.data.go.kr/download/columList.json?pk={data_id}&ext=CSV"
-    ))
-    table = meta["svcTableNm"]
-    cols = meta["colNmList"]
-    names = [c["colNm"] for c in cols]
-    print(f"데이터 {data_id}: 테이블 {table}, 열 {len(names)}개")
+    """표준데이터 JSON을 받아 기존 CSV 형식(CP949, 한글 헤더)으로 만든다."""
+    base = "https://www.data.go.kr"
+    ref = f"{base}/data/{data_id}/standard.do"
+    head = json.loads(get_with_referer(
+        f"{base}/download/columList.json?pk={data_id}&ext=CSV", ref))
+    cols = [(c["columCode"], c["columNm"]) for c in head["columList"]]
+    total = int(head["totalCount"])
+    table = head["tableVO"]
+    names = table["colNmList"]
+    names = names if isinstance(names, list) else [names]
+    print(f"데이터 {data_id}: 전체 {total}행, 열 {len(cols)}개")
     rows = []
-    page = 1
-    while True:
-        params = [("publicDataPk", data_id), ("svcTableNm", table)]
-        params += [("colNmList", n) for n in names]
-        params += [("page", page), ("perPage", 1000), ("totalCount", 100000)]
-        url = "https://www.data.go.kr/download/standard.json?" + urllib.parse.urlencode(params)
-        resp = json.loads(fetch(url))
-        data = resp.get("data") or []
-        rows.extend(data)
-        print(f"데이터 {data_id}: {page}페이지 {len(data)}행 (누적 {len(rows)}행)")
-        if not data or page >= resp.get("totalPage", page):
-            break
-        page += 1
-        if page > 200:
-            raise ValueError("페이지가 너무 많습니다")
-    if not rows:
-        raise ValueError("받은 행이 없습니다")
+    for page in range(1, -(-total // 10000) + 1):
+        params = [("publicDataPk", data_id)]
+        params += [("colNmList", c) for c in names]
+        params += [("totalCount", total), ("svcTableNm", table["svcTableNm"]),
+                   ("perPage", 10000), ("page", page)]
+        resp = json.loads(get_with_referer(
+            f"{base}/download/standard.json?" + urllib.parse.urlencode(params), ref))
+        rows += resp if isinstance(resp, list) else next(
+            v for v in resp.values() if isinstance(v, list))
+        print(f"데이터 {data_id}: {page}페이지까지 {len(rows)}행")
+    if len(rows) < total * 0.98:
+        raise ValueError(f"덜 받아짐 {len(rows)}/{total}")
     buf = io.StringIO()
-    writer = csv.writer(buf, lineterminator="\r\n")
-    writer.writerow([c["colNmKor"] for c in cols])
+    writer = csv.writer(buf, lineterminator="
+")
+    writer.writerow([name for _, name in cols])
     for row in rows:
-        writer.writerow(["" if row.get(n) is None else row.get(n) for n in names])
+        writer.writerow(["" if row.get(c) is None else row[c] for c, _ in cols])
     return buf.getvalue().encode("cp949", "replace")
+
+
+def same_content(a, b):
+    """줄 순서와 따옴표가 달라도 내용이 같으면 True (cp949 CSV끼리 비교)"""
+    def rows(x):
+        text = x.decode("cp949", "replace")
+        return sorted(tuple(v.strip() for v in r)
+                      for r in csv.reader(io.StringIO(text, newline="")) if any(r))
+    return rows(a) == rows(b)
 
 
 def filedata_url(data_id):
@@ -220,6 +256,15 @@ def main():
         try:
             blob = standard_csv(data_id)
             check_csv(name, blob)
+            # 직접 만든 CSV라 내용이 같아도 해시가 다를 수 있어 내용으로 비교한다
+            try:
+                old_blob = fetch(
+                    f"https://github.com/{REPO}/releases/download/data/{name}")
+            except Exception:
+                old_blob = None
+            if old_blob is not None and same_content(old_blob, blob):
+                print(f"{name}: 내용이 같아 건너뜁니다.")
+                continue
             upload_if_changed(name, blob, assets)
         except Exception as e:
             failures.append(f"{name}: {e}")
