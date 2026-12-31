@@ -652,7 +652,7 @@ body.sh.nod #dirC{left:var(--dx)!important;top:auto!important;bottom:calc(var(--
 
 <script>
 'use strict';
-const VER=102;
+const VER=103;
 const $=id=>document.getElementById(id);
 let fix=null,nav=null,pv=null;
 // 오류 기록: 키와 주소는 지우고 짧게 남긴다 (위치 상태 화면에서 확인)
@@ -897,8 +897,10 @@ let pvT=0;const pvZ=()=>{clearTimeout(pvT);pvT=setTimeout(pvArr,120)};
 function arrUp(){const n=nav;if(!n||!mapReady||vec())return;const rt=n.rt,L=K.getLevel(),m=2**(L-3),mpp=78271.5*Math.cos(mk.p[1]*R)/2**vCam.z,S=12.5*2**Math.max(0,Math.round(Math.log2(78*mpp/12.5))),g=rt.guides.find(q=>q.al>n.show-6&&!minor(q)),
  T=g&&!/^(101|1000|300|301|84|85)$/.test(g.type)&&g.al-n.show<450?g:null,i0=Math.floor((n.show+16*mpp)/S)+1,k=[L,S,i0,T?T.al:'',rt.len].join();if(k===arK)return;arK=k;clear(ovA);
  const off=(q,f,s)=>{const c=Math.cos(q.h*R),d=Math.sin(q.h*R);return[q.p[0]+(d*f+c*s)*m/(111320*Math.cos(q.p[1]*R)),q.p[1]+(c*f-d*s)*m/110574]},ln=(P,c,w,z)=>ovA.push(new kakao.maps.Polyline({map:K,path:P.map(LL),strokeWeight:w,strokeColor:c,strokeOpacity:1,strokeStyle:'solid',zIndex:z}));let a=1e9,b=-1;
- if(T){const e=isExit(T.type)?60:26,nx=rt.guides.find(q=>q.al>T.al+3&&!minor(q));a=Math.max(0,(isRot(T.type)&&T.rb&&!T.rb.none?Math.min(T.al,T.rb.s0+8):T.al)-e);b=Math.min(rt.len-1,T.al+e,nx?Math.max(T.al+12,nx.al-8):1e9);const P=[at(rt,a).p];for(let i=idxAt(rt,a)+1;i<rt.pts.length&&rt.cum[i]<b;i++)P.push(rt.pts[i]);const E=at(rt,b);P.push(E.p);const H=[off(E,-7,-9),off(E,4,0),off(E,-7,9)];ln(P,'#0b3d22',11.5,6);ln(H,'#0b3d22',11.5,6);ln(P,'#fff',7,7);ln(H,'#fff',7,7)}
- for(let i=i0;i<i0+9;i++){const s=i*S;if(s>rt.len-6)break;if(s>a-14*m&&s<b+14*m)continue;const q=at(rt,s);ln([off(q,-2.4,-4.2),off(q,2.2,0),off(q,-2.4,4.2)],'#fff',3.2,6)}}
+ if(T){const e=isExit(T.type)?60:26,nx=rt.guides.find(q=>q.al>T.al+3&&!minor(q));a=Math.max(0,(isRot(T.type)&&T.rb&&!T.rb.none?Math.min(T.al,T.rb.s0+8):T.al)-e);b=Math.min(rt.len-1,T.al+e,nx?Math.max(T.al+12,nx.al-8):1e9);const P=[at(rt,a).p];for(let i=idxAt(rt,a)+1;i<rt.pts.length&&rt.cum[i]<b;i++)P.push(rt.pts[i]);const e0=at(rt,b),pb=at(rt,Math.max(a,b-9*m)).p,E={p:e0.p,h:meters(pb,e0.p)>1?bearing(pb,e0.p):e0.h};P.push(E.p);
+  // 몸통은 선, 화살촉은 속이 찬 삼각형. 어두운 테두리를 먼저 깔고 그 위에 흰색을 얹는다
+  const H=[off(E,-1,-8.5),off(E,13,0),off(E,-1,8.5)],pg=(c,w,z)=>ovA.push(new kakao.maps.Polygon({map:K,path:H.map(LL),strokeWeight:w,strokeColor:c,strokeOpacity:1,strokeStyle:'solid',fillColor:c,fillOpacity:1,zIndex:z})),DK='#0b4a28';ln(P,DK,11,6);pg(DK,7,6);ln(P,'#fff',6.5,7);pg('#fff',2.5,7)}
+ for(let i=i0;i<i0+9;i++){const s=i*S;if(s>rt.len-6)break;if(s>a-16*m&&s<b+34*m)continue;const q=at(rt,s);ln([off(q,-2,-3.5),off(q,2,0),off(q,-2,3.5)],'#fff',2.8,6)}}
 let gyL=null;function greyUp(){const n=nav;if(!gyL||!line||!n||line.rt!==n.rt)return;const a=Math.max(0,line.from),b=n.show-1;if(b<=a+1)return;const rt=n.rt,P=[at(rt,a).p];for(let i=idxAt(rt,a)+1;i<rt.pts.length&&rt.cum[i]<b;i++)P.push(rt.pts[i]);P.push(at(rt,b).p);gyL.setPath(P.map(LL))}
 function navLine(force){const n=nav;if(!mapReady||!n||vec())return;if(!force&&line&&line.rt===n.rt&&n.al<line.to-3000&&n.al>line.from)return;clear(ovR);line={rt:n.rt,from:n.al-600,to:Math.min(n.rt.len+4000,n.al+7000)};drawLine(n.rt,line.from,line.to,13);{const E=at(n.rt,n.rt.len).p,G=[+n.dest.x,+n.dest.y];if(meters(E,G)>6)ovR.push(new kakao.maps.Polyline({map:K,path:[E,G].map(LL),strokeWeight:5.5,strokeColor:'#e5383b',strokeOpacity:1,strokeStyle:'shortdot',zIndex:4}))}gyL=pline([at(n.rt,Math.max(0,line.from)).p,at(n.rt,Math.max(0,line.from)+.5).p],'#98a2ac',13,5);greyUp();drawHaz(n.rt,line.from,line.to,80)}
 function drawSkip(rt,a){if(nav)vSkip(a);if(!mapReady)return;clear(ovS);for(const v of a||[])ovS.push(mark('noI','×',at(rt,v).p,8))}
@@ -2157,8 +2159,13 @@ $('kakao').onclick=()=>{if(!store.get('js','')){toast('설정에서 카카오 Ja
 document.body.classList.toggle('night',isNight());sizeMap();startGeo();loadHaz();loadRoad();loadMap();loadVec();loadKakaoSdk();voices();
 $('verT').textContent='Kiro 버전 '+VER;
 // 저장소에 더 새로운 파일이 올라와 있으면 알려 준다 (안내 중에는 표시하지 않음)
-async function checkVer(){if(nav)return;try{const r=await fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const m=(await r.text()).match(/const VER=(\d+)/);if(m&&+m[1]>VER&&!nav){$('upd').hidden=false;$('upd').onclick=()=>location.replace(location.pathname+'?v='+m[1])}}catch(e){}}
-checkVer();document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkVer()});
+// 첫 화면에서 쉬고 있을 때만 스스로 바꾼다. 안내·경로 고르기·검색·설정 중에는 기다린다. 바꿔도 옛 파일이 오면 10분 동안은 되풀이하지 않는다
+let upV=0,tapT=0;document.addEventListener('pointerdown',()=>{tapT=Date.now()},{passive:true,capture:true});
+const upIdle=()=>!nav&&!pv&&!document.hidden&&!typing()&&$('rcv').hidden&&Date.now()-tapT>5000&&![...document.querySelectorAll('.sheet')].some(e=>!e.hidden);
+function upGo(){location.replace(location.pathname+'?v='+upV)}
+function upTry(){if(!upV||!upIdle())return;const l=store.get('upT',null);if(l&&l.v===upV&&Date.now()-l.t<6e5)return;store.set('upT',{v:upV,t:Date.now()});upGo()}
+async function checkVer(){if(nav)return;try{const r=await fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const m=(await r.text()).match(/const VER=(\d+)/);if(m&&+m[1]>VER){upV=+m[1];if(!nav){$('upd').hidden=false;$('upd').onclick=upGo}upTry()}}catch(e){}}
+checkVer();document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkVer()});setInterval(upTry,3000);setInterval(()=>{if(!document.hidden)checkVer()},18e5);
 if(!store.get('rest','')||!store.get('js',''))openSheet('settings');
 </script>
 </body>
