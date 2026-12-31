@@ -21,7 +21,7 @@ UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.3
 # (릴리스 자산명, 고정 다운로드 주소)
 FIXED = [
     ("default.csv", "https://www.data.go.kr/download/15028200/standard.do?dataType=csv"),   # 단속카메라
-    ("_.csv", "https://file.localdata.go.kr/file/speed_bump_info/info"),                      # 과속방지턱
+    ("_.csv", "https://file.localdata.go.kr/file/download/speed_bump_info/info"),                      # 과속방지턱
     ("parking.csv", "https://www.data.go.kr/download/15012896/standard.do?dataType=csv"),   # 주차장
     ("bus.csv", "https://www.data.go.kr/download/15028197/standard.do?dataType=csv"),       # 버스전용차로
 ]
@@ -63,6 +63,12 @@ def existing_assets():
 def upload_if_changed(name, blob, assets):
     digest = "sha256:" + hashlib.sha256(blob).hexdigest()
     old = assets.get(name, {}).get("digest", "")
+    old_size = assets.get(name, {}).get("size", 0)
+    if old_size and len(blob) < old_size * 0.5:
+        raise ValueError(
+            f"크기가 기존 {old_size}바이트에서 {len(blob)}바이트로 크게 줄었습니다. "
+            "일부만 받아진 것으로 보고 교체하지 않습니다."
+        )
     print(f"{name}: {len(blob)}바이트, 해시 {digest}")
     if digest == old:
         print(f"{name}: 내용이 같아 건너뜁니다.")
