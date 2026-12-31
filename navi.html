@@ -529,6 +529,8 @@ body #top.hz #tpL{display:grid!important;grid-template-columns:auto auto!importa
 @media (min-height:375px){body.sh #top.hz #tpP{font-size:25px}body.sh #top.hz #tpL svg{width:30px}body.sh #top.hz #tpK,body.sh #top.hz #tpA{font-size:14px;line-height:1.15}body.sh #top.hz #tpA b{font-size:16px}}
 @media (max-width:760px){body.sh #top.hz #tpP{font-size:22px}body.sh #top.hz #tpL svg{width:24px}body.sh #top.hz #tpA{font-size:12.5px}body.sh #top.hz #tpA b{font-size:14px}}
 @media (min-height:375px){body.sh.jxo #arrow.uo{width:70px!important;height:70px!important;margin:-4px 0 -2px -4px!important}}
+
+#settings #aiN{display:block}
 </style>
 </head>
 <body>
@@ -612,8 +614,8 @@ body #top.hz #tpL{display:grid!important;grid-template-columns:auto auto!importa
   <div class="head"><h2>설정 <small id="verT"></small></h2><button class="btn" data-close="settings">닫기</button></div>
   <div id="setTab" role="tablist"><button data-g="snd">소리</button><button data-g="map">화면</button><button data-g="car">내 차</button><button data-g="dev">장소·연결</button><button data-g="adm">키·점검</button></div>
 <div class="tabP" data-g="snd"><h3>안내 음성</h3><div class="sGp"><div class="sr sg "><div><label for="voice">안내 소리</label></div><select data-s="음성|알림음만|끄기" id="voice"><option value="on">음성 (없으면 알림음)</option><option value="beep">알림음만</option><option value="off">끄기</option></select></div>
-<div class="sr dr"><label for="vname">목소리</label><select id="vname"></select></div>
-<div class="sr"><div><b>소리 확인</b><small id="sndNote">어느 쪽이 들리는지 눌러 보세요</small></div><span class="mb"><button id="testSound" class="mini" type="button">음성</button><button id="testBeep" class="mini" type="button">알림음</button></span></div></div><h3>단속·과속</h3><div class="sGp"><div class="sr sg "><div><label for="camS">단속카메라</label></div><select data-s="소리까지|화면만|끄기" id="camS"><option value="on">화면과 소리</option><option value="show">화면만</option><option value="off">끄기</option></select></div>
+<div class="sr dr"><div><label for="vname">목소리</label><small id="aiN"></small></div><select id="vname"></select></div>
+<div class="sr"><div><b>소리 확인</b><small id="sndNote">어느 쪽이 들리는지 눌러 보세요</small></div><span class="mb"><button id="testSound" class="mini" type="button">음성</button><button id="testBeep" class="mini" type="button">알림음</button></span></div></div><details class="inf"><summary>음성 출처</summary><p class="note">Voice generated with Typecast (https://typecast.ai)<br>이 콘텐츠는 인공지능 가상 연기자 서비스, 타입캐스트를 활용하여 제작되었습니다. 사용한 캐릭터: 소영</p></details><h3>단속·과속</h3><div class="sGp"><div class="sr sg "><div><label for="camS">단속카메라</label></div><select data-s="소리까지|화면만|끄기" id="camS"><option value="on">화면과 소리</option><option value="show">화면만</option><option value="off">끄기</option></select></div>
 <div class="sr sg "><div><label for="bumpS">과속방지턱</label></div><select data-s="소리까지|화면만|끄기" id="bumpS"><option value="on">화면과 소리</option><option value="show">화면만</option><option value="off">끄기</option></select></div>
 <div class="sr dr"><label for="overP">과속으로 보는 속도</label><select id="overP"><option value="0">제한속도를 넘으면 바로</option><option value="5">5% 넘으면</option><option value="10">10% 넘으면</option><option value="15">15% 넘으면</option><option value="20">20% 넘으면</option></select></div><p class="note" id="overN"></p>
 <div class="sr"><div><label for="warnS">과속 경고음</label><small>속도를 줄일 때까지 계속</small></div><button id="tWarn" class="mini" type="button">듣기</button><select data-t="1" id="warnS"><option value="on">속도를 줄일 때까지 계속</option><option value="off">끄기</option></select></div>
@@ -689,7 +691,7 @@ body #top.hz #tpL{display:grid!important;grid-template-columns:auto auto!importa
 
 <script>
 'use strict';
-const VER=115;
+const VER=116;
 const $=id=>document.getElementById(id);
 let fix=null,nav=null,pv=null;
 // 오류 기록: 키와 주소는 지우고 짧게 남긴다 (위치 상태 화면에서 확인)
@@ -855,7 +857,7 @@ let hazK='';function hazards(f){hazards_(f);spTick(nav);const el=$('haz');if($('
 function hazards_(f){const n=nav,el=$('haz'),cs=store.get('camS','on'),bs=store.get('bumpS','on'),kmh=f.v*3.6;const L=hazOf(n.rt);if(!L.length||n.off>1){el.hidden=true;setFlash(false);return}
  const sec=cs!=='off'&&n.rt.sec.find(s=>n.al>=s.a&&n.al<s.b);
  if(sec){if(n.sec!==sec){n.sec=sec;n.secIn=n.al-sec.a<Math.max(150,f.v*4)?{t:Date.now(),al:n.al,e:0}:null}if(n.secIn){const t=Date.now();n.secIn.e+=(t-n.secIn.t)/1000*(n.sim?n.x||1:1);n.secIn.t=t}}else n.sec=null;
- const quiet=()=>Date.now()>sayEnd+600&&Date.now()-lastSay>3500&&!(window.speechSynthesis&&speechSynthesis.speaking);
+ const quiet=()=>Date.now()>sayEnd+600&&Date.now()-lastSay>3500&&!spk();
  const cam=cs!=='off'?L.find(h=>h.k!==9&&h.al>n.al):null,bp=bs!=='off'?L.find(h=>h.k===9&&h.al>n.al-3):null,fast_=/고속/.test(n.rt.nm[idxAt(n.rt,n.al)+1]||'')||f.v>24,reach=fast_?800:500;
  const cd=cam?Math.max(0,cam.al-n.al):1e9,bd=bp?Math.max(0,bp.al-n.al):1e9;let lim=0,over=false,o=null;
  if(cd<=reach){o={l:cam.lim||'단속',d:fmtD(cd),t:hazName(cam)};lim=cam.lim}
@@ -1355,11 +1357,11 @@ function infoFit(){const e=$('info'),j=$('jxW');if(!e.hidden&&isWide()&&j.hidden
 function infoCard(f0){const m=$('signMain'),j=$('jxW');j.style.height='';$('info').classList.remove('st','s2','s3');infoCard_(f0);infoFit();const el=$('info'),B=document.body.classList,sh=B.contains('sh'),both=!el.hidden&&!j.hidden,side=both&&j.offsetTop<$('sign').offsetTop+5&&j.offsetLeft>$('sign').offsetLeft+50;if(!both||!sh)setFi(false);const only=!sh&&el.hidden&&!j.hidden&&innerWidth>=1000&&innerHeight>=680&&j.offsetTop<$('sign').offsetTop+5&&j.offsetLeft>$('sign').offsetLeft+50;B.toggle('sf',only);if(only){const t=j.offsetHeight-($('sign').offsetHeight-m.offsetHeight)+'px';if(m.style.minHeight!==t)m.style.minHeight=t;return}if(!side){m.style.minHeight='';return}if(sh){const b=el.offsetTop+el.offsetHeight-j.offsetTop;if(b>j.offsetHeight)j.style.height=b+'px';return}
  const s=$('sign'),g=10;el.style.height='';const P=j.offsetHeight,n=el.offsetHeight,x=s.offsetHeight-m.offsetHeight,t=Math.max(0,Math.round(P-g-Math.max(n,P*.4)-x));if(m.style.minHeight!==t+'px')m.style.minHeight=t+'px';const y=s.offsetTop+s.offsetHeight+g,b=j.offsetTop+P-y;$('left').style.top=el.style.top=y+'px';if(b>=n)el.style.height=b+'px';else j.style.height=y+n-j.offsetTop+'px'}
 function infoCard_(f0){const el=$('info'),n=nav,m=store.get('facS','on');const es=store.get('evS','on'),F=n.rt.fac||[];
- if(es==='on'){const e=F.find(f=>f.ev&&!f.evSaid&&f.al>n.al&&f.al-n.al<=5000);if(e&&e.al-n.al>500&&Date.now()-lastSay>4000&&!(window.speechSynthesis&&speechSynthesis.speaking)){e.evSaid=1;const x=evNext(n.rt,e);say(`${spoken(e.al-n.al)} 앞 ${evName(e)?evName(e)+'에 ':'에 '}${lvOf(e)||e.q?`급속 충전기 ${lvOf(e)?e.lv.n+e.lv.u:e.q}대가`:'전기차 충전소가'} 있어요.${lvOf(e)?e.lv.ok?` 지금 ${e.lv.ok}대가 비어 있고${e.lv.nc?`, 낙스는 ${e.lv.nc}대 중 ${e.lv.nok}대가 비어 있`:''}어요.`.replace('비어 있고어요','비어 있어요'):e.lv.u?' 지금 빈 자리는 확인되지 않아요.':' 지금은 모두 사용 중이거나 쓸 수 없어요.':e.nc?` 낙스 단자는 ${e.nc}대예요.`:''}${x?` 그다음 충전소는 ${spoken(x.al-e.al)} 더 가야 해요.`:''}`.replace('앞 에','앞에'),1)}}
+ if(es==='on'){const e=F.find(f=>f.ev&&!f.evSaid&&f.al>n.al&&f.al-n.al<=5000);if(e&&e.al-n.al>500&&Date.now()-lastSay>4000&&!spk()){e.evSaid=1;const x=evNext(n.rt,e);say(`${spoken(e.al-n.al)} 앞 ${evName(e)?evName(e)+'에 ':'에 '}${lvOf(e)||e.q?`급속 충전기 ${lvOf(e)?e.lv.n+e.lv.u:e.q}대가`:'전기차 충전소가'} 있어요.${lvOf(e)?e.lv.ok?` 지금 ${e.lv.ok}대가 비어 있고${e.lv.nc?`, 낙스는 ${e.lv.nc}대 중 ${e.lv.nok}대가 비어 있`:''}어요.`.replace('비어 있고어요','비어 있어요'):e.lv.u?' 지금 빈 자리는 확인되지 않아요.':' 지금은 모두 사용 중이거나 쓸 수 없어요.':e.nc?` 낙스 단자는 ${e.nc}대예요.`:''}${x?` 그다음 충전소는 ${spoken(x.al-e.al)} 더 가야 해요.`:''}`.replace('앞 에','앞에'),1)}}
  const f=F.filter(f=>(f.k!=='T'||store.get('dirS','on')==='off')&&f.al>n.al&&f.al-n.al<=(f.ev&&es!=='off'?3000:f.k==='T'?1000:f.k==='E'?0:m==='off'?0:2000)&&(m!=='off'||(f.ev&&es!=='off'))).sort((a,b)=>a.al-b.al)[0];if(!f){el.hidden=true;return}const d=f.al-n.al,c=facC(f);
  $('infoI').textContent=FN[f.k][1];const ev=f.ev&&es!=='off';$('infoI').classList.toggle('ev',!!ev);{const s=document.createElement('span'),i=document.createElement('i');s.textContent=fmtD(d);i.textContent=ev?evName(f)||'충전소':`${f.n?f.n+' ':''}${FN[f.k][0]}`;$('infoD').replaceChildren(i,' ',s)}$('infoE').hidden=!ev;if(ev){$('infoI').innerHTML='<svg viewBox="0 0 24 24"><path d="M13.5 2 5 13.5h6L10 22l9-12h-6.2Z" fill="currentColor"/></svg>';const x=evNext(n.rt,f);const V=lvOf(f);$('infoE').replaceChildren(...[V?[`급속 ${V.ok}/${V.n}`,(V.nc||V.nu?'eq ':'')+(V.ok?'lv':'no')]:[f.q?`급속 ${f.q}대`:'전기차 충전소',f.nc?'eq':''],V?V.nc?[`NACS ${V.nok}/${V.nc}`,V.nok?'lv':'no']:V.nu&&[`NACS ${V.nu}대`,'']:f.nc&&[`NACS ${f.nc}대`,''],x&&[`다음 충전소 ${fmtD(x.al-f.al)} 뒤`,'ex']].filter(Boolean).map(([t,c])=>{const s=document.createElement('span');s.textContent=t;s.className=c;return s}))}$('infoC').hidden=!c;if(c){$('infoC').textContent=`${c[0]} ${GC[c[1]][0].replace(/색$/,'')} 유도선`;$('infoC').style.background=GC[c[1]][1]}el.hidden=false;
  const q=$('left'),jw=$('jxW'),on=!jw.hidden,w=isWide(),row=q.classList.contains('row');el.hidden=row&&!$('haz').hidden&&$('top').hidden;const dn=on&&!row&&!w,rt_=on&&w,sd=rt_&&jw.offsetTop<$('sign').offsetTop+5,bs=rt_&&!sd?(jw.classList.contains('lg')?q:$('sign')):q;el.style.left=(dn?q.offsetLeft:bs.offsetLeft+(bs.offsetWidth&&bs.offsetHeight?bs.offsetWidth+8:0))+'px';el.style.top=(dn?q.offsetTop+q.offsetHeight+8:bs.offsetTop)+'px';el.style.height=el.style.width='';el.style.maxWidth=dn?innerWidth-q.offsetLeft*2-180+'px':w&&innerWidth>=1000&&innerHeight>=680?Math.max(230,Math.min(420,(sd?jw.offsetLeft+30:anchor().x)-parseFloat(el.style.left)-40))+'px':sd?jw.offsetLeft-10-parseFloat(el.style.left)+'px':'';if(sd||(w&&innerWidth>=1000&&innerHeight>=680&&!(q.offsetWidth&&q.offsetHeight))){el.style.width=$('sign').offsetWidth+'px';el.style.maxWidth='none'}if(document.body.classList.contains('sh')){const s=$('sign'),B=document.body.classList;el.classList.remove('ti');el.style.width='';if(on){setFi(true);const t=s.offsetTop+s.offsetHeight+6,m=$('bar').getBoundingClientRect().top-6-t;el.style.left=s.offsetLeft+'px';el.style.top=t+'px';el.style.maxWidth='none';el.style.width=s.offsetWidth+'px';if(el.offsetHeight>m)el.classList.add('ti');el.style.height=Math.min(m,Math.max(el.offsetHeight,jw.offsetTop+jw.offsetHeight-t))+'px';return}if(!B.contains('nod')&&!$('dirC').hidden){el.hidden=true;return}el.style.left=s.offsetLeft+'px';el.style.top=s.offsetTop+s.offsetHeight+8+'px';el.style.maxWidth='none';el.style.width=s.offsetWidth+'px'}
- if(m==='on'&&!f.said&&f.k!=='T'&&f.k!=='E'&&d<=2000&&d>300&&Date.now()-lastSay>4000&&!(window.speechSynthesis&&speechSynthesis.speaking)){f.said=1;say(`${spoken(d)} 앞에 ${f.n?f.n+' ':''}${FN[f.k][0]}가 있어요.${c?` 들어가려면 ${GC[c[1]][0]} 유도선을 따라가세요.`:''}`,1)}}
+ if(m==='on'&&!f.said&&f.k!=='T'&&f.k!=='E'&&d<=2000&&d>300&&Date.now()-lastSay>4000&&!spk()){f.said=1;say(`${spoken(d)} 앞에 ${f.n?f.n+' ':''}${FN[f.k][0]}가 있어요.${c?` 들어가려면 ${GC[c[1]][0]} 유도선을 따라가세요.`:''}`,1)}}
 
 /* ---------- 안내용 회전 지도 (MapLibre + OpenStreetMap) ---------- */
 let V=null,vReady=false,vNight=null,vNo=0,vCam={z:18,vz:0};
@@ -1556,11 +1558,86 @@ function beep(n=1,why=''){session();const p=getPlayer();p.src=wavOf(n);p.volume=
 // 자연스러운 음성(프리미엄·향상·신경망)이 있으면 먼저 쓴다
 const vScore=v=>(/premium|프리미엄|siri|neural|natural|online/i.test(v.name+v.voiceURI)?4:/enhanced|향상|고품질/i.test(v.name+v.voiceURI)?3:/yuna|유나|google/i.test(v.name)?2:0)+(v.localService?.5:0)-(/eloquence/i.test(v.voiceURI)?3:0);
 const bestVoice=v=>v.find(x=>x.voiceURI===store.get('vname',''))||v.slice().sort((a,b)=>vScore(b)-vScore(a))[0];
-function fillVoices(){const s=$('vname'),v=voices();s.textContent='';s.append(new Option('자동 (가장 자연스러운 음성)',''));for(const x of v)s.append(new Option(x.name,x.voiceURI));s.value=v.some(x=>x.voiceURI===store.get('vname',''))?store.get('vname',''):''}
+function fillVoices(){const s=$('vname'),v=voices();s.textContent='';s.append(new Option('소영 (AI 음성)','ai'));s.append(new Option('기기 음성 자동',''));for(const x of v)s.append(new Option(x.name,x.voiceURI));const q=store.get('vname','ai');s.value=q==='ai'||v.some(x=>x.voiceURI===q)?q:'';aiNote()}
+/* ---------- 소영 음성: 미리 만든 조각을 이어 붙여 한 번에 재생한다. Voice generated with Typecast (https://typecast.ai) ---------- */
+/* 안내 문장을 음성 조각으로 나누는 규칙. 음성 만들기 페이지(voice.html)와 똑같은 규칙이다 */
+const VP=(()=>{
+const D='영일이삼사오육칠팔구',sino=n=>{n=Math.round(n);if(n===0)return'영';let r='';for(const[u,w]of[[1000,'천'],[100,'백'],[10,'십'],[1,'']]){const q=Math.floor(n/u);n%=u;if(q)r+=(q===1&&u>1?'':D[q])+w}return r};
+const N1=['','한','두','세','네','다섯','여섯','일곱','여덟','아홉'],N10=['','열','스물'],nat=n=>n===20?'스무':(N10[Math.floor(n/10)]+N1[n%10]),ord=['','첫','두','세','네','다섯'];
+const km=v=>{const[a,b]=String(v).split('.');return sino(+a)+(b?' 점 '+D[+b]:'')+' 킬로미터'};
+const M=[];for(let m=50;m<1000;m+=50)M.push([m+'미터',sino(m)+' 미터']);for(let k=10;k<30;k++)M.push([k/10+'킬로미터',km(k/10)]);
+const BIG=[...Array(60).keys()].map(i=>i+1).concat(70,80,90,100,150,200),PC=[...Array(20).keys()].map(i=>i+1).concat([...Array(16).keys()].map(i=>25+i*5));
+const COL=['분홍색','초록색','연한 초록색','파란색','주황색'],LIM=[30,40,50,60,70,80,90,100,110,120];
+const CLK=['한','두','세','네','다섯','여섯','일곱','여덟','아홉','열','열한','열두'];
+const TURN=['좌회전하세요','우회전하세요',...[0,1,2,3,4,6,7,8,9,10].map(i=>CLK[i]+' 시 방향으로 가세요')];
+const EXIT=['유턴하세요','왼쪽 길로 가세요','오른쪽 길로 가세요','출구로 나가세요','왼쪽 출구로 나가세요','오른쪽 출구로 나가세요','고속도로로 들어가세요','왼쪽 고속도로 입구로 들어가세요','오른쪽 고속도로 입구로 들어가세요','고속도로 입구로 들어가세요','고가도로로 올라가세요','지하차도로 내려가세요','고가도로 말고 옆길로 가세요','지하차도 말고 옆길로 가세요','도시고속도로 출구로 나가세요','도시고속도로로 들어가세요','왼쪽 도시고속도로 입구로 들어가세요','오른쪽 도시고속도로 입구로 들어가세요','왼쪽 고속도로로 들어가세요','오른쪽 고속도로로 들어가세요'];
+const ETC=['배를 타는 구간이에요','배에서 내리는 구간이에요','갈라진 뒤 다시 합쳐지는 구간이에요'];
+const THEN=['경유지','회전교차로','옆길','지하차도','고가도로','톨게이트','출구','왼쪽 출구','오른쪽 출구','입구','왼쪽 입구','오른쪽 입구','유턴','좌회전','우회전','왼쪽 길','오른쪽 길','목적지'],ye=w=>(w.charCodeAt(w.length-1)-44032)%28?'이에요':'예요';
+// 조각 목록: [찾을 글자, 읽을 글자]. 앞쪽일수록 자주 쓰는 조각
+function list(){const o=new Map(),a=(k,t)=>{if(!o.has(k))o.set(k,t||k)};
+ for(const s of['안내를 시작할게요.','목적지까지','정도 걸려요.','목적지에 도착했어요.','수고하셨어요.','길을 벗어났어요. 다시 찾아볼게요.','곧 목적지예요.','목적지가 있어요.','곧 경유지예요.','경유지가 있어요.','경유지를 지났어요.','이어서 목적지로 안내할게요.','곧 톨게이트예요.','톨게이트가 있어요.','바로 앞에서','위치 신호가 끊겼어요.','동안 이 길로 계속 가세요.','왼쪽 차로로 이동하세요.','오른쪽 차로로 이동하세요.','곧 방지턱이에요.','곧 방지턱이 연달아 있어요.','방지턱이 또 있어요.'])a(s,/에서$|까지$/.test(s)?s+',':s);
+ for(const[k,t]of M){a(k+' 앞에서',t+' 앞에서,');a(k+' 앞에',t+' 앞에,')}for(const k of[3,4,5])a(k+'킬로미터 앞에',km(k)+' 앞에,');
+ for(const s of[...TURN,...EXIT,...ETC])a(s+'.');
+ for(const s of[...TURN,...EXIT])a('이제 '+s+'.');for(const s of TURN){if(!/회전/.test(s))continue;for(const p of['이번 길로','바로 다음 길로','한 번 더'])a(`${p} ${s}.`);for(let i=2;i<=5;i++)a(`${ord[i]} 번째 길로 ${s}.`)}
+ a('이번 길로','이번 길로,');a('바로 다음 길로','바로 다음 길로,');a('한 번 더','한 번 더,');for(let i=2;i<=5;i++)a(ord[i]+' 번째 길로',ord[i]+' 번째 길로,');
+ for(const c of['하나','두 개','세 개','네 개'])a(`앞에 ${c}는 지나가세요.`);
+ a('이제 회전교차로예요.');for(let i=1;i<=5;i++){a(`회전교차로 ${ord[i]} 번째 출구로 나가세요.`);a(ord[i]+' 번째 출구로 나가세요.')}
+ for(const c of CLK){a(`회전교차로 ${c} 시 방향으로 나가세요.`);a(`이제 회전교차로 ${c} 시 방향으로 나가세요.`)}
+ for(const w of THEN)a(`그다음 바로 ${w}${ye(w)}.`);
+ for(const z of['','어린이보호구역 ','보호구역 '])for(const h of['과속 단속','신호 단속','신호·과속 단속'])a(`${z}${h} 카메라가 있어요.`,`${z.replace('어린이보호','어린이 보호')}${h.replace('·',' ')} 카메라가 있어요.`);
+ for(const s of['단속 카메라가 또 있어요.','단속이 있어요.','구간단속이 시작돼요.','구간단속이 끝나요.'])a(s);
+ for(const l of LIM){a(`제한속도는 ${l}이에요.`,`제한속도는 ${sino(l)}이에요.`)}
+ for(const s of['휴게소가 있어요.','졸음쉼터가 있어요.','전기차 충전소가 있어요.','전기차 충전도 할 수 있어요.','지금 빈 자리는 확인되지 않아요.','지금은 모두 사용 중이거나 쓸 수 없어요.'])a(s);
+ a('하이패스는','하이패스는,');a('일반 차로는','일반 차로는,');a('통행권 또는 정산은','통행권 또는 정산은,');for(const c of COL){a(`바닥의 ${c} 유도선을 따라가세요.`);a(`들어가려면 ${c} 유도선을 따라가세요.`)}
+ for(let i=1;i<=16;i++){a(i+'차로부터',sino(i)+' 차로부터,');a(i+'차로',sino(i)+' 차로,');a(i+'차로예요.',sino(i)+' 차로예요.')}
+ for(const k of BIG)a(k+'킬로미터',sino(k)+' 킬로미터,');a('그다음 충전소는','그다음 충전소는,');a('더 가야 해요.');
+ for(let i=1;i<60;i++)a(i+'분',sino(i)+' 분,');for(let i=1;i<=9;i++)a(i+'시간',nat(i)+' 시간,');a('빠른 길이 있어요.');a('바꾸려면 화면을 눌러 주세요.');
+ for(let i=1;i<=20;i++){a(`급속 충전기 ${i}대가 있어요.`,`급속 충전기 ${nat(i)} 대가 있어요.`);a(`지금 ${i}대가 비어 있어요.`,`지금 ${nat(i)} 대가 비어 있어요.`)}
+ for(let i=1;i<=12;i++){a(`낙스는 ${i}대가 비어 있어요.`,`낙스는 ${nat(i)} 대가 비어 있어요.`);a(`낙스 단자는 ${i}대예요.`,`낙스 단자는 ${nat(i)} 대예요.`)}a('낙스는 빈 자리가 없어요.');
+ a('도착하면 배터리는','도착하면 배터리는,');for(const p of PC)a(p+'퍼센트쯤',sino(p)+' 퍼센트쯤,');a('남아요.');a('배터리가 모자랄 수 있어요.');a('가는 길에 충전하세요.');a('가는 길에 충전하는 게 좋겠어요.');a('다른 기기에서 새 목적지를 보냈어요.');
+ return[...o]}
+// 이름 조각: 휴게소·졸음쉼터는 문장째, 방면은 이름만. 목록에 없는 이름은 말하지 않는다
+const NR=new Set('강릉 강천산 거창 건천 경산 경주 경주화물차 고성공룡나라 고창 고창고인돌 곡성 곡성기차마을 공주 관촌 괴산 구리 구리남양주 구정 군산 군위 금강 금산인삼랜드 금왕 기흥 김제 김천 김해금관가야 남성주참외 남원 남한강 내린천 논공 단양팔경 대천 덕유산 덕평 동명 동해 마장 만남의광장 망향 매송 면천 문경 문막 문산 문의청남대 밀양영남루 백양사 벌곡 보성녹차 부안고려청자 부여백제 사천 산청 상주 서부산 서산 서여주 서울만남 서울하이패스센터 서천 서하남 선산 섬진강 성주 속리산 순천 시흥하늘 신탄진 신풍 안동 안산 안성 안성맞춤 양산 언양 여산 여주 영광 영산 영천 예산 오수 오창 옥계 옥산 옥천 옥천만남 와촌 완주 외동 용인 울주 원주 음성 의성 의왕 이서 이천 이천쌀 익산미륵사지 입장 입장거봉포도 장안 장유 장흥정남진 정읍녹두장군 제천주차장 주암 죽암 죽전 중앙탑하이패스 지리산 진안마이산 진영 진주 처인 천등산 천안 천안삼거리 천안호두 청송 청주 청통 추풍령 춘천 춘향 충주 치악 칠곡 칠서 통도사 평사 평창 평택 하남 하남드림 함안 함양 함평나비 함평천지 행담도 현풍 홍성 홍천 홍천강 화서 화성 황간 황전 횡성'.split(' ')),NS=new Set('갈살 강진 검단 고령 고북 고성 곤양 광양 광혜원 구리 군자 금남 금산 금서 금성 기계 기장일광 김포 낙상 남사 남상 농다리 담양 당진 대강 대덕 대신 도척 동광주 마이산 만종 모가 몽탄 무주 묵계 문경 배방 번천 벌교 봉양 부여 북대전 북안 북창원 사벌 산내 삼기 삼남 삼춘 삽교 상번천 상주 생태습지 서김제 서대전 서산 서상 서서울 석적 선기 성남 소초 송탄 수동 수암 수한 순천 시초 시흥 쌍림 양산 양양 언양 여주 연곡 영광 오봉 오산 오창 옥천 완주 용연 용인 원곡 유성 읍내 이목 일죽 입장 장성 장성물류 적금 주암 중앙탑 지수 지품 진례 진주 창녕 창원 청계 청성 태령 풍산 하빈 하화 행복드림쉼터 향남 홍천강 화산 횡성'.split(' ')),NB=new Set('가락 가음정 가평 가포 감곡 감포 강동 강릉 강변북로 강서 강일 강정보 강진 거가대교 거제 거창 건천 검찰청 경산 경상남도청 경주 경찰서 경찰청 계룡 계양 고덕 고령 고성 고속버스터미널 고양 고창 고현 고흥 곡성 곤지암 공단 공주 공항 과천 광명 광양 광양항 광주 괴산 구례 구룡포 구리 구미 구병산 구지 구청 구포 국가산업단지 군북 군산 군청 군포 귀산 근덕 금산 금성 금정 기장 기장일광 김제 김천 김포 김해 김해공항 나주 남강릉 남대전 남마산 남성주 남세종 남양동 남양산 남양주 남원 남이분기점 남제천 남창원 남해 내서 내외 녹산 논산 다부 단양 달서 달성 담양 당진 대구 대구공항 대동 대산 대소 대전 대학교 덕양 덕유산 도심 도의회 도청 독천 동고령 동광주 동대구 동두천 동마산 동상주 동서울 동서천 동순천 동읍 동진주 동창원 동함평 동해 동호마을 동화성 두동 두물머리 두서 둔내 둔산 마산 마산역 마산합포구청 마산항 마산회원구청 마창대교 만덕 만중 매송 명서 명지 목감 목포 무안 무안공항 무주 문경 문막 문산 문수 문평 미사리 밀양 반송 백양 범물 법원 병무청 보령 보성 보은 봉곡 봉화 부산 부산신항 부산외곽순환 부안 부여 부천 부평 북강릉 북광산 북다사 북대구 북대전 북면 북안양 북유성 북창원 북천안 북충주 분당 불모산터널 사천 사파 산본 산업단지 산청 산호 삼계 삼남 삼례 삼진 삼척 삼호 상남 상동 상주 생림 서광산 서귀포 서대구 서대전 서마산 서변 서변동 서부산 서산 서상 서서울 서안성 서울 서이천 서진주 서천 서평택 서하남 석전 선산 성남 성산구청 성산대교 성서 성서산업단지 성주 성주광장 세무서 세종 소계 소방서 속초 송파 수안보 수원 순창 순천 순환도로 시내 시외버스터미널 시청 시흥 신갈 신내동 신림 신항 아산 안동 안민터널 안산 안성 안심 안양 안영 양곡 양구 양덕 양산 양양 양재 양주 양지 양평 언양 여수 여주 연천 연풍 영광 영덕 영동 영암 영양 영월 영주 영천 예산 예천 오산 오창 옥계 옥과 옥천 올림픽대로 와부 완도 완주 왜관 외곽순환 용원 용인 용호 울산 울진 웅남 웅동 원동 원주 월드컵경기장 월영 위례 유통단지 율하 음성 의령 의성 의왕 의정부 의창구청 이천 익산 인제 인천 인천공항 일산 임고 임실 잠실 장목 장성 장수 장유 장지 장항 장흥 전주 정선 정읍 제주 제천 조안 종합운동장 주남저수지 주덕 주문진 주암 중리 중부경찰서 중부선 증평 지수 지천 진도 진동 진량 진례 진북 진안 진영 진주 진천 진해 진해구청 진해역 창녕 창원 창원시청 창원역 창원중부경찰서 창원중앙역 창원축구센터 창원터널 천안 천호대교 철원 청도 청송 청양 청주 춘천 충주 칠곡 칠서 칠원 태백 태안 터미널 토평 토평와부 통도사 통영 파군재 파주 판교 팔공산 팔룡터널 평창 평택 포천 포항 하남 하동 한림 함안 함양 함평 합성 합천 항만 해남 해안 해운대 해인사 혁신도시 현풍 호남선 홍성 홍천 화성 화순 화원 화천 황전 횡성'.split(' '));
+const names=()=>[...[...NR].map(n=>[n+' 휴게소가 있어요.',n.replace(/(.{4,})(휴게소)?/,'$1')+' 휴게소가 있어요.']),...[...NS].map(n=>[n+' 졸음쉼터가 있어요.',n+' 졸음쉼터가 있어요.']),...[...NB].map(n=>[n+' 방면',n+' 방면,'])];
+let has=()=>true;const okB=n=>NB.has(n)&&has(n+' 방면'),okF=(n,k)=>(k==='휴게소'?NR:NS).has(n)&&has(`${n} ${k}가 있어요.`);
+const dirs=t=>{for(const w of t.split(/[\s,·/]+/)){const b=w.replace(/(방향|IC|JC|TG)$/,'');if(okB(w))return w;if(okB(b))return b}return''},fac=(n,k)=>{n=(n||'').replace(/\s/g,'');return okF(n,k)?n+' '+k:k};
+const near=(L,v)=>L.reduce((b,x)=>Math.abs(x-v)<Math.abs(b-v)?x:b);
+// 이름(방면·휴게소·경유지)은 빼고, 조각으로 말할 수 있는 모양으로 바꾼다
+function norm(t){return t
+ .replace(/(에서 )((?:(?!에서 |\. ).)*?) 방면, /g,(_,a,n)=>{const w=dirs(n);return a+(w?w+' 방면 ':'')}).replace(/경유지[^.]*?입니다\./,'경유지를 지났어요.')
+ .replace(/ 앞 (?:회전교차로|로터리)에서 /g,' 앞에서 회전교차로 ').replace(/이제 (?:회전교차로|로터리)에서 /g,'이제 회전교차로 ').replace(/(앞에서 |^)로터리에서 /g,'$1회전교차로 ').replace(/앞에서 회전교차로에서 /g,'앞에서 회전교차로 ')
+ .replace(/회전교차로 (\S+ 방면) /,'$1 회전교차로 ').replace(/한 번 더 (?:회전교차로|로터리)에서 /,'이제 회전교차로 ').replace(/여섯 시 방향으로 가세요/g,'유턴하세요').replace(/ 앞이 (목적지|경유지)예요/g,' 앞에 $1가 있어요').replace(/ 앞 단속이에요/,' 앞에 단속이 있어요').replace(/제한속도 (\d+)\./,'제한속도는 $1이에요.').replace(/앞에도 단속 카메라가 있어요/,'앞에 단속 카메라가 또 있어요')
+ .replace(/(미터) 앞(?:에)? (?:([^.]*?) )?(휴게소|졸음쉼터)에 /,(_,m,n,k)=>`${m} 앞에 ${fac(n,k)}가 있어요. `).replace(/(미터) 앞에 (?:([^.]*?) )?(휴게소|졸음쉼터)가 있어요/,(_,m,n,k)=>`${m} 앞에 ${fac(n,k)}가 있어요`).replace(/(가 있어요\. )전기차 충전소가 있어요/,'$1전기차 충전도 할 수 있어요')
+ .replace(/(미터) 앞(?:에)? (?:[^.]*?에 )?급속 충전기/,'$1 앞에 전기차 충전소가 있어요. 급속 충전기').replace(/(미터) 앞 (?:[^.]*?에 )?전기차 충전소/,'$1 앞에 전기차 충전소')
+ .replace(/급속 충전기 (\d+)대/,(_,n)=>`급속 충전기 ${Math.min(20,n)}대`).replace(/지금 (\d+)대가 비어 있(?:고|어요)/,(_,n)=>`지금 ${Math.min(20,n)}대가 비어 있어요.`).replace(/, 낙스는 \d+대 중 (\d+)대가 비어 있어요/,(_,n)=>+n?` 낙스는 ${Math.min(12,n)}대가 비어 있어요`:' 낙스는 빈 자리가 없어요').replace(/낙스 단자는 (\d+)대/,(_,n)=>`낙스 단자는 ${Math.min(12,n)}대`).replace(/\.\./g,'.')
+ .replace(/([\d.]+)킬로미터 앞/g,(_,v)=>(v<3?+v:Math.min(5,Math.round(v)))+'킬로미터 앞').replace(/([\d.]+)(킬로)?미터 (동안|더)/g,(_,v,k,w)=>near(BIG,k?+v:v/1000)+'킬로미터 '+w)
+ .replace(/(\d+)분쯤 빠른/,'$1분 빠른').replace(/시간 0분/,'시간').replace(/배터리가 (\d+)퍼센트쯤만/,'배터리는 $1퍼센트쯤').replace(/(\d+)퍼센트/,(_,p)=>near(PC,+p)+'퍼센트')
+ .replace(/(\d+), (\d+)차로/g,'$1차로 $2차로').replace(/차로, /g,'차로 ')}
+let KEY=null;const sq=s=>s.replace(/\s+/g,' ').trim();
+// 가장 적은 조각으로 나눈다. 못 나누면 null
+function split(t,h){has=h||(()=>true);if(!KEY){KEY=new Map();for(const[k]of[...list(),...names()])KEY.set(sq(k),k)}const s=sq(norm(t)),n=s.length,B=Array(n+1).fill(null);B[0]=[];for(let i=0;i<n;i++){if(!B[i])continue;for(let l=2;l<=40&&i+l<=n;l++){if(i+l<n&&s[i+l]!==' ')continue;const k=KEY.get(s.slice(i,i+l));if(!k||!has(k))continue;const e=i+l<n?i+l+1:n;if(!B[e]||B[e].length>B[i].length+1)B[e]=[...B[i],k]}}return B[n]}
+return{list,names,norm,split}})();
+const AV='1',AIX=new Map(),aiPcm=new Map();let aiOn=0,aiId=0,aiCtx=null,aiErr='',aiUrl='';
+const aiSel=()=>store.get('vname','ai')==='ai',spk=()=>aiOn>0||!!(window.speechSynthesis&&speechSynthesis.speaking);
+function aiStop(){aiId++;if(aiOn){aiOn=0;try{getPlayer().pause()}catch(e){}}}
+// 파일 앞 4바이트는 목록 길이, 그 뒤에 목록과 mp3 조각이 차례로 들어 있다. 한 번 받으면 기기에 보관한다
+async function aiGet(f){const u=f+'?v='+AV;let c=null,r=null;try{c=await caches.open('kiro-voice');r=await c.match(u)}catch(e){c=null}let b=r&&await r.arrayBuffer();if(!b){r=await fetch(u);if(!r.ok)throw new Error('음성 파일 '+r.status);b=await r.arrayBuffer()}
+ const n=new DataView(b).getUint32(0,true),L=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n)));let o=4+n;const T=o+L.reduce((s,x)=>s+x[1],0);if(T!==b.byteLength)throw new Error('음성 파일이 덜 받아짐');for(const[k,z,ms]of L){AIX.set(k,[b,o,z,ms]);o+=z}
+ if(c&&!(await c.match(u).catch(()=>1)))try{for(const q of await c.keys())if(q.url.includes(f)&&!q.url.endsWith('v='+AV))await c.delete(q);await c.put(u,new Response(b.slice(0)))}catch(e){}}
+let aiL=null;function loadAi(){if(aiL||!aiSel())return aiL;return aiL=(async()=>{try{if(!AIX.size)await aiGet('voice.bin');aiErr='';await aiGet('voice-names.bin')}catch(e){aiErr=e.message;setTimeout(()=>{aiL=null;loadAi()},60000)}finally{aiNote()}})()}
+function aiNote(){const e=$('aiN');if(!e)return;const a=$('vname').value==='ai';e.textContent=!a?'기기에 들어 있는 목소리로 읽습니다':AIX.size?'소영 목소리로 말합니다. 못 읽는 문장은 기기 목소리로 읽습니다':aiErr?'목소리를 받지 못해 기기 목소리로 읽습니다. 1분 뒤 다시 받습니다':'목소리를 받는 중입니다 (약 11MB, 처음 한 번)'}
+function aiDec(k){let p=aiPcm.get(k);if(p)return p;aiCtx=aiCtx||new(window.OfflineAudioContext||window.webkitOfflineAudioContext)(1,1,24000);const[b,o,z]=AIX.get(k);p=new Promise((r,x)=>{const q=aiCtx.decodeAudioData(b.slice(o,o+z),r,x);if(q&&q.catch)q.catch(()=>{})}).then(B=>{const d=B.getChannelData(0),n=d.length;let a=0,e=n-1;while(a<n&&Math.abs(d[a])<.012)a++;while(e>a&&Math.abs(d[e])<.012)e--;const s=B.sampleRate;return{d:d.slice(Math.max(0,a-s*.012|0),Math.min(n,e+s*.03|0)),s}});aiPcm.set(k,p);p.catch(()=>aiPcm.delete(k));if(aiPcm.size>90)aiPcm.delete(aiPcm.keys().next().value);return p}
+// 문장 전체를 조각으로 말할 수 있을 때만 쓴다. 안 되면 fb로 기기 목소리를 부른다
+function aiSay(text,fb){if(!aiSel()||!AIX.size)return false;const P=VP.split(text,k=>AIX.has(k));if(!P||!P.length)return false;const id=++aiId,p=getPlayer();p.pause();try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}curU=null;aiOn=1;const gap=i=>i>=P.length-1?0:/\.$/.test(P[i])?.27:/방면$/.test(P[i])?.06:.08;
+ const est=P.reduce((s,k,i)=>s+AIX.get(k)[3]+gap(i)*1000,0);sayEnd=Date.now()+est+150;sndLog='소영 음성 준비';let st=0;const bad=m=>{if(id!==aiId||st===2)return;st=2;aiOn=0;p.pause();sndLog='소영 음성 실패('+m+') → ';fb()};
+ (async()=>{try{const X=await Promise.all(P.map(aiDec));if(id!==aiId)return;const s=X[0].s,G=P.map((_,i)=>Math.round(gap(i)*s)),n=X.reduce((q,x,i)=>q+x.d.length+G[i],0),B=new ArrayBuffer(44+n*2),v=new DataView(B),w=new Int16Array(B,44),t=(o,q)=>{for(let i=0;i<q.length;i++)v.setUint8(o+i,q.charCodeAt(i))};t(0,'RIFF');v.setUint32(4,36+n*2,true);t(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,s,true);v.setUint32(28,s*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);t(36,'data');v.setUint32(40,n*2,true);
+   let o=0;X.forEach((x,i)=>{const d=x.d;for(let j=0;j<d.length;j++)w[o+j]=Math.max(-1,Math.min(1,d[j]))*32767;o+=d.length+G[i]});
+   if(aiUrl)URL.revokeObjectURL(aiUrl);aiUrl=URL.createObjectURL(new Blob([B],{type:'audio/wav'}));p.onended=()=>{if(id===aiId&&st===1){aiOn=0;st=3;sayEnd=Math.min(sayEnd,Date.now());sndLog='소영 음성 완료'}};p.src=aiUrl;p.volume=1;p.muted=false;setTimeout(()=>{if(st===0)bad('응답 없음')},2500);await p.play();if(id!==aiId)return;if(st===0){st=1;unlocked=true;sndLog='소영 음성 재생';sayEnd=Date.now()+n/s*1000+60;setTimeout(()=>{if(id===aiId&&aiOn)aiOn=0},n/s*1000+1500)}}catch(e){bad(e&&e.name||'오류')}})();return true}
 // tap: 버튼을 누른 순간에 부르는 경우. 이때는 지연 없이 바로 말해야 아이폰이 허용한다
 // sayEnd: 지금 말이 끝날 때(글자 수로 어림하고, 실제로 끝나면 바로 고친다). 이 시간까지는 다음 안내가 끼어들지 않는다
 let sayEnd=0;const sayLen=t=>(t.replace(/[^가-힣0-9A-Za-z]/g,'').length+(t.match(/\d/g)||[]).length)/5.4*1000+500;
-function say(text,n=1,tap=false){const m=store.get('voice','on');if(m==='off'){sndLog='소리 끔';return}lastSay=Date.now();sayEnd=lastSay+(m==='beep'?600:sayLen(text));session();
+function say(text,n=1,tap=false){const m=store.get('voice','on');if(m==='off'){sndLog='소리 끔';return}lastSay=Date.now();sayEnd=lastSay+(m==='beep'?600:sayLen(text));session();if(m==='on'&&aiSay(text,()=>{sayEnd=Date.now()+sayLen(text);say0(text,n,tap)}))return;aiStop();say0(text,n,tap)}
+function say0(text,n,tap){const m=store.get('voice','on');
  if(m==='beep'||!window.speechSynthesis){beep(n);return}
  try{const S=speechSynthesis,v=voices(),busy=S.speaking||S.pending,u=new SpeechSynthesisUtterance(text);curU=u;u.lang='ko-KR';const best=bestVoice(v);if(best)u.voice=best;u.rate=1;u.pitch=1;u.volume=1;let st=0;sndLog='음성 요청함';
   u.onstart=()=>{if(!st){st=1;sndLog='음성 재생'+(best?' ('+best.name+')':'')}};u.onend=()=>{if(curU===u)sayEnd=Math.min(sayEnd,Date.now());if(st===1)sndLog=sndLog.replace('음성 재생','음성 완료')};
@@ -1967,7 +2044,7 @@ function start(sim){const rz=store.get('resume',null);if(rz&&same(rz,pv.dest))st
 // 안내 중이던 목적지를 적어 둔다. 브라우저가 새로 열리거나 꺼졌다 켜지면 이어서 안내할지 묻는다
 const liveSave=()=>{if(nav&&!nav.sim&&!nav.arr)store.set('live',{t:Date.now(),p:nav.dest,via:nav.via||null})};setInterval(liveSave,10000);
 function liveAsk(){const l=store.get('live',null);if(!l||!l.p||Date.now()-l.t>40*60e3){if(l)store.set('live',null);return}viaKeep=l.via;syShowDest(l.p,'안내가 중간에 끊겼습니다. 이어서 갈까요?')}let viaKeep=null;
-function stop(keep){if(!nav)return;if(rcvAlt){rcvAlt=null;$('rcv').hidden=true}store.set('live',null);batEnd(nav);const sim=nav.sim;clearInterval(nav.timer);nav=null;mk=null;if(sim){fix=realFix;lastRaw=null}if(keep!==true)try{speechSynthesis.cancel()}catch(e){}if(wake)wake.release().catch(()=>{});document.body.classList.remove('nav');tpEd(false);topK='';topBar();$('left').hidden=$('tbar').hidden=$('jxW').hidden=$('info').hidden=$('dirC').hidden=$('roads').hidden=$('haz').hidden=$('sign').hidden=$('bar').hidden=$('orient').hidden=true;$('home').hidden=false;showResume();setFlash(false);layout();drawRoute();recenter()}
+function stop(keep){if(!nav)return;if(rcvAlt){rcvAlt=null;$('rcv').hidden=true}store.set('live',null);batEnd(nav);const sim=nav.sim;clearInterval(nav.timer);nav=null;mk=null;if(sim){fix=realFix;lastRaw=null}if(keep!==true){aiStop();try{speechSynthesis.cancel()}catch(e){}}if(wake)wake.release().catch(()=>{});document.body.classList.remove('nav');tpEd(false);topK='';topBar();$('left').hidden=$('tbar').hidden=$('jxW').hidden=$('info').hidden=$('dirC').hidden=$('roads').hidden=$('haz').hidden=$('sign').hidden=$('bar').hidden=$('orient').hidden=true;$('home').hidden=false;showResume();setFlash(false);layout();drawRoute();recenter()}
 $('stop').onclick=()=>stop();
 /* ---------- 경로 자동 점검 ----------
    결과에는 도로 이름과 그 자리의 도로 모양(미터 단위 상대 위치)만 담고 좌표, 집, 회사는 담지 않는다 */
@@ -2217,7 +2294,7 @@ if(!store.get('carV',0)){store.set('carV',1);if(store.get('car','rwd')==='lr85')
 favDraw();showResume();setTimeout(liveAsk,600);document.querySelectorAll('[data-fav]').forEach(b=>b.onclick=()=>guarded(()=>{const p=store.get('fav.'+b.dataset.fav,null);favTarget=null;p?choose(p,'send'):openSearch(b.dataset.fav)}));
 document.querySelectorAll('[data-setfav]').forEach(b=>b.onclick=()=>{$('settings').hidden=true;openSearch(b.dataset.setfav)});
 function saveKeys(){store.set('rest',$('kRest').value.trim());store.set('js',$('kJs').value.trim());savePrefs();loadMap();loadKakaoSdk()}
-function savePrefs(){store.set('voice',$('voice').value);store.set('theme',$('theme').value);store.set('orient',$('orS').value);store.set('navMap',$('nmS').value);store.set('dirS',$('dirSet').value);store.set('batS',$('batSet').value);store.set('topS',$('topSet').value);topK='';if(nav)place();store.set('car',$('carSet').value);if(pv){for(const r of pv.routes)r.bu=null;batDraw()}store.set('facS',$('facS').value);store.set('dirCol',$('dcS').value);store.set('jxS',$('jxSet').value==='off'?'off':'on');if($('jxSet').value!=='off')jxBig($('jxSet').value==='b'?1:0);store.set('tbS',$('tbSet').value);store.set('overP',+$('overP').value);store.set('evS',$('evSet').value);northUp=$('orS').value==='north';store.set('flash',$('flashS').value);store.set('warnS',$('warnS').value);store.set('passS',$('passS').value);store.set('passF',$('passF').value);store.set('turnS',$('turnS').value);store.set('vname',$('vname').value);store.set('camS',$('camS').value);store.set('bumpS',$('bumpS').value);applyTheme();ori();layout();drawRoute();loadVec()}
+function savePrefs(){store.set('voice',$('voice').value);store.set('theme',$('theme').value);store.set('orient',$('orS').value);store.set('navMap',$('nmS').value);store.set('dirS',$('dirSet').value);store.set('batS',$('batSet').value);store.set('topS',$('topSet').value);topK='';if(nav)place();store.set('car',$('carSet').value);if(pv){for(const r of pv.routes)r.bu=null;batDraw()}store.set('facS',$('facS').value);store.set('dirCol',$('dcS').value);store.set('jxS',$('jxSet').value==='off'?'off':'on');if($('jxSet').value!=='off')jxBig($('jxSet').value==='b'?1:0);store.set('tbS',$('tbSet').value);store.set('overP',+$('overP').value);store.set('evS',$('evSet').value);northUp=$('orS').value==='north';store.set('flash',$('flashS').value);store.set('warnS',$('warnS').value);store.set('passS',$('passS').value);store.set('passF',$('passF').value);store.set('turnS',$('turnS').value);store.set('vname',$('vname').value);loadAi();store.set('camS',$('camS').value);store.set('bumpS',$('bumpS').value);applyTheme();ori();layout();drawRoute();loadVec()}
 $('save').onclick=()=>{saveKeys();$('settings').hidden=true;toast('키를 저장했습니다')};
 /* 설정 화면: 탭, 켜고 끄는 단추, 고르는 단추. 값은 숨겨 둔 select가 갖고 있고 바꾸면 바로 저장한다 */
 let setG='snd';function setTab(g){setG=g;document.querySelectorAll('#setTab button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===g));document.querySelectorAll('.tabP').forEach(e=>e.hidden=e.dataset.g!==g);$('settings').scrollTop=0}
@@ -2229,7 +2306,7 @@ function setDraw(){document.querySelectorAll('#settings select').forEach(s=>{if(
 $('settings').addEventListener('change',e=>{if(e.target.tagName==='SELECT'){if(e.target.id!=='syA'&&e.target.id!=='syP'&&e.target.id!=='hiS')savePrefs();setDraw()}});
 $('fvE').onclick=()=>{$('settings').hidden=true;openFavs()};
 const sndTest=f=>()=>{const old=store.get('voice','on');f(old);$('sndNote').textContent='재생 중';setTimeout(()=>$('sndNote').textContent='결과: '+sndLog,3400)};
-$('testSound').onclick=sndTest(old=>{store.set('voice','on');const o=store.get('vname','');store.set('vname',$('vname').value);say('세 번째 길로 우회전하세요. 앞에 두 개는 지나가세요.',2,true);store.set('vname',o);store.set('voice',old)});$('tWarn').onclick=()=>playFx('warn');$('tPass').onclick=()=>playFx('pass');$('tFlash').onclick=()=>{const o=$('flPrev');if(o)o.remove();const e=document.createElement('div'),i=document.createElement('i');e.id='flPrev';e.append(i);$('flash').after(e);setTimeout(()=>e.remove(),2000)};$('tPassF').onclick=()=>{const e=$('passFl');e.style.zIndex=60;passFlash();setTimeout(()=>e.style.zIndex='',1300)};$('testBeep').onclick=sndTest(()=>beep(3));
+$('testSound').onclick=sndTest(old=>{store.set('voice','on');const o=store.get('vname','ai');store.set('vname',$('vname').value);loadAi();say('세 번째 길로 우회전하세요. 앞에 두 개는 지나가세요.',2,true);store.set('vname',o);store.set('voice',old)});$('tWarn').onclick=()=>playFx('warn');$('tPass').onclick=()=>playFx('pass');$('tFlash').onclick=()=>{const o=$('flPrev');if(o)o.remove();const e=document.createElement('div'),i=document.createElement('i');e.id='flPrev';e.append(i);$('flash').after(e);setTimeout(()=>e.remove(),2000)};$('tPassF').onclick=()=>{const e=$('passFl');e.style.zIndex=60;passFlash();setTimeout(()=>e.style.zIndex='',1300)};$('testBeep').onclick=sndTest(()=>beep(3));
 let wipeArm=0;$('wipe').onclick=()=>{if(Date.now()-wipeArm>5000){wipeArm=Date.now();$('wipe').textContent='한 번 더 누르면 지워집니다';setTimeout(()=>$('wipe').textContent='키와 목적지 모두 지우기',5000);return}SY.key=null;SY.rev=0;store.wipe();syShow();favDraw();openSheet('settings');toast('모두 지웠습니다')};
 $('copyDiag').onclick=async()=>{const t=diagRows().map(r=>r.join(': ')).join('\n');try{await navigator.clipboard.writeText(t);toast('복사했습니다')}catch(e){toast('복사가 막혀 있습니다. 화면을 사진으로 남겨 주세요')}};
 $('resetDiag').onclick=()=>{resetStats();drawDiag()};
@@ -2238,7 +2315,7 @@ function loadKakaoSdk(){const k=store.get('js','');if(!k||!/iPhone|iPad|Android/
 $('kakao').onclick=()=>{if(!store.get('js','')){toast('설정에서 카카오 JavaScript 키를 입력하면 쓸 수 있습니다');return}
  try{Kakao.Navi.start({name:pv.dest.name,x:pv.dest.x,y:pv.dest.y,coordType:'wgs84'})}catch(e){toast('카카오내비를 열지 못했습니다. JavaScript 키와 도메인 등록을 확인해 주세요')}};
 
-document.body.classList.toggle('night',isNight());sizeMap();startGeo();loadHaz();loadSec();loadRoad();loadMap();loadVec();loadKakaoSdk();voices();
+document.body.classList.toggle('night',isNight());sizeMap();startGeo();loadHaz();loadSec();loadRoad();loadMap();loadVec();loadKakaoSdk();voices();if(!store.get('voM',0)){store.set('vname','ai');store.set('voM',1)}setTimeout(loadAi,1200);$('vname').addEventListener('change',aiNote);
 $('verT').textContent='Kiro 버전 '+VER;
 // 저장소에 더 새로운 파일이 올라와 있으면 알려 준다 (안내 중에는 표시하지 않음)
 // 첫 화면에서 쉬고 있을 때만 스스로 바꾼다. 안내·경로 고르기·검색·설정 중에는 기다린다. 바꿔도 옛 파일이 오면 10분 동안은 되풀이하지 않는다
