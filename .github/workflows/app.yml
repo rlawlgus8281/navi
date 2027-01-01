@@ -61,8 +61,13 @@ jobs:
     runs-on: ubuntu-latest
     env: { GH_TOKEN: '${{ github.token }}' }
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with: { path: a }
       - run: |
           gh release view app -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || gh release create app -R "$GITHUB_REPOSITORY" --latest=false -t "Kiro 앱" -n "아이폰: Kiro-iphone.ipa · 안드로이드: Kiro-android.apk. 화면과 안내는 웹에서 자동으로 최신이 됩니다."
-          gh release upload app a/android/Kiro-android.apk a/ios/Kiro-iphone.ipa -R "$GITHUB_REPOSITORY" --clobber
+          # 버전이 붙은 파일과, 주소가 늘 같은 파일을 함께 올린다. 두 앱의 버전이 다르면 멈춘다
+          V=$(sed -n "s/.*versionName '\([0-9.]*\)'.*/\1/p" app/android/app/build.gradle); W=$(sed -n 's/.*MARKETING_VERSION: "\([0-9.]*\)".*/\1/p' app/ios/project.yml)
+          echo "버전 $V / $W"; [ -n "$V" ] && [ "$V" = "$W" ]
+          cp a/android/Kiro-android.apk "a/Kiro-android-$V.apk"; cp a/ios/Kiro-iphone.ipa "a/Kiro-iphone-$V.ipa"
+          gh release upload app "a/Kiro-android-$V.apk" "a/Kiro-iphone-$V.ipa" a/android/Kiro-android.apk a/ios/Kiro-iphone.ipa -R "$GITHUB_REPOSITORY" --clobber
