@@ -708,7 +708,7 @@ body #top.hz #tpL{display:grid!important;grid-template-columns:auto auto!importa
 
 <script>
 'use strict';
-const VER=137;
+const VER=138;
 const $=id=>document.getElementById(id);
 let fix=null,nav=null,pv=null;
 /* ---------- 앱 연결 ----------
@@ -722,7 +722,7 @@ const HAs=new Map();let haN=0,hTts=0,hTcb=null;class HA{constructor(){this.id=++
 const mkA=()=>HOST?new HA():new Audio();
 // 오류 기록: 키와 주소는 지우고 짧게 남긴다 (위치 상태 화면에서 확인)
 let errLog='없음',errN=0;const logErr=m=>{errN++;errLog=String(m).replace(/https?:\S+/g,'').replace(/[0-9a-f]{20,}/gi,'').slice(0,160)};
-addEventListener('error',e=>{if(e.message)logErr(e.message+' @'+(e.lineno||'?'))});addEventListener('unhandledrejection',e=>logErr((e.reason&&e.reason.message)||e.reason));
+addEventListener('error',e=>{if(e.message)logErr(e.message+' @'+(e.lineno||'?')+' '+((e.error&&e.error.stack||'').match(/(?:at |^)[\w.$]+(?= \(|@)/gm)||[]).slice(0,6).map(s=>s.replace('at ','')).join('<'))});addEventListener('unhandledrejection',e=>logErr((e.reason&&e.reason.message)||e.reason));
 /* ---------- 저장 ---------- */
 const mem={};
 // 저장된 값이 깨졌거나 종류가 다르면 기본값을 쓴다
