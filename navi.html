@@ -708,7 +708,7 @@ body #top.hz #tpL{display:grid!important;grid-template-columns:auto auto!importa
 
 <script>
 'use strict';
-const VER=138;
+const VER=139;
 const $=id=>document.getElementById(id);
 let fix=null,nav=null,pv=null;
 /* ---------- 앱 연결 ----------
@@ -914,7 +914,7 @@ function loadMap(){const key=store.get('js','');if(!key){mapMsg('지도를 보�
 // 안내 중에는 지도를 돌려도 모서리가 비지 않게 화면보다 큰 정사각형으로 만든다
 let aX=0,aD=0;function anchor(){const w=innerWidth,q=innerHeight;if(aX&&nav&&document.body.classList.contains('sh'))return{x:aX,y:q*(northUp?.6:.72)};const s=isWide()?nav&&w>=1000&&q>=680?Math.min(600,w*.5):Math.min(400,w*.42):0;return{x:s+(w-s)/2,y:q*(northUp?.6:!isWide()&&document.body.classList.contains('tb')?.69:.72)-aD}}
 function sizeMap(){const m=$('map');if(nav&&!vec()&&!ovOn){const a=anchor(),r=Math.max(Math.hypot(a.x,a.y),Math.hypot(innerWidth-a.x,a.y),Math.hypot(a.x,innerHeight-a.y),Math.hypot(innerWidth-a.x,innerHeight-a.y));D=Math.ceil(r/(isWide()?.65:.59)+120)*2;m.style.width=m.style.height=D+'px';m.style.transformOrigin='50% 50%'}else{D=0;const k=pv&&!nav?PK:1;m.style.width=innerWidth/k+'px';m.style.height=innerHeight/k+'px';m.style.transformOrigin=k<1?'0 0':'';m.style.transform=k<1?'scale('+k+')':'none';m.style.setProperty('--pk',1/k);m.style.setProperty('--r','0deg')}}
-function layout(){const v=!!nav&&vec();$('vmap').style.visibility=v?'visible':'hidden';$('map').style.visibility=v?'hidden':'visible';if(v)V.resize();sizeMap();kref=null;$('copy').hidden=!nav||v;if(!mapReady)return;const c=K.getCenter();K.relayout();K.setCenter(c);const lock=!!nav&&!vec()&&!ovOn;K.setDraggable(!lock);K.setZoomable(!lock)}
+function layout(){const v=!!nav&&vec();$('vmap').style.visibility=v?'visible':'hidden';$('map').style.visibility=v?'hidden':'visible';if(v)try{V.resize()}catch(e){logErr('지도 크기 '+e.message)}sizeMap();kref=null;$('copy').hidden=!nav||v;if(!mapReady)return;const c=K.getCenter();K.relayout();K.setCenter(c);const lock=!!nav&&!vec()&&!ovOn;K.setDraggable(!lock);K.setZoomable(!lock)}
 addEventListener('resize',()=>{layout();if(pv)fitRoutes()});
 const typing=()=>/^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement||{}).tagName||'')&&document.activeElement.type!=='range';
 function unshift(){const d=document.documentElement,b=document.body,v=window.visualViewport;if(typing())return;if(scrollY||scrollX||d.scrollTop||b.scrollTop||(v&&v.scale<1.01&&v.offsetTop>0)){scrollTo(0,0);d.scrollTop=b.scrollTop=0}}
