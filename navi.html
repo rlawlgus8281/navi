@@ -226,7 +226,7 @@ body:not(.nav) #side #gps:not(.txt){color:#2f7df6;min-width:54px;min-height:54px
 /* 아래 줄 */
 #bar{padding:8px 10px;gap:10px;border-radius:16px}
 #bar .eta{text-align:center}#eta{font-size:23px;line-height:1.15}#rest{font-size:14px;margin-top:1px}
-#menu{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;flex:none}#menu svg{width:26px;height:26px}
+#menu{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;flex:none}#menu svg{width:26px;height:26px}#rrB{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;flex:none;margin-left:-6px}#rrB svg{width:26px;height:26px}@media (min-width:900px),(orientation:landscape) and (min-width:640px){body.nav #toast{top:calc(12px + var(--t));bottom:auto;left:calc(50% + var(--tw,400px)/2);max-width:min(560px,calc(100vw - var(--tw,400px) - 170px))}}#rrB.go svg{animation:rrB .9s linear infinite}@keyframes rrB{to{transform:rotate(360deg)}}
 #bar .btn.stop{min-height:46px;padding:0 15px;font-size:16px;border-radius:12px}
 #dirC{bottom:calc(88px + var(--b));flex-direction:row;gap:8px}#dirC b{font-size:22px;-webkit-text-stroke-width:5px}
 .maplibregl-ctrl-bottom-right{bottom:calc(150px + var(--b))}
@@ -472,8 +472,8 @@ body.jxo #info{padding:9px 12px;gap:12px}body.jxo #infoI{width:56px;height:56px;
 body.nav.tb #bar{flex-wrap:wrap;row-gap:0}body.nav.tb #bar .eta{flex:1 1 0}
 @media (orientation:portrait) and (max-width:899px){body.nav.tb #side,body.nav.tb #dirC,body.nav.tb #rcv,body.nav.tb .maplibregl-ctrl-bottom-right{margin-bottom:20px}}
 @media (min-width:1000px) and (min-height:680px){#tbar{height:12px;margin:8px 0 7px;border-width:2px}#tbar i{width:25px;height:25px;margin:-12.5px 0 0 -12.5px;border-width:3px}#tbar i:after{left:6px;top:4px;border-width:5.5px;border-right:0;border-left-width:9px}}
-body.sh.nav.tb #bar{padding:6px 12px 4px 10px}body.sh.nav.tb #bar .btn.stop,body.sh.nav.tb #bar #menu{min-height:42px;height:42px}body.sh #tbar{height:8px;margin:4px 0 5px}body.sh #tbar i{width:17px;height:17px;margin:-8.5px 0 0 -8.5px}body.sh #tbar i:after{left:4px;top:2.5px;border-width:3.5px;border-right:0;border-left-width:6px}
-@media (max-height:374px){body.sh.nav.tb #bar{padding:3px 12px 2px 10px}body.sh.nav.tb #bar .btn.stop,body.sh.nav.tb #bar #menu{min-height:36px;height:36px}body.sh.nav.tb #bar #eta{font-size:18px;line-height:1.05}body.sh.nav.tb #bar #rest{font-size:12px;line-height:1.1}body.sh #tbar{height:6px;margin:3px 0 4px}body.sh #tbar i{width:14px;height:14px;margin:-7px 0 0 -7px;border-width:2px}body.sh #tbar i:after{left:3px;top:2px;border-width:3px;border-right:0;border-left-width:5px}}
+body.sh.nav.tb #bar{padding:6px 12px 4px 10px}body.sh.nav.tb #bar .btn.stop,body.sh.nav.tb #bar #menu,body.sh.nav.tb #bar #rrB{min-height:42px;height:42px}body.sh #tbar{height:8px;margin:4px 0 5px}body.sh #tbar i{width:17px;height:17px;margin:-8.5px 0 0 -8.5px}body.sh #tbar i:after{left:4px;top:2.5px;border-width:3.5px;border-right:0;border-left-width:6px}
+@media (max-height:374px){body.sh.nav.tb #bar{padding:3px 12px 2px 10px}body.sh.nav.tb #bar .btn.stop,body.sh.nav.tb #bar #menu,body.sh.nav.tb #bar #rrB{min-height:36px;height:36px}body.sh.nav.tb #bar #eta{font-size:18px;line-height:1.05}body.sh.nav.tb #bar #rest{font-size:12px;line-height:1.1}body.sh #tbar{height:6px;margin:3px 0 4px}body.sh #tbar i{width:14px;height:14px;margin:-7px 0 0 -7px;border-width:2px}body.sh #tbar i:after{left:3px;top:2px;border-width:3px;border-right:0;border-left-width:5px}}
 @media (max-width:700px) and (orientation:portrait){#infoC{font-size:11px;padding:2px 6px;white-space:nowrap}#info:has(#infoC:not([hidden])) #infoI{width:34px;height:34px}}
 #dirC.tg svg{--h:34px;height:var(--h)!important;width:min(calc(var(--h)*var(--ar)),45vw)!important}
 @media (min-width:1000px) and (min-height:680px){#dirC.tg svg{--h:46px;width:min(calc(var(--h)*var(--ar)),36vw)!important}}
@@ -573,6 +573,7 @@ body #top.hz #tpL{display:grid!important;grid-template-columns:auto auto!importa
 <section id="info" class="panel" hidden><div id="infoI"></div><div><div id="infoD" class="num"></div><div id="infoE" class="num" hidden></div><span id="infoC" class="gl"></span></div></section>
 <section id="bar" class="panel" hidden>
   <button id="menu" aria-label="설정"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+  <button id="rrB" aria-label="경로 다시 찾기" title="재탐색"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 11a8.6 8.6 0 0 1 15.2-4.4L20.5 8.5"/><path d="M20.5 3.5v5h-5"/><path d="M20.5 13a8.6 8.6 0 0 1-15.2 4.4L3.5 15.5"/><path d="M3.5 20.5v-5h5"/></svg></button>
   <div class="eta"><div id="eta" class="num"></div><div id="rest" class="num"></div></div>
   <button id="stop" class="btn stop">종료</button>
   <div id="tbar" hidden aria-hidden="true"><canvas id="tbC"></canvas><i id="tbM"></i></div>
@@ -707,7 +708,7 @@ body #top.hz #tpL{display:grid!important;grid-template-columns:auto auto!importa
 
 <script>
 'use strict';
-const VER=133;
+const VER=134;
 const $=id=>document.getElementById(id);
 let fix=null,nav=null,pv=null;
 // 오류 기록: 키와 주소는 지우고 짧게 남긴다 (위치 상태 화면에서 확인)
@@ -2246,6 +2247,15 @@ async function reroute(quiet){const n=nav,now=Date.now();if(n.busy||now-n.rr<(n.
   if(quiet&&altCheck(n,rs[0]))return;
   n.rf=0;applyRoute(n,rs[0],quiet)}
  catch(e){if(nav===n){if(!quiet){n.rf=(n.rf||0)+1;n.rr=Date.now()}n.upd=Date.now()-240000;if(!quiet)toast(e.message)}}finally{n.busy=false}}
+let rrT=0;async function rrNow(){const n=nav,b=$('rrB');if(!n||n.arr||b.classList.contains('go'))return;
+ if(n.sim){toast('모의주행에서는 재탐색을 쓰지 않습니다');return}
+ if(!fix||Date.now()-fix.t>15000){toast('지금 위치를 찾지 못해 다시 찾을 수 없습니다');return}
+ if(n.busy){toast('이미 경로를 찾고 있습니다');return}
+ if(Date.now()-rrT<3000)return;rrT=n.rr=Date.now();n.busy=true;b.classList.add('go');toast('지금 위치에서 경로를 다시 찾는 중');
+ try{const f=fix,rs=await fetchRoutes(f.p,n.dest,f.h!=null&&f.v>2?f.h:null,false,n.via);if(nav!==n||n.arr)return;
+  if(rcvAlt){rcvAlt=null;$('rcv').hidden=true}n.rf=0;applyRoute(n,rs[0],true);toast(`다시 찾았습니다 · ${fmtD(rs[0].len)} · ${clock(rs[0].dur)} 도착`,4000)}
+ catch(e){if(nav===n)toast('다시 찾지 못해 가던 길로 안내합니다. '+e.message,5000)}finally{n.busy=false;b.classList.remove('go')}}
+$('rrB').onclick=rrNow;
 function applyRoute(n,r,quiet){
   const old=n.rt.guides.filter(g=>g.al>n.al);const oh=hazOf(n.rt);n.rt=r;for(const h of hazOf(n.rt)){const p=oh.find(q=>q.k===h.k&&q.p[0]===h.p[0]&&q.p[1]===h.p[1]);if(p){h.said=p.said;h.armed=p.armed;h.passed=p.passed}}n.al=0;n.off=0;n.rrS=0;n.upd=Date.now();
   n.rt.guides.forEach((g,i)=>{if(quiet&&i===0&&old[0]&&old[0].type===g.type)g.said=old[0].said});
