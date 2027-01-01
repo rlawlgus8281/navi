@@ -2,6 +2,7 @@ name: 겸용 차로·버스차로·휴게소 갱신
 # "OSM 최신 파일 갱신"(매주 월요일 새벽)이 끝나면 릴리스 "data"의 오픈스트리트맵 파일과 bus.csv로 lane.json을 다시 만든다.
 # 같은 지도 파일로 휴게소 방향표 rest.json도 다시 만든다(새로 생긴 곳은 더하고, 지도에서 없어진 곳은 뺀다).
 # 어린이보호구역 시설 위치표 school.json은 돌 때마다 공공데이터포털에서 새로 받는다(못 받으면 전 자료 그대로).
+# 단속카메라가 찍는 방향 camdir.json은 단속카메라 자료나 지도가 바뀌면 다시 만든다.
 # 릴리스의 bus.csv를 바꾸고 Update release를 눌러도 다시 만든다. 두 파일이 그대로면 아무것도 하지 않는다.
 # 자료가 크게 줄거나 이상하면 저장하지 않고 멈추므로 앱은 전 자료를 그대로 쓴다.
 on:
@@ -13,7 +14,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['tools/build_lane.py', 'tools/build_rest.py', 'tools/rest_base.json', 'tools/build_school.py', '.github/workflows/lane.yml']
+    paths: ['tools/build_lane.py', 'tools/build_rest.py', 'tools/rest_base.json', 'tools/build_school.py', 'tools/build_cam.py', '.github/workflows/lane.yml']
 permissions:
   contents: write
   pages: write
@@ -94,6 +95,26 @@ jobs:
           git add school.json tools/school.src
           git diff --cached --quiet && exit 0
           git commit -m "어린이보호구역 위치표 갱신"
+          git pull --rebase -q origin main
+          git push -q origin HEAD:main
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" || true
+      - name: 단속카메라 방향표 만들고 검사하기
+        if: "!cancelled() && steps.chk.outcome == 'success'"
+        run: |
+          git pull -q origin main
+          { grep osm.pbf /tmp/lane.src; gh api "repos/$GITHUB_REPOSITORY/releases/tags/data" --jq '.assets[]|select(.name=="default.csv")|.name+" "+.digest'; sha256sum safety.json tools/build_cam.py; } > /tmp/cam.src
+          if cmp -s /tmp/cam.src tools/cam.src; then echo "그대로라 끝냅니다."; exit 0; fi
+          python3 -m pip install -q --break-system-packages osmium
+          mkdir -p /tmp/src; P=/tmp/src/south-korea-latest.osm.pbf
+          [ -s $P ] || gh release download data -R "$GITHUB_REPOSITORY" -D /tmp/src -p south-korea-latest.osm.pbf
+          [ -s /tmp/src/default.csv ] || gh release download data -R "$GITHUB_REPOSITORY" -D /tmp/src -p default.csv
+          python3 tools/build_cam.py safety.json /tmp/src/default.csv $P spd camdir.json
+          cp /tmp/cam.src tools/cam.src
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add camdir.json tools/cam.src
+          git diff --cached --quiet && exit 0
+          git commit -m "단속카메라 방향표 갱신"
           git pull --rebase -q origin main
           git push -q origin HEAD:main
           gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" || true

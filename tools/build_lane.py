@@ -22,11 +22,14 @@ def tail(p):   # 끝에서 15m쯤 떨어진 점을 찾아 끝부분의 방향을
     for q in reversed(p[:-1]):
         if math.hypot((q[0]-e[0])*k,q[1]-e[1])*111000>12:return q
     return p[0]
-T=[];BL=[];W1=[];BN=set();n=C.Counter()
+T=[];BL=[];W1=[];LK=[];MN=set();BN=set();n=C.Counter()
 for o in osmium.FileProcessor(PBF).with_locations().with_filter(osmium.filter.KeyFilter('highway')):
     if not o.is_way():continue
     t=o.tags;h=t.get('highway')
     if not re.match('(motorway|trunk|primary|secondary|tertiary|unclassified|residential)',h):continue
+    if h.endswith('_link'):
+        if str(t.get('lanes','')).isdigit() and 2<=int(t['lanes'])<=3 and (t.get('oneway')=='yes' or h=='motorway_link') and len(o.nodes)>1:LK.append((o.nodes[0].ref,[(x.lon,x.lat) for x in o.nodes]))
+    elif re.match('motorway|trunk|primary|secondary',h):MN.update(x.ref for x in o.nodes)
     nm=t.get('name','')
     if any(t.get(k)=='lane' for k in('busway','busway:right','busway:both')):BN.add(nm)
     if nm=='원이대로':W1.append([(x.lon,x.lat) for x in o.nodes])
@@ -83,7 +86,9 @@ K={key(s):s for s in S}
 for s in S:
     r=K.get((tuple(s['n']),key(s)[2],key(s)[1]));s['d']=1 if r and r['t']!=s['t'] else 0   # 반대 방향이 다른 시간으로 따로 적혀 있으면 한 방향만
 Q=[[ '/'.join(s['n']),*[round(x*1e4) for x in s['a']+s['b']],s['k'],s['d'],s['t'][0],*( [s['t'][1],s['t'][2]] if s['t'][1] or s['t'][2] else [])] for s in S]
-print(dict(w));T.sort();BL.sort();J=dict(v=1,date=DATE,src='© OpenStreetMap 기여자(ODbL), 경찰청·지방자치단체 전국버스전용차로정보표준데이터',t=T,c=BL,b=Q)
+print(dict(w));T.sort();BL.sort();J=dict(v=1,date=DATE,src='© OpenStreetMap 기여자(ODbL), 경찰청·지방자치단체 전국버스전용차로정보표준데이터',t=T,c=BL,b=Q,
+    x=sorted([round(p[0][0]*1e5),round(p[0][1]*1e5),hd(p[0],next((q for q in p[1:] if math.hypot((q[0]-p[0][0])*.8,q[1]-p[0][1])*111000>40),p[-1]))] for a,p in LK if a in MN))   # 본선에서 갈라지는 2차로 이상 연결로
+print('2차로 연결로',len(J['x']))
 # ---- 검사 ----
 bad=[]
 if not re.fullmatch(r'20\d\d-\d\d-\d\d',DATE):bad.append('오픈스트리트맵 날짜를 읽지 못함')
@@ -96,5 +101,5 @@ if O:
         if len(J[k])<len(O[k])*.8:bad.append(nm+' 자료가 20% 넘게 줄어듦')
     if DATE<O['date']:bad.append('전 자료보다 오래된 파일')
 if bad:print('저장하지 않음:',' / '.join(bad));sys.exit(2)
-if O and all(O[k]==J[k] for k in 'tcb'):print('내용이 그대로라 저장하지 않음');sys.exit(0)
+if O and all(O.get(k)==J[k] for k in 'tcbx'):print('내용이 그대로라 저장하지 않음');sys.exit(0)
 json.dump(J,open(OUT,'w'),ensure_ascii=False,separators=(',',':'));print('저장',OUT,os.path.getsize(OUT),DATE)
