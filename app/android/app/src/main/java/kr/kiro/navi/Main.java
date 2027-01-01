@@ -18,7 +18,9 @@ import org.json.JSONObject;
 /** 웹 Kiro(navi.html)를 그대로 띄우고, 위치·소리·백그라운드만 앱이 맡는다 */
 public class Main extends Activity {
     static final String ORIGIN = "https://rlawlgus8281.github.io", URL = ORIGIN + "/navi/navi.html";
-    private WebView w; private Sound sound; private LocationManager lm; private boolean nav, sim, geo, ready, pipOn; private Location last; private JSONObject pendGo; private boolean failed;
+    private WebView w; private Sound sound; private LocationManager lm; private boolean nav, sim, geo, ready, pipOn; private Location last; private JSONObject pendGo; private boolean failed; private String lastPack, pendResume; private final Handler h = new Handler(Looper.getMainLooper());
+    /** 안내 중에는 5초마다 상태를 받아 둔다. 웹 화면이 꺼지면 이것으로 이어 간다 */
+    private final Runnable snap = new Runnable() { public void run() { if (!nav || sim) return; if (ready) w.evaluateJavascript("window.KiroIn&&nav?KiroIn('pack',{}):null", r -> { if (r != null && r.length() > 100) lastPack = r; }); h.postDelayed(this, 5000); } };
 
     /** 안내 중에는 화면이 꺼져도 웹이 계속 돌도록, 가려졌다는 신호를 웹에 넘기지 않는다 */
     static class Web extends WebView { boolean keep; Web(Context c) { super(c); }
@@ -32,12 +34,15 @@ public class Main extends Activity {
 
     @Override protected void onCreate(Bundle s) {
         super.onCreate(s);
-        Web v = new Web(this); w = v; w.setBackgroundColor(Color.BLACK); setContentView(w);
         sound = new Sound(this, new Sound.Cb() {
             public void ended(int id) { in("ended", "{\"id\":" + id + "}"); }
             public void tts(int id, boolean ok) { in("tts", "{\"id\":" + id + ",\"ok\":" + (ok ? 1 : 0) + "}"); }
         });
-        lm = getSystemService(LocationManager.class);
+        lm = getSystemService(LocationManager.class); take(getIntent()); open();
+    }
+    /** 웹 화면을 만든다. 메모리가 모자라 웹 화면만 꺼졌을 때도 다시 부른다 */
+    private void open() {
+        ready = false; Web v = new Web(this); v.keep = nav; w = v; w.setBackgroundColor(Color.BLACK); setContentView(w);
         if ((getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0) WebView.setWebContentsDebuggingEnabled(true); // 시험용으로 만든 앱에서만
         WebSettings t = w.getSettings(); t.setJavaScriptEnabled(true); t.setDomStorageEnabled(true); t.setMediaPlaybackRequiresUserGesture(false); t.setTextZoom(100); t.setAllowFileAccess(false); t.setAllowContentAccess(false); t.setGeolocationEnabled(false);
         if (!WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER) || !WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
@@ -49,10 +54,11 @@ public class Main extends Activity {
         w.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView x, WebResourceRequest r) { Uri u = r.getUrl(); if (!r.isForMainFrame() && (("" + u.getScheme()).startsWith("http") || "about".equals(u.getScheme()) || "blob".equals(u.getScheme()) || "data".equals(u.getScheme()))) return false; return outside(u); }
             @Override public void onReceivedError(WebView x, WebResourceRequest r, WebResourceError e) { if (r.isForMainFrame()) { failed = true; x.loadDataWithBaseURL(null, OFF, "text/html", "utf-8", null); } }
-            @Override public boolean onRenderProcessGone(WebView x, RenderProcessGoneDetail d) { stopNav(); recreate(); return true; }
+            @Override public boolean onRenderProcessGone(WebView x, RenderProcessGoneDetail d) {
+                android.util.Log.w("Kiro", "웹 화면이 꺼져 다시 엽니다"); if (nav && !sim) pendResume = lastPack; if (x == w) { ((ViewGroup) x.getParent()).removeView(x); x.destroy(); open(); } return true; }
         });
         w.setWebChromeClient(new WebChromeClient());
-        take(getIntent()); w.loadUrl(URL);
+        w.loadUrl(URL);
     }
     private static final String OFF = "<meta name=viewport content='width=device-width'><body style='background:#14201b;color:#fff;font:18px sans-serif;display:grid;place-items:center;height:90vh;text-align:center'><div><p>인터넷에 연결되지 않아<br>Kiro를 열지 못했습니다</p><a href='" + URL + "' style='display:inline-block;padding:14px 28px;border-radius:12px;background:#2563eb;color:#fff;text-decoration:none'>다시 열기</a></div>";
 
@@ -71,7 +77,7 @@ public class Main extends Activity {
         try {
             JSONObject o = new JSONObject(m);
             switch (o.optString("t")) {
-                case "ready": ready = true; if (last != null) onLoc(last); if (pendGo != null) { in("go", pendGo.toString()); pendGo = null; } break;
+                case "ready": ready = true; if (pendResume != null) { in("resume", "JSON.parse(" + pendResume + ")"); pendResume = null; } if (last != null) onLoc(last); if (pendGo != null) { in("go", pendGo.toString()); pendGo = null; } break;
                 case "geo": geo = true; askGeo(); break;
                 case "play": sound.play(o.getInt("id"), o.getString("d"), o.optBoolean("duck", true)); break;
                 case "cut": sound.cut(o.getInt("id")); break;
@@ -89,8 +95,8 @@ public class Main extends Activity {
         } catch (Exception e) { android.util.Log.w("Kiro", "메시지 처리 실패: " + e.getClass().getSimpleName()); }
     }
 
-    private void startNav() { nav = true; ((Web) w).keep = true; try { startForegroundService(new Intent(this, Drive.class)); } catch (RuntimeException e) {} pipParams(); }
-    private void stopNav() { nav = false; ((Web) w).keep = false; stopService(new Intent(this, Drive.class)); pipParams(); if (!front) stopLoc(); }
+    private void startNav() { nav = true; ((Web) w).keep = true; try { startForegroundService(new Intent(this, Drive.class)); } catch (RuntimeException e) {} pipParams(); h.removeCallbacks(snap); h.postDelayed(snap, 2000); }
+    private void stopNav() { nav = false; lastPack = null; h.removeCallbacks(snap); ((Web) w).keep = false; stopService(new Intent(this, Drive.class)); pipParams(); if (!front) stopLoc(); }
 
     /* ---------- 위치 ---------- */
     private boolean front;
@@ -144,5 +150,5 @@ public class Main extends Activity {
         if (nav && Build.VERSION.SDK_INT < 31 && getPackageManager().hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE)) try { enterPictureInPictureMode(new PictureInPictureParams.Builder().setAspectRatio(new Rational(16, 10)).build()); } catch (RuntimeException e) {}
     }
     @Override public void onPictureInPictureModeChanged(boolean on, android.content.res.Configuration c) { super.onPictureInPictureModeChanged(on, c); pipOn = on; in("pip", "{\"on\":" + (on ? 1 : 0) + "}"); }
-    @Override protected void onDestroy() { stopLoc(); if (isFinishing()) stopService(new Intent(this, Drive.class)); if (sound != null) sound.close(); if (w != null) { ((ViewGroup) w.getParent()).removeView(w); w.destroy(); } super.onDestroy(); }
+    @Override protected void onDestroy() { stopLoc(); h.removeCallbacks(snap); if (isFinishing()) stopService(new Intent(this, Drive.class)); if (sound != null) sound.close(); if (w != null) { ((ViewGroup) w.getParent()).removeView(w); w.destroy(); } super.onDestroy(); }
 }
