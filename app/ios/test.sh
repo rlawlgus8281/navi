@@ -5,8 +5,8 @@ P
 cd app/ios
 D=$(xcrun simctl list devices available | grep -m1 "iPhone 16" | grep -oE '[0-9A-F-]{36}'); xcrun simctl boot $D; xcrun simctl bootstatus $D -b >/dev/null
 xcodebuild -quiet -project Kiro.xcodeproj -target Kiro -configuration Debug -sdk iphonesimulator CODE_SIGNING_ALLOWED=NO ARCHS=arm64 SYMROOT=/tmp/bs build || exit 1
-xcrun simctl install $D /tmp/bs/Debug-iphonesimulator/Kiro.app; xcrun simctl privacy $D grant location kr.kiro.navi; W=$(cut -d' ' -f1 /tmp/way); xcrun simctl location $D set $W
-SIMCTL_CHILD_KIRO_TEST=/tmp/test.js xcrun simctl launch --console-pty $D kr.kiro.navi > /tmp/app.log 2>&1 &
+xcrun simctl install $D /tmp/bs/Debug-iphonesimulator/Kiro.app; xcrun simctl privacy $D grant location-always kr.kiro.navi; W=$(cut -d' ' -f1 /tmp/way); xcrun simctl location $D set $W
+SIMCTL_CHILD_KIRO_TEST=/tmp/test.js xcrun simctl launch --console-pty $D kr.kiro.navi >> /tmp/app.log 2>&1 &
 sleep 30; xcrun simctl location $D start --speed=14 --interval=1 $(cat /tmp/way); sleep 25; xcrun simctl io $D screenshot $S/1.png 2>/dev/null
 echo "== 다른 앱으로 나감" >> /tmp/app.log; xcrun simctl launch $D com.apple.mobilesafari >/dev/null; sleep 75; xcrun simctl io $D screenshot $S/2.png 2>/dev/null
 echo "== 돌아옴" >> /tmp/app.log; xcrun simctl launch $D kr.kiro.navi >/dev/null; sleep 15; xcrun simctl io $D screenshot $S/3.png 2>/dev/null

@@ -9,6 +9,7 @@ let ORIGIN = "https://rlawlgus8281.github.io", HOME = URL(string: ORIGIN + "/nav
     func application(_ a: UIApplication, didFinishLaunchingWithOptions o: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
         window = UIWindow(frame: UIScreen.main.bounds); window!.rootViewController = vc; window!.makeKeyAndVisible(); return true }
     func application(_ a: UIApplication, open u: URL, options: [UIApplication.OpenURLOptionsKey: Any] = [:]) -> Bool { vc.link(u) }
+    func applicationWillResignActive(_ a: UIApplication) { vc.snap() }
     func applicationDidEnterBackground(_ a: UIApplication) { vc.toBack() }
     func applicationWillEnterForeground(_ a: UIApplication) { vc.toFront() }
 }
@@ -86,13 +87,13 @@ final class Main: UIViewController, WKScriptMessageHandler, WKNavigationDelegate
 
     #if DEBUG
     /// 가상 아이폰 시험: 준비되면 시험 코드를 돌리고 3초마다 상태를 적는다
-    private var tested = false, said = 0
+    private var tested = false, nloc = 0, lerr = ""
     private func test() {
         guard !tested, let p = ProcessInfo.processInfo.environment["KIRO_TEST"], let js = try? String(contentsOfFile: p, encoding: .utf8) else { return }; tested = true
         w.evaluateJavaScript(js) { r, e in print("시험 시작", r ?? "", e ?? "") }
         Timer.scheduledTimer(withTimeInterval: 3, repeats: true) { _ in
             let q = "(typeof nav!=='undefined'&&nav?Math.round(nav.al)+'m ':'안내 없음 ')+sndLog+' 오류'+errN+' '+errLog"
-            self.engine.eval(q) { a in print("상태 뒤=\(self.back) 엔진=\(self.engineOn) v\(self.engine.version) 엔진쪽[\(a)] 소리 \(self.sound.count)"); fflush(stdout) }
+            self.engine.eval(q) { a in print("상태 뒤=\(self.back) 엔진=\(self.engineOn) v\(self.engine.version) 엔진쪽[\(a)] 소리 \(self.sound.count) 위치 \(self.nloc) 권한 \(self.lm.authorizationStatus.rawValue) geo \(self.geo) \(self.lerr)"); fflush(stdout) }
             if !self.back { self.w.evaluateJavaScript(q) { r, _ in print("   웹쪽[\(r ?? "")]"); fflush(stdout) } }
         }
     }
@@ -102,9 +103,11 @@ final class Main: UIViewController, WKScriptMessageHandler, WKNavigationDelegate
     private func setNav(_ on: Bool) {
         nav = on; if geo { lm.allowsBackgroundLocationUpdates = on; lm.showsBackgroundLocationIndicator = on }; setNeedsUpdateOfHomeIndicatorAutoHidden()
         tick?.invalidate(); tick = nil; if !on { engine.close(); lastPack = nil; return }
-        // 화면이 갑자기 꺼져 상태를 못 받을 때를 위해 30초마다 받아 둔다
-        tick = Timer.scheduledTimer(withTimeInterval: 30, repeats: true) { [weak self] _ in guard let s = self, !s.back else { return }; s.w.evaluateJavaScript("KiroIn('pack',{})") { r, _ in if let p = r as? String { s.lastPack = p } } }
+        // 화면이 갑자기 꺼져 상태를 못 받을 때를 위해 10초마다 받아 둔다
+        tick = Timer.scheduledTimer(withTimeInterval: 10, repeats: true) { [weak self] _ in self?.snap() }
     }
+    /// 뒤로 가기 직전(아직 웹이 도는 동안) 상태를 받아 둔다
+    func snap() { guard nav, !back, ready else { return }; w.evaluateJavaScript("KiroIn('pack',{})") { r, _ in if let p = r as? String { self.lastPack = p } } }
     func toBack() {
         back = true; guard nav, engine.version > 0 else { if !nav { stopLoc() }; return }
         var bt = UIBackgroundTaskIdentifier.invalid; bt = UIApplication.shared.beginBackgroundTask { UIApplication.shared.endBackgroundTask(bt); bt = .invalid }
@@ -115,7 +118,7 @@ final class Main: UIViewController, WKScriptMessageHandler, WKNavigationDelegate
             if bt != .invalid { UIApplication.shared.endBackgroundTask(bt); bt = .invalid }
         }
         w.evaluateJavaScript("KiroIn('pack',{})") { r, _ in go(r as? String) }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 2) { go(nil) }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1) { go(nil) }
     }
     func toFront() {
         back = false; if geo { startLoc() }
@@ -139,8 +142,16 @@ final class Main: UIViewController, WKScriptMessageHandler, WKNavigationDelegate
     }
     private func stopLoc() { lm.stopUpdatingLocation(); lm.allowsBackgroundLocationUpdates = false }
     func locationManagerDidChangeAuthorization(_ m: CLLocationManager) { if geo { startLoc() } }
-    func locationManager(_ m: CLLocationManager, didFailWithError e: Error) { if (e as? CLError)?.code != .locationUnknown { toWeb("geoerr", "{\"m\":\"위치를 찾지 못했습니다\"}") } }
-    func locationManager(_ m: CLLocationManager, didUpdateLocations l: [CLLocation]) { for x in l where x.horizontalAccuracy >= 0 { last = x; loc(x) } }
+    func locationManager(_ m: CLLocationManager, didFailWithError e: Error) {
+        #if DEBUG
+        lerr = "\(e)"
+        #endif
+        if (e as? CLError)?.code != .locationUnknown { toWeb("geoerr", "{\"m\":\"위치를 찾지 못했습니다\"}") } }
+    func locationManager(_ m: CLLocationManager, didUpdateLocations l: [CLLocation]) { 
+        #if DEBUG
+        nloc += l.count; lerr = l.last.map { "\($0.horizontalAccuracy) \($0.speed)" } ?? ""
+        #endif
+        for x in l where x.horizontalAccuracy >= 0 { last = x; loc(x) } }
     private func loc(_ l: CLLocation) {
         let j = String(format: "{\"la\":%.7f,\"lo\":%.7f,\"ac\":%.1f,\"v\":%.2f,\"h\":%.1f,\"t\":%.0f}", locale: Locale(identifier: "en_US_POSIX"), l.coordinate.latitude, l.coordinate.longitude, l.horizontalAccuracy, l.speed, l.course, l.timestamp.timeIntervalSince1970 * 1000)
         if engineOn { engine.loc(j) } else if !back { toWeb("loc", j) }
