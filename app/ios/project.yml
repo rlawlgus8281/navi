@@ -1,0 +1,30 @@
+name: Kiro
+options: { bundleIdPrefix: kr.kiro, deploymentTarget: { iOS: "16.0", macOS: "13.0" }, createIntermediateGroups: true }
+settings: { base: { SWIFT_VERSION: "5.0", MARKETING_VERSION: "1.0", CURRENT_PROJECT_VERSION: "1" } }
+targets:
+  Kiro:
+    type: application
+    platform: iOS
+    sources: [Kiro]
+    settings: { base: { PRODUCT_BUNDLE_IDENTIFIER: kr.kiro.navi, TARGETED_DEVICE_FAMILY: "1,2", ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon, GENERATE_INFOPLIST_FILE: NO, INFOPLIST_FILE: Kiro/Info.plist } }
+    info:
+      path: Kiro/Info.plist
+      properties:
+        CFBundleDisplayName: Kiro
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        LSRequiresIPhoneOS: true
+        UILaunchScreen: { UIColorName: "" }
+        UIBackgroundModes: [location, audio]
+        NSLocationWhenInUseUsageDescription: "지금 위치에서 길을 안내하는 데 씁니다."
+        NSLocationAlwaysAndWhenInUseUsageDescription: "화면을 꺼도 길 안내를 이어 가는 데 씁니다."
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        LSApplicationQueriesSchemes: [kakaonavi-sdk, kakaomap]
+        ITSAppUsesNonExemptEncryption: false
+        CFBundleURLTypes: [{ CFBundleURLName: kr.kiro.navi, CFBundleURLSchemes: [kiro] }]
+  EngineTest:
+    type: tool
+    platform: macOS
+    sources: [Test, Kiro/Engine.swift]
+    settings: { base: { CODE_SIGNING_ALLOWED: NO } }
