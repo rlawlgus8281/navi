@@ -3,6 +3,7 @@ import AVFoundation
 /// 안내 소리. 말하는 동안만 음악을 줄이거나 멈추고, 끝나면 돌려준다. 무음 모드에서도 들린다
 final class Sound: NSObject, AVAudioPlayerDelegate, AVSpeechSynthesizerDelegate {
     var ended: (Int) -> Void = { _ in }, ttsDone: (Int, Bool) -> Void = { _, _ in }
+    private(set) var count = 0
     private var on: [Int: AVAudioPlayer] = [:], syn = AVSpeechSynthesizer(), ttsId = 0, off: DispatchWorkItem?, mode: Bool?, active = false
     override init() { super.init(); syn.delegate = self }
 
@@ -20,7 +21,7 @@ final class Sound: NSObject, AVAudioPlayerDelegate, AVSpeechSynthesizerDelegate 
     func play(_ id: Int, _ b64: String, _ duck: Bool) {
         cut(id); take(duck)
         guard let d = Data(base64Encoded: b64, options: .ignoreUnknownCharacters), let p = try? AVAudioPlayer(data: d) else { give(); ended(id); return }
-        on[id] = p; p.delegate = self; if !p.play() { done(p) }
+        on[id] = p; count += 1; p.delegate = self; if !p.play() { done(p) }
     }
     private func done(_ p: AVAudioPlayer) { guard let id = on.first(where: { $0.value === p })?.key else { return }; on[id] = nil; give(); ended(id) }
     func cut(_ id: Int) { if let p = on.removeValue(forKey: id) { p.delegate = nil; p.stop(); give() } }

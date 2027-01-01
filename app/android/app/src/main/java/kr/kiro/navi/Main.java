@@ -38,6 +38,7 @@ public class Main extends Activity {
             public void tts(int id, boolean ok) { in("tts", "{\"id\":" + id + ",\"ok\":" + (ok ? 1 : 0) + "}"); }
         });
         lm = getSystemService(LocationManager.class);
+        if ((getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0) WebView.setWebContentsDebuggingEnabled(true); // 시험용으로 만든 앱에서만
         WebSettings t = w.getSettings(); t.setJavaScriptEnabled(true); t.setDomStorageEnabled(true); t.setMediaPlaybackRequiresUserGesture(false); t.setTextZoom(100); t.setAllowFileAccess(false); t.setAllowContentAccess(false); t.setGeolocationEnabled(false);
         if (!WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER) || !WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
             new AlertDialog.Builder(this).setMessage("휴대폰의 'Android System WebView'가 오래되었습니다. Play 스토어에서 업데이트한 뒤 다시 열어 주세요.").setPositiveButton("확인", (d, i) -> finish()).show(); return; }
@@ -46,7 +47,7 @@ public class Main extends Activity {
         String ver = "?"; try { ver = getPackageManager().getPackageInfo(getPackageName(), 0).versionName; } catch (PackageManager.NameNotFoundException e) {}
         WebViewCompat.addDocumentStartJavaScript(w, "if(window===top)window.KiroHost={p:'android',v:'" + ver + "',post:m=>KiroPort.postMessage(m)}", only);
         w.setWebViewClient(new WebViewClient() {
-            @Override public boolean shouldOverrideUrlLoading(WebView x, WebResourceRequest r) { if (!r.isForMainFrame()) return false; return outside(r.getUrl()); }
+            @Override public boolean shouldOverrideUrlLoading(WebView x, WebResourceRequest r) { Uri u = r.getUrl(); if (!r.isForMainFrame() && (("" + u.getScheme()).startsWith("http") || "about".equals(u.getScheme()) || "blob".equals(u.getScheme()) || "data".equals(u.getScheme()))) return false; return outside(u); }
             @Override public void onReceivedError(WebView x, WebResourceRequest r, WebResourceError e) { if (r.isForMainFrame()) { failed = true; x.loadDataWithBaseURL(null, OFF, "text/html", "utf-8", null); } }
             @Override public boolean onRenderProcessGone(WebView x, RenderProcessGoneDetail d) { stopNav(); recreate(); return true; }
         });

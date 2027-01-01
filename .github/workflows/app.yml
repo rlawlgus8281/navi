@@ -20,7 +20,7 @@ jobs:
         with: { distribution: temurin, java-version: '17' }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.11.1' }
-      - run: gradle --no-daemon -q assembleRelease
+      - run: gradle --no-daemon -q assembleRelease assembleDebug
         working-directory: app/android
       - run: mkdir out && cp app/android/app/build/outputs/apk/release/app-release.apk out/Kiro-android.apk
       - uses: actions/upload-artifact@v4
@@ -38,9 +38,6 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: bash app/android/test.sh
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with: { name: android-shots, path: shots }
   ios:
     runs-on: macos-15
     timeout-minutes: 60
@@ -50,7 +47,7 @@ jobs:
       - name: 백그라운드 안내 엔진 시험
         run: |
           cd app/ios && xcodebuild -quiet -project Kiro.xcodeproj -target EngineTest -configuration Release SYMROOT=/tmp/b build
-          gunzip -k Test/job.json.gz && /tmp/b/Release/EngineTest "$GITHUB_WORKSPACE" Test/job.json
+          gunzip -kf Test/job.json.gz && /tmp/b/Release/EngineTest "$GITHUB_WORKSPACE" Test/job.json
       - name: 앱 만들기
         run: |
           cd app/ios && xcodebuild -quiet -project Kiro.xcodeproj -target Kiro -configuration Release -sdk iphoneos CODE_SIGNING_ALLOWED=NO SYMROOT=/tmp/b build
@@ -59,9 +56,6 @@ jobs:
         with: { name: ios, path: out }
       - name: 가상 아이폰에서 열어 보기
         run: bash app/ios/test.sh
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with: { name: ios-shots, path: shots }
   release:
     needs: [android, ios]
     runs-on: ubuntu-latest

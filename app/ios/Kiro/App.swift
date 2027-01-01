@@ -47,6 +47,9 @@ final class Main: UIViewController, WKScriptMessageHandler, WKNavigationDelegate
         guard m.frameInfo.isMainFrame, "https://" + m.frameInfo.securityOrigin.host == ORIGIN, let s = m.body as? String, let o = parse(s) else { return }
         switch o["t"] as? String ?? "" {
         case "ready": ready = true; dead = false
+            #if DEBUG
+            test()
+            #endif
             if let p = pendResume { pendResume = nil; toWeb("resume", p) }
             if let l = last { loc(l) }; if let g = pendGo { pendGo = nil; toWeb("go", g) }
         case "geo": geo = true; if lm.authorizationStatus == .notDetermined { lm.requestWhenInUseAuthorization() } else { startLoc() }
@@ -80,6 +83,20 @@ final class Main: UIViewController, WKScriptMessageHandler, WKNavigationDelegate
         if o["t"] as? String == "end" { nav = false; stopLoc(); return }   // 뒤에서 도착해 안내가 끝남
         audio(o)
     }
+
+    #if DEBUG
+    /// 가상 아이폰 시험: 준비되면 시험 코드를 돌리고 3초마다 상태를 적는다
+    private var tested = false, said = 0
+    private func test() {
+        guard !tested, let p = ProcessInfo.processInfo.environment["KIRO_TEST"], let js = try? String(contentsOfFile: p, encoding: .utf8) else { return }; tested = true
+        w.evaluateJavaScript(js) { r, e in print("시험 시작", r ?? "", e ?? "") }
+        Timer.scheduledTimer(withTimeInterval: 3, repeats: true) { _ in
+            let q = "(typeof nav!=='undefined'&&nav?Math.round(nav.al)+'m ':'안내 없음 ')+sndLog+' 오류'+errN+' '+errLog"
+            self.engine.eval(q) { a in print("상태 뒤=\(self.back) 엔진=\(self.engineOn) v\(self.engine.version) 엔진쪽[\(a)] 소리 \(self.sound.count)"); fflush(stdout) }
+            if !self.back { self.w.evaluateJavaScript(q) { r, _ in print("   웹쪽[\(r ?? "")]"); fflush(stdout) } }
+        }
+    }
+    #endif
 
     // MARK: 앞뒤로 오갈 때
     private func setNav(_ on: Bool) {
