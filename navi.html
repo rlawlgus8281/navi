@@ -730,7 +730,7 @@ body #top.hz #tpL{display:grid!important;grid-template-columns:auto auto!importa
 
 <script>
 'use strict';
-const VER=147;
+const VER=148;
 const $=id=>document.getElementById(id);
 let fix=null,nav=null,pv=null;
 /* ---------- 앱 연결 ----------
@@ -950,7 +950,7 @@ function knImg(g,d,was){const el=$('jxW'),off=()=>{if(el.classList.contains('ki'
  const ne=!el.classList.contains('ki');el.classList.add('ki');el.hidden=false;if(!was){const t=(tx=>tx?tx+' 방면':brief(g))(cut_(g));if($('jxT').textContent!==t)$('jxT').textContent=t;jxKey=''}if(ne)place();return true}
 function knPic(d){if(!d.src){KN.img=null;return}const I=$('kiI'),q=KN.img={p:[d.x,d.y],ok:0};I.onload=()=>{if(KN.img!==q)return;q.ok=1;el_kr(I);if(nav&&fix)guide(fix)};I.onerror=()=>{if(KN.img===q)KN.img=null};I.src=d.src}
 const el_kr=I=>I.style.setProperty('--kr',Math.max(232/202,Math.min(1.9,(I.naturalWidth||232)/(I.naturalHeight||202))).toFixed(3));
-const knTxt=()=>{const s=KN.st;if(!HOST)return'';if(!knApp())return'앱 1.2부터 쓸 수 있습니다. 새 앱을 덮어 설치해 주세요';if(!store.get('knk',''))return'키를 넣으면 켜집니다';if(store.get('knS','on')==='off')return'꺼져 있습니다';if(s&&s.bad)return'연결 안 됨: '+(s.msg||s.code||'이유 모름')+(s.code?' ('+s.code+')':'');const r=nav&&nav.rt;if(r&&r.kn)return`사용 중 · 이번 길의 단속 ${r.kn.length}곳 · 길 일치 ${Math.round(r.knf*100)}%`;if(KN.err)return'이번 길은 공공데이터 사용: '+KN.err;return s&&s.ok?'연결됨':'연결 확인 중'};
+const knTxt=()=>{const s=KN.st;if(!HOST)return'';if(!knApp())return'앱 1.2부터 쓸 수 있습니다. 새 앱을 덮어 설치해 주세요';if(!store.get('knk',''))return'키를 넣으면 켜집니다';if(store.get('knS','on')==='off')return'꺼져 있습니다';if(s&&s.bad)return'연결 안 됨: '+(s.msg||s.code||'이유 모름')+(s.code?' ('+s.code+')':'');const r=nav&&nav.rt;if(r&&r.kn)return`사용 중 · 이번 길의 단속 ${r.kn.length}곳 · 길 일치 ${Math.round(r.knf*100)}%`;if(KN.err)return'이번 길은 공공데이터 사용: '+KN.err;return s&&s.ok?'연결됨':s&&s.msg||'연결 확인 중'};
 function knUi(){if(!HOST||HL)return;$('knBox').hidden=false;$('knN').textContent=knTxt();const s=KN.st||{};$('knId').textContent=s.pkg||'확인 중';$('knHr').hidden=!s.hash;$('knH').textContent=s.hash||''}
 const hazName=h=>h.bx?(h.bx===1?'박스형 단속':'이동식 단속'):h.sc?(h.sc==='s'?'구간단속 시작':'구간단속 끝'):h.k===9?(h.n>1?'연속 과속방지턱':'과속방지턱'):(h.f&2?'어린이보호구역 ':h.f&4?'보호구역 ':'')+(h.sig&&h.spd?'신호·과속 단속':h.sig?'신호 단속':'과속 단속');
 let lastSay=0;
