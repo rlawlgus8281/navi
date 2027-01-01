@@ -1,0 +1,3 @@
+south-korea-latest.osm.pbf sha256:caa422d1e8bd544a8531197bc553cdbfeb08a82de9012c61a416d6f19add9bad
+4241a04e7cecc7ebe3aeb8abb4ca4a4f19ce5d56c0275e1049a77dd6987706cc  tools/build_rest.py
+f5ddc7abef2d5b46733e1058a7e49008f21567a18b744281b5512f0361a662ff  tools/rest_base.json
