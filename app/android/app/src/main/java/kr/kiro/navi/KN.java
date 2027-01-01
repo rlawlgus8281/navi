@@ -48,6 +48,12 @@ final class KN implements KNGuidance_GuideStateDelegate, KNGuidance_LocationGuid
     }
 
     /* ---------- 켜기 ---------- */
+    /** 카카오 안내대로 앱이 시작할 때 부른다. 여기서 두 번 이어 꺼지면 건너뛰어 앱은 열리게 한다 */
+    static void install(android.app.Application p) {
+        if (installed) return; SharedPreferences s = p.getSharedPreferences("kn", 0); int n = s.getInt("ins", 0); if (n >= 2) return;
+        s.edit().putInt("ins", n + 1).commit(); try { KNSDK.INSTANCE.install(p, p.getFilesDir() + "/knsdk"); installed = true; } catch (Throwable e) { android.util.Log.w("Kiro", "카카오 SDK 준비 실패 " + e.getClass().getSimpleName()); } s.edit().putInt("ins", 0).apply();
+    }
+    public static final class Boot extends android.app.Application { @Override public void onCreate() { super.onCreate(); if (android.os.Build.VERSION.SDK_INT < 28 || getPackageName().equals(getProcessName())) install(this); } }
     private void st(boolean good, String code, String msg, boolean bad) {
         try { JSONObject j = new JSONObject().put("k", "st").put("ok", good ? 1 : 0).put("pkg", a.getPackageName()).put("hash", hash()); if (bad) j.put("bad", 1); if (code != null) j.put("code", code); if (msg != null) j.put("msg", msg); out.send(j.toString()); } catch (JSONException e) {}
     }
@@ -64,11 +70,14 @@ final class KN implements KNGuidance_GuideStateDelegate, KNGuidance_LocationGuid
         int n = sp.getInt("try", 0); if (n >= 2) { st(false, "", "카카오 기능을 켜다 앱이 꺼진 적이 있어 쉬고 있습니다. 키 저장을 누르면 다시 켭니다", true); return; }
         sp.edit().putInt("try", n + 1).commit(); busy = true;
         int tn = ++turn; h.postDelayed(() -> { if (busy && tn == turn) { busy = false; sp.edit().putInt("try", 0).apply(); st(false, "", "카카오 서버가 답하지 않습니다", false); } }, 90000); // 서버에 닿지 않으면 SDK가 오래 답하지 않는다
-        if (!installed) { KNSDK.INSTANCE.install(a.getApplication(), a.getFilesDir() + "/knsdk"); installed = true; }
+        install(a.getApplication());
         String ver = "1"; try { ver = a.getPackageManager().getPackageInfo(a.getPackageName(), 0).versionName; } catch (PackageManager.NameNotFoundException e) {}
         KNSDK.INSTANCE.initializeWithAppKey(key, ver, null, "kiro", KNLanguageType.KNLanguageType_KOREAN, err -> { h.post(() -> {
             busy = false; h.postDelayed(() -> sp.edit().putInt("try", 0).apply(), 5000);
-            if (err != null) { ok = false; String c = err.getCode(); boolean net = "C020".equals(c) || "C111".equals(c) || c.startsWith("G5"); st(false, c, "C103".equals(c) || "G401".equals(c) ? "인증 실패. 키와 등록한 고유 이름·키 해시를 확인해 주세요" : err.getMsg(), !net); wait.clear(); return; }
+            if (err != null) { ok = false; String c = err.getCode(); String m = "" + err.getMsg();
+                // C103은 서버에 못 닿은 때에도 온다. 뒤에 이유가 붙어 있어야 서버가 거절한 것이다
+                boolean no = "G401".equals(c) || "C103".equals(c) && m.contains(" - "), net = "C020".equals(c) || "C111".equals(c) || c.startsWith("G5") || "C103".equals(c) && !no;
+                st(false, c, no ? "인증 실패. 키와 등록한 고유 이름·키 해시를 확인해 주세요" + (m.contains(" - ") ? " · " + m.substring(m.indexOf(" - ") + 3) : "") : net ? "카카오 서버에 연결하지 못했습니다" : m, !net); wait.clear(); return; }
             ok = true; okKey = key; st(true, null, null, false); List<Runnable> w = new ArrayList<>(wait); wait.clear(); for (Runnable r : w) r.run();
         }); return Unit.INSTANCE; });
     }

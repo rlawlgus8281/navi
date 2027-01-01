@@ -45,7 +45,10 @@ static void tries(NSInteger n) { [ud() setInteger:n forKey:@"knTry"]; [ud() sync
     [[KNSDK sharedInstance] initializeWithAppKey:key clientVersion:v csId:nil appUserId:@"kiro" langType:KNLanguageType_KOREAN mapType:KNMapType_CloudMap completion:^(KNError *e) { dispatch_async(dispatch_get_main_queue(), ^{
         self->_busy = NO; dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 5 * NSEC_PER_SEC), dispatch_get_main_queue(), ^{ tries(0); });
         void (^t)(void) = self->_then; self->_then = nil;
-        if (e) { self->_ok = NO; NSString *c = e.code; BOOL net = [c isEqual:@"C020"] || [c isEqual:@"C111"] || [c hasPrefix:@"G5"]; [self st:NO code:c msg:[c isEqual:@"C103"] || [c isEqual:@"G401"] ? @"인증 실패. 키와 등록한 고유 이름을 확인해 주세요" : e.msg bad:!net]; return; }
+        if (e) { self->_ok = NO; NSString *c = e.code; NSString *m = e.msg ?: @""; NSRange g = [m rangeOfString:@" - "];
+            // C103은 서버에 못 닿은 때에도 온다. 뒤에 이유가 붙어 있어야 서버가 거절한 것이다
+            BOOL no = [c isEqual:@"G401"] || ([c isEqual:@"C103"] && g.location != NSNotFound), net = [c isEqual:@"C020"] || [c isEqual:@"C111"] || [c hasPrefix:@"G5"] || ([c isEqual:@"C103"] && !no);
+            [self st:NO code:c msg:no ? [@"인증 실패. 키와 등록한 고유 이름을 확인해 주세요" stringByAppendingString:g.location == NSNotFound ? @"" : [@" · " stringByAppendingString:[m substringFromIndex:NSMaxRange(g)]]] : net ? @"카카오 서버에 연결하지 못했습니다" : m bad:!net]; return; }
         self->_ok = YES; self->_key = key; [self st:YES code:nil msg:nil bad:NO]; if (t) t();
     }); }];
 }
