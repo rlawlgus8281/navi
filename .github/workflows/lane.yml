@@ -14,7 +14,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['tools/build_lane.py', 'tools/build_rest.py', 'tools/rest_base.json', 'tools/build_school.py', 'tools/build_cam.py', '.github/workflows/lane.yml']
+    paths: ['tools/build_lane.py', 'tools/build_rest.py', 'tools/rest_base.json', 'tools/build_school.py', 'tools/build_cam.py', 'tools/build_box.py', '.github/workflows/lane.yml']
 permissions:
   contents: write
   pages: write
@@ -115,6 +115,18 @@ jobs:
           git add camdir.json tools/cam.src
           git diff --cached --quiet && exit 0
           git commit -m "단속카메라 방향표 갱신"
+          git pull --rebase -q origin main
+          git push -q origin HEAD:main
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" || true
+      - name: 이동식(박스형) 단속 위치표 만들기
+        if: "!cancelled() && steps.chk.outcome == 'success'"
+        run: |
+          python3 tools/build_box.py box.json box.json
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add box.json
+          git diff --cached --quiet && exit 0
+          git commit -m "이동식 단속 위치표 갱신"
           git pull --rebase -q origin main
           git push -q origin HEAD:main
           gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" || true
