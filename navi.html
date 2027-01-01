@@ -546,7 +546,7 @@ body #top.hz #tpL{display:grid!important;grid-template-columns:auto auto!importa
 </head>
 <body>
 <div id="edge" aria-hidden="true"></div>
-<script>if(navigator.standalone===true)document.documentElement.classList.add("app")</script>
+<script>if(navigator.standalone===true||(window.KiroHost&&KiroHost.p==='ios'))document.documentElement.classList.add("app")</script>
 <div id="wrap"><div id="map"></div><div id="vmap"></div><div id="car" hidden><svg viewBox="0 0 46 46"><circle cx="23" cy="23" r="21" fill="#fff" stroke="#2563eb" stroke-width="4"/><path d="M23 9 34 34 23 28 12 34Z" fill="#2563eb"/></svg></div><button id="recenter" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6.5"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>내 위치로</button><div id="dirC" hidden><svg id="dirS" aria-hidden="true"></svg><b id="dirD" class="num"></b><span id="dirL" hidden></span></div><div id="copy" hidden>지도 © Kakao</div></div>
 <button id="upd" hidden>새 버전이 있습니다. 눌러서 바꾸기</button>
 <div id="mapMsg" role="status" hidden></div>
@@ -708,7 +708,7 @@ body #top.hz #tpL{display:grid!important;grid-template-columns:auto auto!importa
 
 <script>
 'use strict';
-const VER=135;
+const VER=136;
 const $=id=>document.getElementById(id);
 let fix=null,nav=null,pv=null;
 /* ---------- 앱 연결 ----------
@@ -1704,7 +1704,7 @@ function aiSay(text,fb){if(!aiSel()||!AIX.size)return false;const P=VP.split(tex
 // tap: 버튼을 누른 순간에 부르는 경우. 이때는 지연 없이 바로 말해야 아이폰이 허용한다
 // sayEnd: 지금 말이 끝날 때(글자 수로 어림하고, 실제로 끝나면 바로 고친다). 이 시간까지는 다음 안내가 끼어들지 않는다
 let sayEnd=0;const sayLen=t=>(t.replace(/[^가-힣0-9A-Za-z]/g,'').length+(t.match(/\d/g)||[]).length)/5.4*1000+500;
-function say(text,n=1,tap=false){const m=store.get('voice','on');if(m==='off'){sndLog='소리 끔';return}lastSay=Date.now();sayEnd=lastSay+(m==='beep'?600:sayLen(text));session();if(m==='on'&&aiSay(text,()=>{sayEnd=Date.now()+sayLen(text);say0(text,n,tap)}))return;aiStop();say0(text,n,tap)}
+let hMute=0;function say(text,n=1,tap=false){if(hMute)return;const m=store.get('voice','on');if(m==='off'){sndLog='소리 끔';return}lastSay=Date.now();sayEnd=lastSay+(m==='beep'?600:sayLen(text));session();if(m==='on'&&aiSay(text,()=>{sayEnd=Date.now()+sayLen(text);say0(text,n,tap)}))return;aiStop();say0(text,n,tap)}
 function say0(text,n,tap){const m=store.get('voice','on');
  if(HOST&&m!=='beep'){hTcut();const i=++haN;hTts=i;sndLog='앱 음성';hTcb=(k,ok)=>{if(k!==hTts)return;hTts=0;if(ok)sayEnd=Math.min(sayEnd,Date.now());else beep(n,'앱 음성 오류 → ')};hp('tts',{id:i,text,vol:Math.min(1,volV()),duck:musM()==='mix'});setTimeout(()=>{if(hTts===i)hTts=0},sayLen(text)*2+4000);return}
  if(m==='beep'||!window.speechSynthesis){beep(n);return}
@@ -2143,7 +2143,7 @@ function start(sim){const rz=store.get('resume',null);if(rz&&same(rz,pv.dest))st
  else{const n=nav;setTimeout(()=>{if(nav===n&&fix&&fix.v<1)toast('차가 움직이면 화면도 따라 움직입니다. 집에서 시험하려면 종료한 뒤 모의주행을 누르세요.',9000)},8000);navigate(fix)}}
 // 안내 중이던 목적지를 적어 둔다. 브라우저가 새로 열리거나 꺼졌다 켜지면 이어서 안내할지 묻는다
 const liveSave=()=>{if(nav&&!nav.sim&&!nav.arr)store.set('live',{t:Date.now(),p:nav.dest,via:nav.via||null})};setInterval(liveSave,10000);
-function liveAsk(){const l=store.get('live',null);if(!l||!l.p||Date.now()-l.t>40*60e3){if(l)store.set('live',null);return}viaKeep=l.via;syShowDest(l.p,'안내가 중간에 끊겼습니다. 이어서 갈까요?')}let viaKeep=null;
+function liveAsk(){if(nav)return;const l=store.get('live',null);if(!l||!l.p||Date.now()-l.t>40*60e3){if(l)store.set('live',null);return}viaKeep=l.via;syShowDest(l.p,'안내가 중간에 끊겼습니다. 이어서 갈까요?')}let viaKeep=null;
 function stop(keep){if(!nav)return;if(rcvAlt){rcvAlt=null;$('rcv').hidden=true}store.set('live',null);batEnd(nav);const sim=nav.sim;clearInterval(nav.timer);nav=null;mk=null;if(sim){fix=realFix;lastRaw=null}if(keep!==true){aiStop();try{speechSynthesis.cancel()}catch(e){}}if(wake)wake.release().catch(()=>{});if(HOST){hp('awake',{on:false});hNav(0)}document.body.classList.remove('nav');tpEd(false);topK='';topBar();$('left').hidden=$('tbar').hidden=$('jxW').hidden=$('info').hidden=$('dirC').hidden=$('roads').hidden=$('haz').hidden=$('sign').hidden=$('bar').hidden=$('orient').hidden=true;$('home').hidden=false;showResume();setFlash(false);layout();drawRoute();recenter()}
 $('stop').onclick=()=>stop();
 /* ---------- 경로 자동 점검 ----------
@@ -2460,8 +2460,11 @@ const hIn={loc(d){geoErr='';onPos({coords:{latitude:d.la,longitude:d.lo,accuracy
  // 화면이 꺼지거나 다른 앱으로 갈 때 지금 상태를 내준다
  pack(){const o={s:hSt()};if(!HL){o.ls={};for(const k of Object.keys(localStorage))if(k.startsWith('navi.'))o.ls[k]=localStorage.getItem(k)}return JSON.stringify(o)},
  // 상태를 넘겨받아 이어 간다
- resume(d){if(HL){for(const k in mem)delete mem[k];if(hLd(d.s)){hTalk();loadAi()}else nav=null;return}
-  const was=nav;if(d.end){if(was){nav.busy=false;stop(true)}return}if(!was||was.sim)return;if(!hLd(d.s))return;follow=true;cam.h=fix&&fix.h!=null?fix.h:cam.h;nav.show=nav.al;tbK=thenK=topK=jxKey='';hTalk();drawRoute();if(fix)guide(fix);keepAwake();if(!nav.rt.fac)loadFac(nav.rt)}};
+ resume(d){for(const k in d.ls||{})if(k.startsWith('navi.'))d.ls[k]==null?localStorage.removeItem(k):localStorage.setItem(k,d.ls[k]);for(const k in mem)delete mem[k];if(HL){if(hLd(d.s)){hTalk();loadAi()}else nav=null;return}
+  const was=nav;if(d.end){if(was){nav.busy=false;stop(true)}store.set('live',null);return}if(was&&was.sim)return;
+  // 그사이 웹 화면이 꺼졌다 새로 열렸으면 안내 화면부터 말없이 다시 세운다
+  if(!was){const q=hUnpack(d.s);if(!q.nav)return;fix=q.fix;realFix=q.realFix;pv={dest:q.nav.dest,via:q.nav.via||null,routes:[q.nav.rt],sel:0,real:true};$('rcv').hidden=true;hMute=1;try{start(false)}finally{hMute=0}}
+  if(!hLd(d.s))return;follow=true;cam.h=fix&&fix.h!=null?fix.h:cam.h;nav.show=nav.al;tbK=thenK=topK=jxKey='';hTalk();drawRoute();if(fix)guide(fix);keepAwake();if(!nav.rt.fac)loadFac(nav.rt)}};
 if(HOST){window.KiroIn=(k,d)=>{try{return hIn[k]?hIn[k](d||{}):null}catch(e){logErr('앱 연결 '+k+' '+e.message);return null}};
  if(!HL)setInterval(()=>{if(!nav)return;const s=($('dist').textContent+' '+$('what').textContent).trim();if(s!==hLs)hp('note',{s:hLs=s})},1000);
  if(HL){// 화면 없이 돌 때는 그리기와 연동을 하지 않는다
