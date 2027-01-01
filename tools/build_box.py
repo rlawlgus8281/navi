@@ -5,14 +5,27 @@
  못 받은 자료는 전 것을 그대로 둔다. box: [위도*1e5, 경도*1e5, 제한속도(모르면 0), 방향 글, 부스 여부(1 있음, 0 없음, -1 모름), 자료번호]"""
 import sys,os,json,re,csv,io,html,datetime,urllib.parse,collections as C
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
-from fetch_release_data import get_with_referer,filedata_url,fetch
+import urllib.request,http.cookiejar,time
+OP=urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()));B='https://www.data.go.kr'
+def get(u,ref=B+'/',t=25,n=2):
+    for k in range(n):
+        try:
+            with OP.open(urllib.request.Request(u,headers={'User-Agent':'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/140 Safari/537.36','Referer':ref,'X-Requested-With':'XMLHttpRequest'}),timeout=t) as r:return r.read()
+        except Exception as e:
+            if k==n-1:raise
+            time.sleep(4)
+def filedata(i):
+    m=json.loads(get(f'{B}/tcs/dss/selectFileDataDownload.do?publicDataPk={i}&fileDetailSn=1',f'{B}/data/{i}/fileData.do'))
+    return get(f"{B}/cmm/cmm/fileDownload.do?atchFileId={m['atchFileId']}&fileDetailSn=1",f'{B}/data/{i}/fileData.do',60)
+# 포털이 응답하지 않는 날이 있다. 그때는 바로 끝내고 전 자료를 그대로 쓴다
+try:get(B+'/',t=20)
+except Exception as e:print('공공데이터포털이 응답하지 않아 전 자료를 그대로 씁니다:',e);sys.exit(0)
 old,new=sys.argv[1:3];J=json.load(open(old,encoding='utf-8')) if os.path.exists(old) else {};P0=C.defaultdict(list)
 for r in J.get('box',[]):P0[str(r[5])].append(r)
 IDS={'15141314':'충청북도경찰청_이동식 단속 카메라 설치장소','15141086':'제주특별자치도경찰청_이동식단속부스 현황'}
-B='https://www.data.go.kr'
 for kw in('이동식 단속','이동식단속부스','이동형 무인단속카메라','이동식 과속','이동식 무인교통단속'):
     try:
-        t=get_with_referer(B+'/tcs/dss/selectDataSetList.do?'+urllib.parse.urlencode(dict(dType='FILE',keyword=kw,perPage=40,currentPage=1)),B+'/').decode('utf-8','ignore')
+        t=get(B+'/tcs/dss/selectDataSetList.do?'+urllib.parse.urlencode(dict(dType='FILE',keyword=kw,perPage=40,currentPage=1)),B+'/').decode('utf-8','ignore')
         for i,x in re.findall(r'/data/(\d+)/fileData\.do[^>]*>(.*?)</a>',t,re.S):
             n=re.sub(r'\s+',' ',html.unescape(re.sub(r'<[^>]+>',' ',x))).strip()
             if re.search('이동(식|형)',n):
@@ -29,7 +42,7 @@ def num(s):
 O=[];src=[]
 for i,n in IDS.items():
     try:
-        b=fetch(filedata_url(i))
+        b=filedata(i)
         try:t=b.decode('utf-8-sig')
         except UnicodeDecodeError:t=b.decode('cp949','replace')
         R=list(csv.DictReader(io.StringIO(t,newline='')));H=[h for h in R[0] if h];print(i,n,len(R),H,list(R[0].values())[:12])

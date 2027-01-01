@@ -121,7 +121,8 @@ jobs:
       - name: 이동식(박스형) 단속 위치표 만들기
         if: "!cancelled() && steps.chk.outcome == 'success'"
         run: |
-          python3 tools/build_box.py box.json box.json
+          timeout 420 python3 -u tools/build_box.py box.json box.json || echo '이번에는 만들지 못함'
+          [ -f box.json ] || exit 0
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add box.json
