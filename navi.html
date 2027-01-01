@@ -708,7 +708,7 @@ body #top.hz #tpL{display:grid!important;grid-template-columns:auto auto!importa
 
 <script>
 'use strict';
-const VER=140;
+const VER=141;
 const $=id=>document.getElementById(id);
 let fix=null,nav=null,pv=null;
 /* ---------- 앱 연결 ----------
@@ -1501,7 +1501,7 @@ const tkOf=p=>Math.floor((p[0]+180)/360*16384)+'/'+Math.floor((1-Math.asinh(Math
    for(let i=0;i<T.length&&T.length>1;i++)if(T[i].k!=='x'&&T[i].b-T[i].a<32){const p=T[i-1]&&T[i-1].k!=='x'?T[i-1]:null,q=T[i+1]&&T[i+1].k!=='x'?T[i+1]:null;if(!p&&!q)continue;if(p&&(!q||p.b-p.a>=q.b-q.a)){p.b=T[i].b;T.splice(i,1)}else{q.a=T[i].a;T.splice(i,1)}i=Math.max(-1,i-2)}
    for(const t of T){const[f,b]=t.k.split('|').map(Number);if(!f)continue;const S=[pos(t.a).p];a.l.forEach((p,i)=>{if(a.c[i]>t.a+.5&&a.c[i]<t.b-.5)S.push(p)});S.push(pos(t.b).p);if(a.ow<0)S.reverse();const n=f+(a.ow?0:b),w=a.W-.8;if(a.cl==='minor'&&(n>4||(n<=2&&!a.ow)))continue;if(w/n<1.7)continue;for(let i=1;i<n;i++)O.push(feL(S,{o:+(-w/2+w*i/n).toFixed(2),c:!a.ow&&i===b?1:0,lw:+(w/n).toFixed(2)}))}}}
  V.getSource('ln').setData(fcP(O))}
-const mapFit=n=>{if(vec())lnDraw(n);if(matchAhead(n.rt,n.al)){const t=n.tg;vDraw();if(t)vTurn(t);if(n.gid)n.gid.srShown=0}};
+const mapFit=n=>{if(vec())try{lnDraw(n)}catch(e){logErr('차선 그리기 '+erW(e))}if(matchAhead(n.rt,n.al)){const t=n.tg;vDraw();if(t)vTurn(t);if(n.gid)n.gid.srShown=0}};
 function vDraw(){if(!vReady||!nav)return;const rt=nav.rt;
  // 지도에 나란한 도로가 없는 구간에만 경로 아래에 도로를 깐다
  const B=[],raw=rt.dr||[],wOf=k=>{const m=rt.nm[idxAt(rt,k*10)+1]||'';return/고속|순환|대로$/.test(m)?15:!m||/길$/.test(m)?7:13};for(let k=rt.ds||0;k<(rt.dk||0);k++){if(raw[k]!==0)continue;const w=wOf(k);let e=k;while(e+1<rt.dk&&raw[e+1]===0&&wOf(e+1)===w)e++;if(e-k>=2)B.push(feL(dline(rt,Math.max(0,k*10-8),Math.min(rt.len,e*10+8)),{w:Math.min(w,e-k<9?7:w)}));k=e}V.getSource('rb').setData(fcP(B));
@@ -1871,14 +1871,14 @@ const laneNow=()=>{const n=nav,v=Math.min(7,Math.round(((spAt(n.rt,n.al+4)||0)%1
 let LN=null;async function loadLane(){try{const r=await fetch('lane.json?v=1');if(!r.ok)throw 0;const j=await r.json(),X={},C={},put=(m,a)=>{const k=Math.round(a[0]/200)+','+Math.round(a[1]/200);(m[k]=m[k]||[]).push(a)};for(const a of j.t)put(X,a);for(const a of j.c)put(C,a);LN={X,C,b:j.b}}catch(e){setTimeout(loadLane,60000)}}
 const lnCh='0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ',meBit=g=>{const t=g.type,a=turnAngle(t);return t===3?8:isExit(t)?([5,8,11,43,46,48,82].includes(t)?17:36):!countable(t)?0:Math.abs(a)<30?0:a<0?17:36};
 // 교차로 앞 60m 안에서 끝나는 자료 가운데 가장 가까운 것
-function lnFind(m,rt,g){const p=at(rt,g.al).p,X=Math.round(p[0]*500),Y=Math.round(p[1]*500);let b=null;for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)for(const a of m[(X+i)+','+(Y+j)]||[]){const q=nearest(rt,[a[0]/1e5,a[1]/1e5],Math.max(0,g.al-70),g.al+8);if(q.d>13||q.along<g.al-60||q.along>g.al+7||(q.along<=g.al-69))continue;if(Math.abs(angDiff(at(rt,Math.max(0,q.along-10)).h,a[2]))>24)continue;if(!b||q.along>b.s+1||(Math.abs(q.along-b.s)<=1&&q.d<b.d))b={s:q.along,d:q.d,a}}return b}
-function laneT(g){if(!LN)return null;if(g.tlR===nav.rt)return g.tl;g.tlR=nav.rt;g.tl=null;const m=meBit(g);if(!m)return null;const p=nav.rt.guides.filter(q=>q.al<g.al-1&&!minor(q)).pop(),b=lnFind(LN.X,nav.rt,g);if(b&&(!p||b.s>p.al+3)){const L=[...b.a[3]].map(c=>lnCh.indexOf(c));if(L.some(x=>x&m))g.tl=L}return g.tl}
+function lnGet(m,rt,g){const p=at(rt,g.al).p,X=Math.round(p[0]*500),Y=Math.round(p[1]*500);let b=null;for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)for(const a of m[(X+i)+','+(Y+j)]||[]){const q=nearest(rt,[a[0]/1e5,a[1]/1e5],Math.max(0,g.al-70),g.al+8);if(q.d>13||q.along<g.al-60||q.along>g.al+7||(q.along<=g.al-69))continue;if(Math.abs(angDiff(at(rt,Math.max(0,q.along-10)).h,a[2]))>24)continue;if(!b||q.along>b.s+1||(Math.abs(q.along-b.s)<=1&&q.d<b.d))b={s:q.along,d:q.d,a}}return b}
+function laneT(g){if(!LN)return null;if(g.tlR===nav.rt)return g.tl;g.tlR=nav.rt;g.tl=null;const m=meBit(g);if(!m)return null;const p=nav.rt.guides.filter(q=>q.al<g.al-1&&!minor(q)).pop(),b=lnGet(LN.X,nav.rt,g);if(b&&(!p||b.s>p.al+3)){const L=[...b.a[3]].map(c=>lnCh.indexOf(c));if(L.some(x=>x&m))g.tl=L}return g.tl}
 // 버스전용차로: 도로 이름이 같고 구간 안이며 지금 운영 시간일 때. 1 중앙(맨 왼쪽), 2 가로변(맨 오른쪽)
 const lnNm=s=>String(s||'').replace(/\s|\(.*?\)/g,'');
 function busAt(g){if(!LN)return 0;const rt=nav.rt,D=new Date(),M=D.getHours()*60+D.getMinutes(),k=Math.floor(M/2);if(g.bsR===rt&&g.bsK===k)return g.bs;g.bsR=rt;g.bsK=k;g.bs=0;if(meBit(g)===0)return 0;const s=Math.max(0,g.al-30),q=at(rt,s),nm=lnNm(rt.nm[idxAt(rt,s)+1]),kx=Math.cos(q.p[1]*R),wd=D.getDay();
  for(const b of LN.b){if(!nm||!b[0].split('/').includes(nm))continue;const ax=b[1]/1e4,ay=b[2]/1e4,ux=(b[3]/1e4-ax)*kx,uy=b[4]/1e4-ay,L=Math.hypot(ux,uy);if(L<.0008)continue;const px=(q.p[0]-ax)*kx,py=q.p[1]-ay,t=(px*ux+py*uy)/L/L,o=Math.abs(px*uy-py*ux)/L;if(t<.01||t>.99||o>Math.max(.0012,L*.3))continue;
   if(b[6]&&Math.abs(angDiff(q.h,(Math.atan2(ux,uy)/R+360)%360))>75)continue;const T=wd===0?b[9]:wd===6?b[8]:b[7];if((T||[]).some(r=>M>=r[0]&&M<r[1])){g.bs=+b[5];if(g.bs===1)break}}
- if(!g.bs&&lnFind(LN.C,rt,g))g.bs=1;return g.bs}
+ if(!g.bs&&lnGet(LN.C,rt,g))g.bs=1;return g.bs}
 const busSv=(x,y,k)=>`<g transform="translate(${x} ${y}) scale(${k})"><rect x="-18" y="-22" width="36" height="42" rx="7" fill="#4a90e2"/><rect x="-13" y="-16" width="26" height="16" rx="3" fill="#dcebfb"/><circle cx="-10" cy="10" r="3.2" fill="#fff"/><circle cx="10" cy="10" r="3.2" fill="#fff"/><path d="M-12 20v5M12 20v5" stroke="#4a90e2" stroke-width="6" stroke-linecap="round"/></g>`;
 // 차로 한 칸: 갈 수 있는 방향을 한 그림에 모으고, 내가 갈 방향만 색을 준다
 function lnCell(b,me,on,off){const P=(d,c,w=6.5)=>`<path d="${d}" stroke="${c}" stroke-width="${w}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`,c=x=>x&me?on:off,l=b&17,r=b&36,s=b&2,u=b&8;
