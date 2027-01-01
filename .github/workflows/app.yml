@@ -46,12 +46,12 @@ jobs:
       - run: brew install -q xcodegen && cd app/ios && xcodegen
       - name: 백그라운드 안내 엔진 시험
         run: |
-          cd app/ios && xcodebuild -quiet -project Kiro.xcodeproj -target EngineTest -configuration Release SYMROOT=/tmp/b build
-          gunzip -kf Test/job.json.gz && /tmp/b/Release/EngineTest "$GITHUB_WORKSPACE" Test/job.json
+          cd app/ios && xcodebuild -quiet -project Kiro.xcodeproj -scheme EngineTest -configuration Release -destination 'platform=macOS' -derivedDataPath /tmp/de build
+          gunzip -kf Test/job.json.gz && /tmp/de/Build/Products/Release/EngineTest "$GITHUB_WORKSPACE" Test/job.json
       - name: 앱 만들기
         run: |
-          cd app/ios && xcodebuild -quiet -project Kiro.xcodeproj -target Kiro -configuration Release -sdk iphoneos CODE_SIGNING_ALLOWED=NO SYMROOT=/tmp/b build
-          mkdir -p /tmp/p/Payload "$GITHUB_WORKSPACE/out" && cp -R /tmp/b/Release-iphoneos/Kiro.app /tmp/p/Payload/ && cd /tmp/p && zip -qry "$GITHUB_WORKSPACE/out/Kiro-iphone.ipa" Payload
+          cd app/ios && xcodebuild -quiet -project Kiro.xcodeproj -scheme Kiro -configuration Release -destination 'generic/platform=iOS' -derivedDataPath /tmp/dd CODE_SIGNING_ALLOWED=NO build
+          mkdir -p /tmp/p/Payload "$GITHUB_WORKSPACE/out" && cp -R /tmp/dd/Build/Products/Release-iphoneos/Kiro.app /tmp/p/Payload/ && cd /tmp/p && zip -qry "$GITHUB_WORKSPACE/out/Kiro-iphone.ipa" Payload
       - uses: actions/upload-artifact@v4
         with: { name: ios, path: out }
       - name: 가상 아이폰에서 열어 보기

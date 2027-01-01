@@ -32,7 +32,7 @@ def shot(i):
 st=lambda t:print(t,ev2("JSON.stringify([nav?Math.round(nav.al):-1,document.hidden,sndLog,(window.SAID||[]).length,errN,errLog,AIX.size,geoErr])"),'서비스' ,b'Drive' in sh(f'shell dumpsys activity services {P}'),'음악 줄임',b'MAY_DUCK' in sh('shell dumpsys audio') or b'GAIN_TRANSIENT' in sh('shell dumpsys audio'),flush=True)
 print(ev("window.SAID=[];{const s0=say;say=(t,...a)=>{SAID.push(t);return s0(t,...a)}};HOST.p+' '+HOST.v"),ev(open('/tmp/test.js').read()));go[0]=True
 for i in range(5):time.sleep(5);st('앞')
-shot(1);a0=ev('nav.al');sh('shell input keyevent KEYCODE_HOME')
+kn=ev2("JSON.stringify(KNL)");print('카카오 SDK(가짜 키)',kn,flush=True);shot(1);a0=ev('nav.al');sh('shell input keyevent KEYCODE_HOME')
 for i in range(5):time.sleep(5);st('홈')
 shot(2);a1=ev('nav.al');sh('shell input keyevent KEYCODE_SLEEP')
 for i in range(8):time.sleep(5);st('화면 꺼짐')

@@ -1,12 +1,17 @@
 name: Kiro
 options: { bundleIdPrefix: kr.kiro, deploymentTarget: { iOS: "16.0", macOS: "13.0" }, createIntermediateGroups: true }
-settings: { base: { SWIFT_VERSION: "5.0", MARKETING_VERSION: "1.1", CURRENT_PROJECT_VERSION: "2" } }
+settings: { base: { SWIFT_VERSION: "5.0", MARKETING_VERSION: "1.2", CURRENT_PROJECT_VERSION: "3" } }
+# 카카오 길안내 SDK. 1.10.9(화면 없는 판)보다 새로 나오는 이 판을 쓴다
+packages:
+  KNSDK: { url: https://github.com/kakaomob/KNSDK-UI, exactVersion: 1.12.22 }
 targets:
   Kiro:
     type: application
     platform: iOS
     sources: [Kiro]
-    settings: { base: { PRODUCT_BUNDLE_IDENTIFIER: kr.kiro.navi, TARGETED_DEVICE_FAMILY: "1,2", ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon, GENERATE_INFOPLIST_FILE: NO, INFOPLIST_FILE: Kiro/Info.plist } }
+    dependencies: [{ package: KNSDK, product: KNSDK }]
+    scheme: {}
+    settings: { base: { PRODUCT_BUNDLE_IDENTIFIER: kr.kiro.navi, TARGETED_DEVICE_FAMILY: "1,2", ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon, GENERATE_INFOPLIST_FILE: NO, SWIFT_OBJC_BRIDGING_HEADER: Kiro/KNBridge.h, INFOPLIST_FILE: Kiro/Info.plist } }
     info:
       path: Kiro/Info.plist
       properties:
@@ -22,9 +27,11 @@ targets:
         UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
         LSApplicationQueriesSchemes: [kakaonavi-sdk, kakaomap]
         ITSAppUsesNonExemptEncryption: false
+        NSAppTransportSecurity: { NSExceptionDomains: { kakao.com: { NSIncludesSubdomains: true, NSExceptionAllowsInsecureHTTPLoads: true } } }
         CFBundleURLTypes: [{ CFBundleURLName: kr.kiro.navi, CFBundleURLSchemes: [kiro] }]
   EngineTest:
     type: tool
     platform: macOS
     sources: [Test, Kiro/Engine.swift]
+    scheme: {}
     settings: { base: { CODE_SIGNING_ALLOWED: NO } }

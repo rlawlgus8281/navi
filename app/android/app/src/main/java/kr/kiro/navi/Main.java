@@ -18,7 +18,7 @@ import org.json.JSONObject;
 /** 웹 Kiro(navi.html)를 그대로 띄우고, 위치·소리·백그라운드만 앱이 맡는다 */
 public class Main extends Activity {
     static final String ORIGIN = "https://rlawlgus8281.github.io", URL = ORIGIN + "/navi/navi.html";
-    private WebView w; private Sound sound; private LocationManager lm; private boolean nav, sim, geo, ready, pipOn; private Location last; private JSONObject pendGo; private boolean failed; private String lastPack, pendResume; private final Handler h = new Handler(Looper.getMainLooper());
+    private WebView w; private Sound sound; private KN kn; private LocationManager lm; private boolean nav, sim, geo, ready, pipOn; private Location last; private JSONObject pendGo; private boolean failed; private String lastPack, pendResume; private final Handler h = new Handler(Looper.getMainLooper());
     /** 안내 중에는 5초마다 상태를 받아 둔다. 웹 화면이 꺼지면 이것으로 이어 간다 */
     private final Runnable snap = new Runnable() { public void run() { if (!nav || sim) return; if (ready) w.evaluateJavascript("window.KiroIn&&nav?KiroIn('pack',{}):null", r -> { if (r != null && r.length() > 100) lastPack = r; }); h.postDelayed(this, 5000); } };
 
@@ -38,7 +38,7 @@ public class Main extends Activity {
             public void ended(int id) { in("ended", "{\"id\":" + id + "}"); }
             public void tts(int id, boolean ok) { in("tts", "{\"id\":" + id + ",\"ok\":" + (ok ? 1 : 0) + "}"); }
         });
-        lm = getSystemService(LocationManager.class); take(getIntent()); open();
+        kn = new KN(this, j -> in("kn", j)); lm = getSystemService(LocationManager.class); take(getIntent()); open();
     }
     /** 웹 화면을 만든다. 메모리가 모자라 웹 화면만 꺼졌을 때도 다시 부른다 */
     private void open() {
@@ -85,6 +85,7 @@ public class Main extends Activity {
                 case "ttscut": sound.cutTts(); break;
                 case "awake": if (o.optBoolean("on")) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); break;
                 case "nav": sim = o.optBoolean("sim"); if (o.optInt("on") == 1 || sim) startNav(); else stopNav(); break;
+                case "kn": kn.on(o); break;
                 case "note": if (nav) Drive.update(this, o.optString("s")); break;
                 // 아래는 웹만 고쳐서 나중에 쓸 수 있게 열어 둔 통로
                 case "vib": getSystemService(Vibrator.class).vibrate(VibrationEffect.createOneShot(Math.max(1, Math.min(3000, o.optInt("ms", 80))), VibrationEffect.DEFAULT_AMPLITUDE)); break;
@@ -96,7 +97,7 @@ public class Main extends Activity {
     }
 
     private void startNav() { nav = true; ((Web) w).keep = true; try { startForegroundService(new Intent(this, Drive.class)); } catch (RuntimeException e) {} pipParams(); h.removeCallbacks(snap); h.postDelayed(snap, 2000); }
-    private void stopNav() { nav = false; lastPack = null; h.removeCallbacks(snap); ((Web) w).keep = false; stopService(new Intent(this, Drive.class)); pipParams(); if (!front) stopLoc(); }
+    private void stopNav() { nav = false; lastPack = null; kn.halt(); h.removeCallbacks(snap); ((Web) w).keep = false; stopService(new Intent(this, Drive.class)); pipParams(); if (!front) stopLoc(); }
 
     /* ---------- 위치 ---------- */
     private boolean front;
@@ -150,5 +151,5 @@ public class Main extends Activity {
         if (nav && Build.VERSION.SDK_INT < 31 && getPackageManager().hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE)) try { enterPictureInPictureMode(new PictureInPictureParams.Builder().setAspectRatio(new Rational(16, 10)).build()); } catch (RuntimeException e) {}
     }
     @Override public void onPictureInPictureModeChanged(boolean on, android.content.res.Configuration c) { super.onPictureInPictureModeChanged(on, c); pipOn = on; in("pip", "{\"on\":" + (on ? 1 : 0) + "}"); }
-    @Override protected void onDestroy() { stopLoc(); h.removeCallbacks(snap); if (isFinishing()) stopService(new Intent(this, Drive.class)); if (sound != null) sound.close(); if (w != null) { ((ViewGroup) w.getParent()).removeView(w); w.destroy(); } super.onDestroy(); }
+    @Override protected void onDestroy() { stopLoc(); kn.halt(); h.removeCallbacks(snap); if (isFinishing()) stopService(new Intent(this, Drive.class)); if (sound != null) sound.close(); if (w != null) { ((ViewGroup) w.getParent()).removeView(w); w.destroy(); } super.onDestroy(); }
 }

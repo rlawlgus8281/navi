@@ -16,7 +16,7 @@ let ORIGIN = "https://rlawlgus8281.github.io", HOME = URL(string: ORIGIN + "/nav
 
 /// 웹 Kiro(navi.html)를 그대로 띄우고, 위치·소리·백그라운드만 앱이 맡는다
 final class Main: UIViewController, WKScriptMessageHandler, WKNavigationDelegate, WKUIDelegate, CLLocationManagerDelegate {
-    private var w: WKWebView!; private let lm = CLLocationManager(), sound = Sound(), engine = Engine(base: ORIGIN + "/navi/")
+    private var w: WKWebView!; private let lm = CLLocationManager(), sound = Sound(), engine = Engine(base: ORIGIN + "/navi/"), kn = KNBridge()
     private var ready = false, geo = false, nav = false, back = false, engineOn = false, dead = false, failed = false
     private var last: CLLocation?, lastPack: String?, pendGo: String?, pendResume: String?, tick: Timer?
     override var prefersHomeIndicatorAutoHidden: Bool { nav }
@@ -35,6 +35,7 @@ final class Main: UIViewController, WKScriptMessageHandler, WKNavigationDelegate
         sound.ttsDone = { [weak self] i, ok in self?.reply("tts", "{\"id\":\(i),\"ok\":\(ok ? 1 : 0)}") }
         engine.onPost = { [weak self] m in DispatchQueue.main.async { self?.fromEngine(m) } }
         engine.log = { NSLog("Kiro 엔진 %@", $0) }
+        kn.out = { [weak self] j in self?.reply("kn", j) }
         w.load(URLRequest(url: HOME))
     }
 
@@ -55,6 +56,7 @@ final class Main: UIViewController, WKScriptMessageHandler, WKNavigationDelegate
             if let l = last { loc(l) }; if let g = pendGo { pendGo = nil; toWeb("go", g) }
         case "geo": geo = true; if lm.authorizationStatus == .notDetermined { lm.requestWhenInUseAuthorization() } else { startLoc() }
         case "awake": UIApplication.shared.isIdleTimerDisabled = o["on"] as? Bool ?? false
+        case "kn": kn.on(o)
         case "nav": setNav((o["on"] as? Int ?? 0) == 1)
         case "code":
             guard let bg = o["bg"] as? String, let js = o["js"] as? String, let v = o["v"] as? Int, engine.version != v else { return }
@@ -81,7 +83,8 @@ final class Main: UIViewController, WKScriptMessageHandler, WKNavigationDelegate
     }
     private func fromEngine(_ m: String) {
         guard engineOn, let o = parse(m) else { return }
-        if o["t"] as? String == "end" { nav = false; stopLoc(); return }   // 뒤에서 도착해 안내가 끝남
+        if o["t"] as? String == "kn" { kn.on(o); return }
+        if o["t"] as? String == "end" { nav = false; kn.halt(); stopLoc(); return }   // 뒤에서 도착해 안내가 끝남
         audio(o)
     }
 
@@ -99,7 +102,7 @@ final class Main: UIViewController, WKScriptMessageHandler, WKNavigationDelegate
             self.locationManager(self.lm, didUpdateLocations: [CLLocation(coordinate: CLLocationCoordinate2D(latitude: a[0], longitude: a[1]), altitude: 20, horizontalAccuracy: 6, verticalAccuracy: 6, course: h, speed: hypot(dx, dy), timestamp: Date())])
         }
         Timer.scheduledTimer(withTimeInterval: 3, repeats: true) { _ in
-            let q = "(typeof nav!=='undefined'&&nav?Math.round(nav.al)+'m ':'안내 없음 ')+sndLog+' 오류'+errN+' '+errLog"
+            let q = "(typeof nav!=='undefined'&&nav?Math.round(nav.al)+'m ':'안내 없음 ')+sndLog+' 오류'+errN+' '+errLog+(window.KNL?' 카카오 '+JSON.stringify(KNL):'')"
             self.engine.eval(q) { a in print("상태 뒤=\(self.back) 엔진=\(self.engineOn) v\(self.engine.version) 엔진쪽[\(a)] 소리 \(self.sound.count) 위치 \(self.nloc) 권한 \(self.lm.authorizationStatus.rawValue) geo \(self.geo) \(self.lerr)"); fflush(stdout) }
             if !self.back { self.w.evaluateJavaScript(q) { r, _ in print("   웹쪽[\(r ?? "")]"); fflush(stdout) } }
         }
@@ -109,7 +112,7 @@ final class Main: UIViewController, WKScriptMessageHandler, WKNavigationDelegate
     // MARK: 앞뒤로 오갈 때
     private func setNav(_ on: Bool) {
         nav = on; if geo { lm.allowsBackgroundLocationUpdates = on; lm.showsBackgroundLocationIndicator = on }; setNeedsUpdateOfHomeIndicatorAutoHidden()
-        tick?.invalidate(); tick = nil; if !on { engine.close(); lastPack = nil; return }
+        tick?.invalidate(); tick = nil; if !on { engine.close(); kn.halt(); lastPack = nil; return }
         // 화면이 갑자기 꺼져 상태를 못 받을 때를 위해 10초마다 받아 둔다
         tick = Timer.scheduledTimer(withTimeInterval: 10, repeats: true) { [weak self] _ in self?.snap() }
     }
