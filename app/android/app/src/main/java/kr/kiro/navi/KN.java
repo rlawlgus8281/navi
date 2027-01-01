@@ -29,7 +29,7 @@ final class KN implements KNGuidance_GuideStateDelegate, KNGuidance_LocationGuid
     interface Out { void send(String json); }
     private final Activity a; private final Out out; private final Handler h = new Handler(Looper.getMainLooper()); private final SharedPreferences sp;
     private static boolean installed, ok, busy; private int turn; private static String okKey = "";
-    private final List<Runnable> wait = new ArrayList<>(); private final Map<Integer, Object[]> trips = new LinkedHashMap<>(); private KNImageDirection img; private boolean on; private int cur;
+    private final List<Runnable> wait = new ArrayList<>(); private final Map<Integer, Object[]> trips = new LinkedHashMap<>(); private KNImageDirection img; private boolean on, simul; private int cur;
 
     KN(Activity a, Out out) { this.a = a; this.out = out; sp = a.getSharedPreferences("kn", 0); }
 
@@ -40,7 +40,10 @@ final class KN implements KNGuidance_GuideStateDelegate, KNGuidance_LocationGuid
                 case "info": if (ok || k.isEmpty()) st(ok, null, null, false); else init(k, null); break;
                 case "init": if (o.optInt("re") == 1) sp.edit().putInt("try", 0).apply(); init(k, null); break;
                 case "route": init(k, () -> route(o)); break;
-                case "go": go(o.optInt("id")); break;
+                case "go": go(o.optInt("id"), o.optInt("sim") == 1); break;
+                // 모의주행: 카카오 모의 안내를 갈림길 앞으로 건너뛰게 해 그림만 받는다
+                case "jump": if (on && simul) { KNSimulGuidance s = KNSDK.INSTANCE.sharedSimulGuidance(); if (s != null) { s.jumpSimulWithRate((float) o.optDouble("r")); s.resumeSimul(); } } break;
+                case "idle": if (on && simul) { KNSimulGuidance s = KNSDK.INSTANCE.sharedSimulGuidance(); if (s != null) s.pauseSimul(); } break;
                 case "stop": halt(); break;
                 case "self": out.send(new JSONObject().put("k", "self").put("v", self()).toString()); break;
             }
@@ -116,15 +119,15 @@ final class KN implements KNGuidance_GuideStateDelegate, KNGuidance_LocationGuid
     }
 
     /* ---------- 교차로 그림 ---------- */
-    private void go(int id) {
-        Object[] t = trips.get(id); KNDriveGuidance g = ok ? KNSDK.INSTANCE.sharedGuidance() : null; if (t == null || g == null || cur == id && on) return;
+    private void go(int id, boolean sim) {
+        Object[] t = trips.get(id); KNGuidance g = !ok ? null : sim ? KNSDK.INSTANCE.sharedSimulGuidance() : KNSDK.INSTANCE.sharedGuidance(); if (t == null || g == null || cur == id && on) return;
         if (on) halt(); int n = sp.getInt("try", 0); sp.edit().putInt("try", n + 1).commit(); h.postDelayed(() -> sp.edit().putInt("try", 0).apply(), 8000);
-        cur = id; on = true; g.setGuideStateDelegate(this); g.setLocationGuideDelegate(this); g.setRouteGuideDelegate(this); g.setSafetyGuideDelegate(this); g.setVoiceGuideDelegate(this);
+        cur = id; on = true; simul = sim; g.setGuideStateDelegate(this); g.setLocationGuideDelegate(this); g.setRouteGuideDelegate(this); g.setSafetyGuideDelegate(this); g.setVoiceGuideDelegate(this);
         g.setGuideImgType((Boolean) t[3] ? KNGuideImgType.KNGuideImgType_NightLarge : KNGuideImgType.KNGuideImgType_DayLarge);
-        g.setUseAutoReroute(false); // 벗어나면 Kiro가 다시 찾아 알려 준다
+        if (g instanceof KNDriveGuidance) ((KNDriveGuidance) g).setUseAutoReroute(false); // 벗어나면 Kiro가 다시 찾아 알려 준다
         g.startWithTrip((KNTrip) t[0], (KNRoutePriority) t[1], (Integer) t[2]);
     }
-    void halt() { if (!on) return; on = false; cur = 0; img = null; try { KNDriveGuidance g = KNSDK.INSTANCE.sharedGuidance(); if (g != null) g.stop(); } catch (Throwable e) {} }
+    void halt() { if (!on) return; on = false; cur = 0; img = null; try { KNGuidance g = simul ? KNSDK.INSTANCE.sharedSimulGuidance() : KNSDK.INSTANCE.sharedGuidance(); if (g != null) g.stop(); if (simul) KNSDK.INSTANCE.removeSharedSimulGuidance(); } catch (Throwable e) {} }
     private static String jpg(Bitmap b) { ByteArrayOutputStream o = new ByteArrayOutputStream(); b.compress(b.hasAlpha() ? Bitmap.CompressFormat.PNG : Bitmap.CompressFormat.JPEG, 88, o); return "data:image/" + (b.hasAlpha() ? "png" : "jpeg") + ";base64," + Base64.encodeToString(o.toByteArray(), Base64.NO_WRAP); }
     @Override public void guidanceDidUpdateRouteGuide(KNGuidance g, KNGuide_Route r) { h.post(() -> {
         KNImageDirection d = r.getImgDirection(); Bitmap b = d == null ? null : d.getDirectionImg(); if (!on || d == img) return;

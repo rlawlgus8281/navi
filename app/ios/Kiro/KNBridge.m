@@ -6,7 +6,7 @@
 @interface KNBridge () <KNGuidance_GuideStateDelegate, KNGuidance_LocationGuideDelegate, KNGuidance_RouteGuideDelegate, KNGuidance_SafetyGuideDelegate, KNGuidance_VoiceGuideDelegate>
 @end
 @implementation KNBridge {
-    BOOL _ok, _busy, _on; NSString *_key; void (^_then)(void); NSMutableDictionary<NSNumber *, NSArray *> *_trips; NSMutableArray<NSNumber *> *_ids; KNImageDirection *_img; NSInteger _cur, _turn;
+    BOOL _ok, _busy, _on, _simul; NSString *_key; void (^_then)(void); NSMutableDictionary<NSNumber *, NSArray *> *_trips; NSMutableArray<NSNumber *> *_ids; KNImageDirection *_img; NSInteger _cur, _turn;
 }
 static NSUserDefaults *ud(void) { return NSUserDefaults.standardUserDefaults; }
 static void tries(NSInteger n) { [ud() setInteger:n forKey:@"knTry"]; [ud() synchronize]; }
@@ -21,7 +21,10 @@ static void tries(NSInteger n) { [ud() setInteger:n forKey:@"knTry"]; [ud() sync
         if ([a isEqual:@"info"]) { if (_ok || !k.length) [self st:_ok code:nil msg:nil bad:NO]; else [self start:k then:nil]; }
         else if ([a isEqual:@"init"]) { if ([o[@"re"] integerValue] == 1) tries(0); [self start:k then:nil]; }
         else if ([a isEqual:@"route"]) [self start:k then:^{ [self route:o]; }];
-        else if ([a isEqual:@"go"]) [self go:[o[@"id"] integerValue]];
+        else if ([a isEqual:@"go"]) [self go:[o[@"id"] integerValue] sim:[o[@"sim"] integerValue] == 1];
+        // 모의주행: 카카오 모의 안내를 갈림길 앞으로 건너뛰게 해 그림만 받는다
+        else if ([a isEqual:@"jump"]) { if (_on && _simul) { KNSimulGuidance *s = [[KNSDK sharedInstance] sharedSimulGuidance]; [s jumpSimulWithRate:[o[@"r"] floatValue]]; [s resumeSimul]; } }
+        else if ([a isEqual:@"idle"]) { if (_on && _simul) [[[KNSDK sharedInstance] sharedSimulGuidance] pauseSimul]; }
         else if ([a isEqual:@"stop"]) [self halt];
         else if ([a isEqual:@"self"]) { IntPoint q = [[KNSDK sharedInstance] convertWGS84ToKATECWithLongitude:128.6811 latitude:35.2279]; DoublePoint w = [[KNSDK sharedInstance] convertKATECToWGS84WithX:q.x y:q.y]; [self send:@{@"k": @"self", @"v": [NSString stringWithFormat:@"%d,%d → %f,%f", (int)q.x, (int)q.y, w.x, w.y]}]; }
     } @catch (NSException *e) { [self st:NO code:@"APP" msg:[@"앱 연결 오류 " stringByAppendingString:e.name] bad:YES]; }
@@ -82,14 +85,14 @@ static NSArray *wgs(KNLocation *l) { DoublePoint p = [[KNSDK sharedInstance] con
 }
 
 #pragma mark 교차로 그림
-- (void)go:(NSInteger)i {
-    NSArray *t = _trips[@(i)]; KNDriveGuidance *g = _ok ? [[KNSDK sharedInstance] sharedGuidance] : nil; if (!t || !g || (_on && _cur == i)) return;
+- (void)go:(NSInteger)i sim:(BOOL)sim {
+    NSArray *t = _trips[@(i)]; KNGuidance *g = !_ok ? nil : sim ? (KNGuidance *)[[KNSDK sharedInstance] sharedSimulGuidance] : (KNGuidance *)[[KNSDK sharedInstance] sharedGuidance]; if (!t || !g || (_on && _cur == i)) return;
     if (_on) [self halt]; tries([ud() integerForKey:@"knTry"] + 1); dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 8 * NSEC_PER_SEC), dispatch_get_main_queue(), ^{ tries(0); });
-    _cur = i; _on = YES; g.guideStateDelegate = self; g.locationGuideDelegate = self; g.routeGuideDelegate = self; g.safetyGuideDelegate = self; g.voiceGuideDelegate = self;
-    g.useAutoReroute = NO; // 벗어나면 Kiro가 다시 찾아 알려 준다
-    g.guideImgType = [t[3] integerValue] ? KNGuideImgType_NightLarge : KNGuideImgType_DayLarge; [g startWithTrip:t[0] priority:(KNRoutePriority)[t[1] intValue] avoidOptions:[t[2] intValue]];
+    _cur = i; _on = YES; _simul = sim; g.guideStateDelegate = self; g.locationGuideDelegate = self; g.routeGuideDelegate = self; g.safetyGuideDelegate = self; g.voiceGuideDelegate = self;
+    if (!sim) ((KNDriveGuidance *)g).useAutoReroute = NO; // 벗어나면 Kiro가 다시 찾아 알려 준다
+    g.guideImgType = [t[3] integerValue] ? KNGuideImgType_NightLarge : KNGuideImgType_DayLarge; if (sim) [(KNSimulGuidance *)g startWithTrip:t[0] priority:(KNRoutePriority)[t[1] intValue] avoidOptions:[t[2] intValue]]; else [(KNDriveGuidance *)g startWithTrip:t[0] priority:(KNRoutePriority)[t[1] intValue] avoidOptions:[t[2] intValue]];
 }
-- (void)halt { if (!_on) return; _on = NO; _cur = 0; _img = nil; @try { [[[KNSDK sharedInstance] sharedGuidance] stop]; } @catch (NSException *e) {} }
+- (void)halt { if (!_on) return; _on = NO; _cur = 0; _img = nil; @try { if (_simul) { [[[KNSDK sharedInstance] sharedSimulGuidance] stop]; [[KNSDK sharedInstance] remvoeSharedSimulGuidance]; } else [[[KNSDK sharedInstance] sharedGuidance] stop]; } @catch (NSException *e) {} }
 - (void)guidance:(KNGuidance *)g didUpdateRouteGuide:(KNGuide_Route *)r {
     KNImageDirection *d = r.imgDirection; if (!_on || d == _img) return;
     if (!d.directionImg) { if (_img) [self send:@{@"k": @"img"}]; _img = nil; return; }
