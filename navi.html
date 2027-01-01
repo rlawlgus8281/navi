@@ -733,7 +733,7 @@ body #top.hz #tpL{display:grid!important;grid-template-columns:auto auto!importa
 
 <script>
 'use strict';
-const VER=156;
+const VER=157;
 const $=id=>document.getElementById(id);
 let fix=null,nav=null,pv=null;
 /* ---------- 앱 연결 ----------
@@ -991,7 +991,7 @@ function hazards_(f){const n=nav,el=$('haz'),cs=store.get('camS','on'),bs=store.
  if(cs==='on'&&cam){const step=fast_?(cd>reach?0:reach>=1500&&cd<=500?500:800):cd>reach?0:cd>200?500:200;const nx=n.rt.guides.find(g=>g.al>n.al+5&&!minor(g)&&!g.ls),busy=nx&&nx.al-n.al<Math.max(120,f.v*10)&&!(cam.al<nx.al-15&&cd<Math.max(90,f.v*7)&&nx.al-n.al>f.v*7.5);if(step&&!cam.said[step]&&cd>40&&!busy&&quiet()){cam.said[step]=1;const rp=step===200&&cam.sd&&cam.sd-cd<190&&(!cam.lim||kmh<=cam.lim+2);if(!rp)cam.sd=cd;const cs_=hazName(cam)+cam.lim,ag=n.cs===cs_&&n.csC!==cam&&n.al>=n.csA&&n.al-n.csA<700;if(!rp){n.cs=cs_;n.csA=n.al;n.csC=cam}if(!rp)say(cam.sc?`${spoken(cd)} 앞에서 구간단속이 ${cam.sc==='s'?'시작돼요.':'끝나요.'}${cam.sc==='s'&&cam.lim?` 제한속도는 ${cam.lim}이에요.`:''}`:ag&&step!==800?`${spoken(cd)} ${(n.csN=(n.csN||0)+1)%2?'앞에 단속 카메라가 또 있어요':'앞에도 단속 카메라가 있어요'}.`:nx&&nx.al-n.al<f.v*14?`${spoken(cd)} 앞 단속이에요.${cam.lim?` 제한속도 ${cam.lim}.`:''}`:`${spoken(cd)} 앞에 ${cam.bx?'과속 단속':hazName(cam)} 카메라가 있어요.${cam.lim?` 제한속도는 ${cam.lim}이에요.`:''}`,2)}}
  if(cam&&cd<=reach)cam.armed=1;
  if(cs!=='off')for(const c of L)if(c.armed&&!c.passed&&c.k!==9&&n.al>=c.al){c.passed=1;if(n.al-c.al<80){if(cs==='on'&&store.get('passS','on')==='on')playFx('pass');if(store.get('passF','on')==='on')passFlash()}}
- if(bs==='on'&&bp&&!bp.said[1]&&bd<=150&&bd>20&&kmh>25&&quiet()){bp.said[1]=1;if(n.bpS!=null&&n.al-n.bpS<400&&n.al>=n.bpS)return;const ag=n.bpS!=null&&n.al>=n.bpS&&n.al-n.bpS<900;n.bpS=n.al;if(ag){say('방지턱이 또 있어요.',1);return}say(bp.n>1?'곧 방지턱이 연달아 있어요.':'곧 방지턱이에요.',1)}}
+ if(bs==='on'&&bp&&!bp.said[1]&&bd<=150&&bd>20&&kmh>12&&quiet()){bp.said[1]=1;if(n.bpS!=null&&bp.al-n.bpS<100&&bp.al>=n.bpS)return;const ag=n.bpS!=null&&bp.al>=n.bpS&&bp.al-n.bpS<900;n.bpS=bp.al;if(ag){say('방지턱이 또 있어요.',1);return}say(bp.n>1?'곧 방지턱이 연달아 있어요.':'곧 방지턱이에요.',1)}}
 
 /* ---------- 지도 (카카오맵) ---------- */
 let K=null,mapReady=false,D=0,sdkKey='',northUp=store.get('orient','head')==='north',zAdj=0,lvT=0,line=null;
