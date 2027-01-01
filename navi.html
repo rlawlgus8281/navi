@@ -8,6 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Kiro">
 <meta name="theme-color" content="#24105e">
+<link rel="preload" href="kiro-font.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="apple-touch-icon" sizes="180x180" href="https://rlawlgus8281.github.io/navi/kiro-180.png?v=2">
 <meta property="og:title" content="Kiro">
 <meta property="og:image" content="https://rlawlgus8281.github.io/navi/kiro-512.png?v=2">
@@ -20,7 +21,9 @@
 body.night{--bg:#111815;--card:#1a2420;--ink:#eef4f1;--sub:#a5b4ac;--line:#33413a;--accent:#8ab4ff;--warn:#ff8a80}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-body{position:fixed;inset:0;width:100%}html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;-webkit-text-size-adjust:100%}
+/* 모든 기기 같은 글씨체. 프리텐다드(SIL OFL 1.1)에서 쓰는 글자만 담은 파일이라 kiro-font.txt의 사용 조건을 따른다 */
+@font-face{font-family:KiroF;src:url(kiro-font.woff2) format("woff2");font-weight:400 900;font-display:swap}
+body{position:fixed;inset:0;width:100%}html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:var(--bg);color:var(--ink);font-family:KiroF,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;-webkit-text-size-adjust:100%}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none;touch-action:manipulation}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #2f7de1;outline-offset:2px}
@@ -730,7 +733,7 @@ body #top.hz #tpL{display:grid!important;grid-template-columns:auto auto!importa
 
 <script>
 'use strict';
-const VER=152;
+const VER=153;
 const $=id=>document.getElementById(id);
 let fix=null,nav=null,pv=null;
 /* ---------- 앱 연결 ----------
@@ -1601,7 +1604,7 @@ function vDraw(){if(!vReady||!nav)return;const rt=nav.rt;
  // 지도에 나란한 도로가 없는 구간에만 경로 아래에 도로를 깐다
  const B=[],raw=rt.dr||[],wOf=k=>{const m=rt.nm[idxAt(rt,k*10)+1]||'';return/고속|순환|대로$/.test(m)?15:!m||/길$/.test(m)?7:13};for(let k=rt.ds||0;k<(rt.dk||0);k++){if(raw[k]!==0)continue;const w=wOf(k);let e=k;while(e+1<rt.dk&&raw[e+1]===0&&wOf(e+1)===w)e++;if(e-k>=2)B.push(feL(dline(rt,Math.max(0,k*10-8),Math.min(rt.len,e*10+8)),{w:Math.min(w,e-k<9?7:w)}));k=e}V.getSource('rb').setData(fcP(B));
  const cs=store.get('camS','on')!=='off',bs=store.get('bumpS','on')!=='off';V.getSource('vhaz').setData(fcP(hazOf(rt).filter(q=>q.k===9?bs:cs).map(q=>{const b=q.k===9,id=b?'bump':(q.bx?'B':'L')+q.lim;
-  b?vImg(id,52,x=>{x.fillStyle='#f4c20d';x.strokeStyle='#111';x.lineWidth=3;x.beginPath();x.moveTo(26,5);x.lineTo(49,46);x.lineTo(3,46);x.closePath();x.fill();x.stroke()}):vImg(id,76,x=>{x.fillStyle='#fff';x.strokeStyle='#d32f2f';x.lineWidth=10;x.beginPath();q.bx?rrect(x,8,8,60,60,13):x.arc(38,38,31,0,7);x.fill();x.stroke();x.fillStyle='#111';x.font='bold 30px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(q.lim||'!',38,40)});return feP(dat(rt,q.al),{i:id})})));
+  b?vImg(id,52,x=>{x.fillStyle='#f4c20d';x.strokeStyle='#111';x.lineWidth=3;x.beginPath();x.moveTo(26,5);x.lineTo(49,46);x.lineTo(3,46);x.closePath();x.fill();x.stroke()}):vImg(id,76,x=>{x.fillStyle='#fff';x.strokeStyle='#d32f2f';x.lineWidth=10;x.beginPath();q.bx?rrect(x,8,8,60,60,13):x.arc(38,38,31,0,7);x.fill();x.stroke();x.fillStyle='#111';x.font='bold 30px KiroF,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(q.lim||'!',38,40)});return feP(dat(rt,q.al),{i:id})})));
  vTurn(null);vSkip(null);vGoal();vDone(true)}
 // 지나온 길은 회색으로 바꾼다
 // 경로선은 내 차 앞부터만 그린다. 지나온 길은 가는 회색 선 하나만 남긴다. 방향 화살표는 정해진 자리에 두어 차를 따라 미끄러지지 않게 한다
@@ -1612,7 +1615,7 @@ let doneAt=-9,doneT=0,tnC=null;function vDone(all){const n=nav;if(!vReady||!n)re
  if(tnC&&tnC.rt===rt&&s>tnC.a){V.getSource('turn').setData(fcP(s<tnC.b-1?[feL(dline(rt,s,tnC.b),{})]:[]));if(s>tnC.b-1)V.getSource('turnH').setData(fcP([]))}}
 function vSkip(a){if(!vReady)return;vImg('no',56,x=>{x.fillStyle='#c62828';x.strokeStyle='#fff';x.lineWidth=6;x.beginPath();x.arc(28,28,23,0,7);x.fill();x.stroke();x.lineCap='round';x.beginPath();x.moveTo(19,19);x.lineTo(37,37);x.moveTo(37,19);x.lineTo(19,37);x.stroke()});V.getSource('vskip').setData(fcP((a||[]).map(v=>feP(dat(nav.rt,v),{i:'no'}))))}
 // 도착지 핀. 길 끝과 도착지가 떨어져 있으면 점선으로 잇는다
-function vGoal(){if(!vReady||!nav)return;vImg('via',76,x=>{x.fillStyle='#7c3aed';x.strokeStyle='#fff';x.lineWidth=6;x.beginPath();x.arc(38,38,30,0,7);x.fill();x.stroke();x.fillStyle='#fff';x.font='800 26px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('경유',38,40,52)});const rt=nav.rt,q=nav.dest,p=[+q.x,+q.y],e=dat(rt,rt.len),m=meters(p,e);vImg('goal',108,x=>{x.shadowColor='rgba(0,0,0,.4)';x.shadowBlur=6;x.shadowOffsetY=2;x.fillStyle='#e5383b';x.strokeStyle='#fff';x.lineWidth=5;x.beginPath();x.moveTo(54,102);x.bezierCurveTo(46,80,20,66,20,40);x.arc(54,40,34,Math.PI,0);x.bezierCurveTo(88,66,62,80,54,102);x.closePath();x.fill();x.shadowColor='transparent';x.stroke();x.fillStyle='#fff';x.beginPath();x.arc(54,40,13,0,7);x.fill()});const ok=m<250;V.getSource('goal').setData(fcP([...(ok&&m>12?[feL([e,p],{})]:[]),feP(ok?p:e,{i:'goal'}),...(nav.via?[feP([nav.via.x,nav.via.y],{i:'via'})]:[])]))}
+function vGoal(){if(!vReady||!nav)return;vImg('via',76,x=>{x.fillStyle='#7c3aed';x.strokeStyle='#fff';x.lineWidth=6;x.beginPath();x.arc(38,38,30,0,7);x.fill();x.stroke();x.fillStyle='#fff';x.font='800 26px KiroF,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('경유',38,40,52)});const rt=nav.rt,q=nav.dest,p=[+q.x,+q.y],e=dat(rt,rt.len),m=meters(p,e);vImg('goal',108,x=>{x.shadowColor='rgba(0,0,0,.4)';x.shadowBlur=6;x.shadowOffsetY=2;x.fillStyle='#e5383b';x.strokeStyle='#fff';x.lineWidth=5;x.beginPath();x.moveTo(54,102);x.bezierCurveTo(46,80,20,66,20,40);x.arc(54,40,34,Math.PI,0);x.bezierCurveTo(88,66,62,80,54,102);x.closePath();x.fill();x.shadowColor='transparent';x.stroke();x.fillStyle='#fff';x.beginPath();x.arc(54,40,13,0,7);x.fill()});const ok=m<250;V.getSource('goal').setData(fcP([...(ok&&m>12?[feL([e,p],{})]:[]),feP(ok?p:e,{i:'goal'}),...(nav.via?[feP([nav.via.x,nav.via.y],{i:'via'})]:[])]))}
 // 회전·출구 지점에 흰 화살표를 길 모양대로 그린다
 const erW=e=>e.message+' '+((e.stack||'').match(/(?:at |^)[\w.$]+(?= \(|@)/gm)||[]).slice(0,5).map(s=>s.replace('at ','')).join('<');
 function vTurn(g){try{vTurn_(g)}catch(e){logErr('회전 표시 '+erW(e))}}
@@ -2062,7 +2065,7 @@ function kit(x,P,near,far,nt){const K={};
  K.hz=hz;K.haze=haze;return K}
 /* ---------- 상세 그림 공통 ----------
    밝은 낮의 단순한 입체 그림. 배경은 꾸밈이고 옅게만 넣어 갈 길을 가리지 않게 한다 */
-const FT='"Apple SD Gothic Neo","Noto Sans KR",sans-serif',rrect=(x,X,Y,w,h,r)=>{x.beginPath();x.roundRect?x.roundRect(X,Y,w,h,r):x.rect(X,Y,w,h)};
+const FT='KiroF,"Apple SD Gothic Neo","Noto Sans KR",sans-serif',rrect=(x,X,Y,w,h,r)=>{x.beginPath();x.roundRect?x.roundRect(X,Y,w,h,r):x.rect(X,Y,w,h)};
 const sdOf=g=>{let n=g.type;for(const c of g.text||'')n=(n*31+c.charCodeAt(0))%997;return n%7};let jxR=null;const jxNew=()=>{if(nav&&jxR!==nav.rt){jxR=nav.rt;jxKey=''}};
 function skyBg(x,W,H,hz,sd,city){let G=x.createLinearGradient(0,0,0,hz);G.addColorStop(0,'#86c9fb');G.addColorStop(1,'#e6f5fe');x.fillStyle=G;x.fillRect(0,0,W,hz+1);
  const cl=(X,Y,s)=>{x.fillStyle='rgba(255,255,255,.8)';x.beginPath();for(const[a,b,r]of[[-15,0,7],[-5,-5,10],[8,-3,8],[18,1,5.5]]){x.moveTo(X+(a+r)*s,Y+b*s);x.arc(X+a*s,Y+b*s,r*s,0,7)}x.rect(X-22*s,Y,46*s,6*s);x.fill()};cl(W*.13,hz*.5,.62);cl(W*.9,hz*.36,.5);
@@ -2088,7 +2091,7 @@ const ASP='#7d8388',ASPD='#6c7277',CONC='#d9dcdb';
 const roadArr=(K,X,Y,s,c,zf)=>{const z=zf?zf([X,Y]):0,q=L=>K.quad(L.map(p=>[X+p[0]*s,Y+p[1]*s*2.2,zf?zf([X,Y+p[1]*s*2.2]):0]),c);q([[-.16,0],[.16,0],[.16,1.3],[-.16,1.3]]);q([[-.5,1.25],[.5,1.25],[0,2.1]])};
 function railing(x,P,l,off,zf){const z=zf||(()=>0);x.strokeStyle='#eef1f2';let s=9;l.forEach((q,i)=>{if(i)s+=Math.hypot(q[0]-l[i-1][0],q[1]-l[i-1][1]);if(s<2.6)return;s=0;const a=P(q[0]+off,q[1],z(q)),b=P(q[0]+off,q[1],z(q)+1.05);x.strokeStyle='#aeb7bc';x.lineWidth=Math.max(.7,(a[1]-b[1])*.1);x.beginPath();x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1]);x.stroke()});for(const h of[1.05,.6]){x.strokeStyle=h>1?'#e9edef':'#c3cacf';for(let i=1;i<l.length;i++){const a=P(l[i-1][0]+off,l[i-1][1],z(l[i-1])+h),b=P(l[i][0]+off,l[i][1],z(l[i])+h);x.lineWidth=Math.max(.8,26/l[i][1]*(h>1?1.2:.9));x.beginPath();x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1]);x.stroke()}}}
 const minD=(l,p)=>{let m=1e9;for(const q of l){const d=Math.hypot(q[0]-p[0],q[1]-p[1]);if(d<m)m=d}return m};
-const signBoard=(x,X,Y,lines,ang,arrow,small)=>{const fs=small?15:17,lh=fs+4;x.font=`800 ${fs}px "Apple SD Gothic Neo","Noto Sans KR",sans-serif`;const w=Math.max(...lines.map(s=>x.measureText(s).width))+44,h=lines.length*lh+13;if(typeof X==='function')X=X(w);if(typeof Y==='function')Y=Y();
+const signBoard=(x,X,Y,lines,ang,arrow,small)=>{const fs=small?15:17,lh=fs+4;x.font=`800 ${fs}px ${FT}`;const w=Math.max(...lines.map(s=>x.measureText(s).width))+44,h=lines.length*lh+13;if(typeof X==='function')X=X(w);if(typeof Y==='function')Y=Y();
  x.fillStyle='rgba(0,0,0,.25)';x.fillRect(X+2,Y+3,w,h);const g=x.createLinearGradient(0,Y,0,Y+h);g.addColorStop(0,'#0f8f59');g.addColorStop(1,'#0d8a56');const rr=(a,b,c,d,r)=>{x.beginPath();x.roundRect?x.roundRect(a,b,c,d,r):x.rect(a,b,c,d)};x.fillStyle=g;rr(X,Y,w,h,4);x.fill();x.strokeStyle='#fff';x.lineWidth=1.6;rr(X+2.5,Y+2.5,w-5,h-5,3);x.stroke();x.fillStyle='#fff';x.textAlign='left';x.textBaseline='middle';lines.forEach((s,i)=>x.fillText(s,X+10,Y+8+lh*(i+.5)));
  x.save();x.translate(X+w-18,Y+h/2);x.rotate(ang*R);x.fillStyle=arrow;x.beginPath();x.moveTo(0,-11);x.lineTo(8.5,-1);x.lineTo(3.2,-1);x.lineTo(3.2,11);x.lineTo(-3.2,11);x.lineTo(-3.2,-1);x.lineTo(-8.5,-1);x.closePath();x.fill();x.restore();return[X,w,h]};
 const isJx=t=>isExit(t)||isUO(t);let jxKey='';
@@ -2234,7 +2237,7 @@ function drawRot(g,d){const el=$('jxW');if(store.get('jxS','on')==='off'||d>500|
  // 나무 몇 그루만: 도로와 갈 길에서 떨어진 곳
  {const T_=[];for(let i=0;i<60&&T_.length<(sm?5:8);i++){const a=hash(i,7)*TAU,q=R2*(.95+hash(7,i)*1.5),p=[Math.cos(a)*q,Math.sin(a)*q],c=P(p[0],p[1]);if(c[0]<8||c[0]>W-8||c[1]<H*.14||c[1]>H*.97||!all.every(k=>minD(k.l,p)>k.w/2+5.5*sc)||T_.some(t=>Math.hypot(t.p[0]-p[0],t.p[1]-p[1])<15*sc))continue;T_.push({p,c,i})}for(const t of T_.sort((a,b)=>b.p[1]-a.p[1]))t.i%3===2?bush2(x,t.c[0],t.c[1],2.6*sc/t.c[2]*f):tree2(x,t.c[0],t.c[1],8.5*sc/t.c[2]*f,t.i)}
  // 출구 번호
- const tag=(X,Y,s,me)=>{const q=P(X,Y),z=me?(sm?13:15):sm?10:11,px=Math.max(z+3,Math.min(W-z-3,q[0])),py=Math.max(z+3,Math.min(H-z-3,q[1]));x.fillStyle='rgba(0,0,0,.28)';x.beginPath();x.arc(px+1,py+2.5,z+1,0,7);x.fill();x.fillStyle=me?col:'#fff';x.strokeStyle=me?'#fff':'#3c4a5a';x.lineWidth=me?2.6:2;x.beginPath();x.arc(px,py,z,0,7);x.fill();x.stroke();x.fillStyle=me?'#23282d':'#33404f';x.font=`900 ${me?19:14}px "Apple SD Gothic Neo","Noto Sans KR",sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText(s,px,py+1);return[px,py]};
+ const tag=(X,Y,s,me)=>{const q=P(X,Y),z=me?(sm?13:15):sm?10:11,px=Math.max(z+3,Math.min(W-z-3,q[0])),py=Math.max(z+3,Math.min(H-z-3,q[1]));x.fillStyle='rgba(0,0,0,.28)';x.beginPath();x.arc(px+1,py+2.5,z+1,0,7);x.fill();x.fillStyle=me?col:'#fff';x.strokeStyle=me?'#fff':'#3c4a5a';x.lineWidth=me?2.6:2;x.beginPath();x.arc(px,py,z,0,7);x.fill();x.stroke();x.fillStyle=me?'#23282d':'#33404f';x.font=`900 ${me?19:14}px ${FT}`;x.textAlign='center';x.textBaseline='middle';x.fillText(s,px,py+1);return[px,py]};
  const to=cut_(g).split(/[,·\/ ]+/).filter(Boolean),TG=[];let mp;
  {const T=(e,s,on)=>{const a=an(e),d=dirv(a),n=rgt(a),q=q0+(e.l?sm?15:14:on?8:12),k=on||!e.l?o1*(e.l?1:1.5):0;return tag(d[0]*q+n[0]*k,d[1]*q+n[1]*k,s,on)};if(B&&B.n){E.slice(0,B.n-1).forEach((e,i)=>TG.push(T(e,i+1)));mp=T(me,B.n,1)}else{const c=P(...at2(q0+14));mp=[Math.max(20,Math.min(W-20,c[0])),Math.max(16,Math.min(H-16,c[1]))]}}
  if(to[0]&&!sm){const lf=mp[0]<W/2,a=turnAngle(g.type);let Y=0;signBoard(x,w=>{const cl=v=>Math.max(6,Math.min(W-w-6,v)),cy=v=>Math.max(6,Math.min(H-40,v)),sx=lf?mp[0]-w-22:mp[0]+22,C_=[[sx,mp[1]-17],[mp[0]-w/2,mp[1]+22],[sx,mp[1]+4],[mp[0]-w/2,mp[1]-56],[lf?mp[0]+22:mp[0]-w-22,mp[1]-17]].map((c,i)=>{const X=cl(c[0]),Z=cy(c[1]),hit=TG.reduce((s,t)=>s+(t[0]>X-13&&t[0]<X+w+13&&t[1]>Z-13&&t[1]<Z+47?1:0),0),me=mp[0]>X-15&&mp[0]<X+w+15&&mp[1]>Z-15&&mp[1]<Z+49;return[hit*10+(me?20:0)+Math.abs(X-c[0])*.05+Math.abs(Z-c[1])*.1+i,X,Z]}).sort((a,b)=>a[0]-b[0])[0];Y=C_[2];return C_[1]},()=>Y,[to[0]],Math.max(-90,Math.min(90,Math.atan2(mp[0]-W/2,H*.5-mp[1])/R)),'#fff')}
@@ -2455,6 +2458,8 @@ function frame(t){requestAnimationFrame(frame);if(!fix){lastF=t;$('car').hidden=
  else{const k=pv?PK:1;cx=q.x*k;cy=q.y*k}
  car.hidden=false;car.style.transform=`translate3d(${cx.toFixed(2)}px,${cy.toFixed(2)}px,0) rotate(${(mk.h+rot).toFixed(1)}deg)${nav?'':pv?' scale(.5)':' scale(.65)'}`}
 requestAnimationFrame(frame);
+// 글씨체를 다 받으면 그림 속 글씨와 칸 크기를 다시 맞춘다
+if(!HL&&document.fonts&&document.fonts.load)document.fonts.load('800 20px KiroF','가1').then(()=>{jxKey='';topK='';try{if(nav&&fix){nav.arrow='';guide(fix)}}catch(e){}}).catch(()=>{});
 setInterval(()=>{deadReckon();gpsPill();if(fix&&fix.est)setFlash(false);if(fix&&Date.now()-fix.t>4000)setFlash(false);if(!$('diag').hidden)drawDiag()},1000);setInterval(applyTheme,60000);
 
 /* ---------- 기기 연결 ----------
