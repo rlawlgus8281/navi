@@ -708,7 +708,7 @@ body #top.hz #tpL{display:grid!important;grid-template-columns:auto auto!importa
 
 <script>
 'use strict';
-const VER=139;
+const VER=140;
 const $=id=>document.getElementById(id);
 let fix=null,nav=null,pv=null;
 /* ---------- 앱 연결 ----------
@@ -945,7 +945,7 @@ function drawLine(rt,a,b,w){if(nav&&uList(rt).length){a=Math.max(0,a);b=Math.min
  for(let i=i0+1;i<=i1;i++)if(i===i1||rt.ts[i+1]!==rt.ts[i]){pline(rt.pts.slice(s,i+1),TC[rt.ts[i]]||(nav?TC[4]:'#2f7de1'),w,4);if(!nav)pline(rt.pts.slice(s,i+1),TD[rt.ts[i]]||'#1f5aa6',w+2,3);s=i}}
 function mark(cls,txt,p,z){const e=document.createElement('div'),u=document.createElement('div');u.className='up';e.className=cls;e.textContent=txt;u.append(e);return new kakao.maps.CustomOverlay({map:K,position:LL(p),content:u,xAnchor:.5,yAnchor:.5,zIndex:z})}
 function drawHaz(rt,a,b,max){clear(ovH);const cs=store.get('camS','on')!=='off',bs=store.get('bumpS','on')!=='off';let n=0;for(const q of hazOf(rt)){if(q.al<a||q.al>b)continue;const bump=q.k===9;if(bump?!bs||!nav:!cs)continue;if(++n>max)break;ovH.push(mark(bump?'bumpI':'camI',bump?'':q.lim||'!',nav&&!vec()?atD(rt,q.al).p:at(rt,q.al).p,bump?5:6))}}
-function drawRoute(){vDraw();if(!mapReady)return;clear(ovR);clear(ovA);arK='';clear(ovH);clear(ovS);if(pinO){pinO.setMap(null);pinO=null}line=null;const cur=nav?nav.rt:pv?pv.routes[pv.sel]:null;if(!cur)return;
+function drawRoute(){try{vDraw()}catch(e){logErr('경로 그리기 '+erW(e))}if(!mapReady)return;clear(ovR);clear(ovA);arK='';clear(ovH);clear(ovS);if(pinO){pinO.setMap(null);pinO=null}line=null;const cur=nav?nav.rt:pv?pv.routes[pv.sel]:null;if(!cur)return;
  const d=nav?nav.dest:pv.dest;if(nav){const u=document.createElement('div');u.className='up pn';u.innerHTML='<svg viewBox="0 0 30 40" width="30" height="40" style="display:block"><path d="M15 38C13 30 2 25 2 15a13 13 0 0 1 26 0c0 10-11 15-13 23Z" fill="#e5383b" stroke="#fff" stroke-width="2.5"/><circle cx="15" cy="15" r="4.6" fill="#fff"/></svg>';pinO=new kakao.maps.CustomOverlay({map:K,position:LL([d.x,d.y]),content:u,xAnchor:.5,yAnchor:1,zIndex:7})}else pinO=mark('pin','',[d.x,d.y],7);{const v=(nav||pv).via;if(v)ovS.push(mark('altT via','경유 '+(v.name||''),[v.x,v.y],8))}
  if(nav)navLine(true);else{pv.routes.forEach((r,i)=>{if(i===pv.sel)return;pline(r.pts,'#616b7a',7,1);const l=pline(r.pts,'#838d9c',5.2,2);kakao.maps.event.addListener(l,'click',()=>{pv.sel=i;showPreview()})});drawLine(cur,0,cur.len,6);pvArr();ovS.push(mark('stI','',cur.pts[0],6));altTags(cur)}}
 /* ---------- 배터리 예상 ----------
@@ -1519,7 +1519,9 @@ function vSkip(a){if(!vReady)return;vImg('no',56,x=>{x.fillStyle='#c62828';x.str
 // 도착지 핀. 길 끝과 도착지가 떨어져 있으면 점선으로 잇는다
 function vGoal(){if(!vReady||!nav)return;vImg('via',76,x=>{x.fillStyle='#7c3aed';x.strokeStyle='#fff';x.lineWidth=6;x.beginPath();x.arc(38,38,30,0,7);x.fill();x.stroke();x.fillStyle='#fff';x.font='800 26px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('경유',38,40,52)});const rt=nav.rt,q=nav.dest,p=[+q.x,+q.y],e=dat(rt,rt.len),m=meters(p,e);vImg('goal',108,x=>{x.shadowColor='rgba(0,0,0,.4)';x.shadowBlur=6;x.shadowOffsetY=2;x.fillStyle='#e5383b';x.strokeStyle='#fff';x.lineWidth=5;x.beginPath();x.moveTo(54,102);x.bezierCurveTo(46,80,20,66,20,40);x.arc(54,40,34,Math.PI,0);x.bezierCurveTo(88,66,62,80,54,102);x.closePath();x.fill();x.shadowColor='transparent';x.stroke();x.fillStyle='#fff';x.beginPath();x.arc(54,40,13,0,7);x.fill()});const ok=m<250;V.getSource('goal').setData(fcP([...(ok&&m>12?[feL([e,p],{})]:[]),feP(ok?p:e,{i:'goal'}),...(nav.via?[feP([nav.via.x,nav.via.y],{i:'via'})]:[])]))}
 // 회전·출구 지점에 흰 화살표를 길 모양대로 그린다
-function vTurn(g){if(!vReady)return;tnC=null;if(!g||!nav||g.type===101||g.type===1000){V.getSource('turn').setData(fcP([]));V.getSource('turnH').setData(fcP([]));return}const rt=nav.rt,L=isExit(g.type)?110:45,a=Math.max(0,(isRot(g.type)&&g.rb&&!g.rb.none?Math.min(g.al,g.rb.s0+15):g.al)-L),nx=rt.guides.find(q=>q.al>g.al+3&&!minor(q)),b=Math.min(rt.len,g.al+L,!isExit(g.type)&&nx&&nx.type!==101?Math.max(g.al+16,nx.al-9):1e9),c=dline(rt,a,b);tnC={rt,a,b};doneAt=-9;
+const erW=e=>e.message+' '+((e.stack||'').match(/(?:at |^)[\w.$]+(?= \(|@)/gm)||[]).slice(0,5).map(s=>s.replace('at ','')).join('<');
+function vTurn(g){try{vTurn_(g)}catch(e){logErr('회전 표시 '+erW(e))}}
+function vTurn_(g){if(!vReady)return;tnC=null;if(!g||!nav||g.type===101||g.type===1000){V.getSource('turn').setData(fcP([]));V.getSource('turnH').setData(fcP([]));return}const rt=nav.rt,L=isExit(g.type)?110:45,a=Math.max(0,(isRot(g.type)&&g.rb&&!g.rb.none?Math.min(g.al,g.rb.s0+15):g.al)-L),nx=rt.guides.find(q=>q.al>g.al+3&&!minor(q)),b=Math.min(rt.len,g.al+L,!isExit(g.type)&&nx&&nx.type!==101?Math.max(g.al+16,nx.al-9):1e9),c=dline(rt,a,b);tnC={rt,a,b};doneAt=-9;
  const hc=g.gl?GC[g.gl][1]:dcol(),hid='head'+hc;const hd=(c,w)=>x=>{x.fillStyle=x.strokeStyle=c;x.lineWidth=w;x.lineJoin='round';x.beginPath();x.moveTo(44,14);x.lineTo(74,62);x.lineTo(14,62);x.closePath();x.fill();x.stroke()};vImg('headC',88,hd('#0a2a5c',22));vImg(hid,88,hd(hc,7));
  V.setPaintProperty('turn','line-color',g.gl?GC[g.gl][1]:dcol());V.getSource('turn').setData(fcP([feL(c,{})]));V.getSource('turnH').setData(fcP([feP(c[c.length-1],{i:hid,r:bearing(c[Math.max(0,c.length-4)],c[c.length-1])})]))}
 const isExit=t=>(t>=5&&t<=12)||(t>=42&&t<=49)||t===82||t===83;
@@ -2465,7 +2467,7 @@ const hIn={loc(d){geoErr='';onPos({coords:{latitude:d.la,longitude:d.lo,accuracy
   // 그사이 웹 화면이 꺼졌다 새로 열렸으면 안내 화면부터 말없이 다시 세운다
   if(!was){const q=hUnpack(d.s);if(!q.nav)return;fix=q.fix;realFix=q.realFix;pv={dest:q.nav.dest,via:q.nav.via||null,routes:[q.nav.rt],sel:0,real:true};$('rcv').hidden=true;hMute=1;try{start(false)}finally{hMute=0}}
   if(!hLd(d.s))return;follow=true;cam.h=fix&&fix.h!=null?fix.h:cam.h;nav.show=nav.al;tbK=thenK=topK=jxKey='';hTalk();drawRoute();if(fix)guide(fix);keepAwake();if(!nav.rt.fac)loadFac(nav.rt)}};
-if(HOST){window.KiroIn=(k,d)=>{try{return hIn[k]?hIn[k](d||{}):null}catch(e){logErr('앱 연결 '+k+' '+e.message);return null}};
+if(HOST){window.KiroIn=(k,d)=>{try{return hIn[k]?hIn[k](d||{}):null}catch(e){logErr('앱 연결 '+k+' '+erW(e));return null}};
  if(!HL)setInterval(()=>{if(!nav)return;const s=($('dist').textContent+' '+$('what').textContent).trim();if(s!==hLs)hp('note',{s:hLs=s})},1000);
  if(HL){// 화면 없이 돌 때는 그리기와 연동을 하지 않는다
   syPoll=batPull=checkVer=async()=>{};upTry=drawRoute=drawDiag=gpsPill=place=topBar=tbar=syShow=rcPos=recenter=()=>{};drawJx=drawRot=drawDest=drawUnder=()=>false;drawRoads=drawExit=drawUO=drawLn=vTurn=()=>{};altCheck=(n,r)=>{let far=0;for(let s=80;s<r.len;s+=80)if(nearest(n.rt,at(r,s).p,Math.max(0,n.al-200)).d>90&&++far>4)break;if(far<=4)return false;n.upd=Date.now();return true};
