@@ -733,7 +733,7 @@ body #top.hz #tpL{display:grid!important;grid-template-columns:auto auto!importa
 
 <script>
 'use strict';
-const VER=157;
+const VER=158;
 const $=id=>document.getElementById(id);
 let fix=null,nav=null,pv=null;
 /* ---------- 앱 연결 ----------
@@ -945,8 +945,8 @@ function knGot(d){const n=nav;if(!n||d.id!==KN.id)return;if(d.err){KN.err=d.err;
  if(b.F.f<.95&&!KN.via&&b.rt===n.rt){KN.via=1;const W=[];let a=-1;for(let k=Math.ceil(n.al/40);k<=b.F.A.length;k++){const o=k<b.F.A.length&&b.F.A[k]<0;if(o&&a<0)a=k;if(!o&&a>=0){if(k-a>=6)W.push([a,k]);a=-1}}W.sort((p,q)=>q[1]-q[0]-p[1]+p[0]);const V=W.slice(0,n.via?2:3).map(w=>{const al=(w[0]+w[1])*20;return{al,p:at(n.rt,al).p}});if(V.length){knAsk(V);return}}
  knUse()}
 function knUse(){const n=nav,b=KN.best;if(!n||!b)return;const F=b.rt===n.rt?b.F:knFit(n.rt,b.r);KN.raw=b.r;KN.best=null;if(F.f<.15){const d=q=>meters(q,at(n.rt,nearest(n.rt,q).along).p),P=b.r.pl;KN.err=`카카오 길이 달라 쓰지 않음 (겹침 ${Math.round(F.f*100)}% · 점 ${P.length}개 · 떨어진 거리 ${[0,P.length>>1,P.length-1].map(i=>fmtD(d(P[i]))).join('/')}${b.r.ks?' · '+b.r.ks:''})`;logErr('카카오 길 '+KN.err);return}knPut(n.rt,b.r,F);if(!n.sim)hp('kn',{a:'go',id:b.id});else if(knSimOk()&&store.get('knI','on')!=='off'){KN.S={rt:n.rt,F:n.rt===b.rt?b.F:F,t:Date.now()+1500,done:new Set(),L:[],j:null,idle:0,c:[[0,0],[0,0]]};hp('kn',{a:'go',id:b.id,sim:1})}if(!HL){drawRoute();if(fix)guide(fix)}}
-// 답이 없으면 다시 묻는다(25초 뒤부터 네 번까지)
-if(HOST)setInterval(()=>{const n=nav;if(!n||!kOn()||n.rt.kn||KN.st&&KN.st.bad||n.arr)return;if(Date.now()-KN.t>25000*Math.max(1,KN.n)&&KN.n<5){const k=KN.n;KN.best=null;KN.via=0;knAsk([]);KN.n=k+1}},5000);
+// 답이 없으면 다시 묻는다(12초 뒤부터, 오류면 5초 뒤부터 점점 천천히 여섯 번까지)
+if(HOST)setInterval(()=>{const n=nav;if(!n||!kOn()||n.rt.kn||KN.st&&KN.st.bad||n.arr)return;if(Date.now()-KN.t>(KN.err?5000:12000)*Math.max(1,KN.n)&&KN.n<7){const k=KN.n;KN.best=null;KN.via=0;knAsk([]);KN.n=k+1}},5000);
 // 카카오가 준 실제 교차로 그림. 지금 안내하는 갈림길의 그림일 때만 상세 칸에 보여 준다
 function knImg(g,d,was){const el=$('jxW'),off=()=>{if(el.classList.contains('ki')){el.classList.remove('ki');jxKey='';place()}return was};const n=nav;let q=KN.img;if(n&&n.sim){q=KN.S?KN.S.L.filter(o=>o.ok&&Math.abs(o.al-g.al)<160).sort((a,b)=>Math.abs(a.al-g.al)-Math.abs(b.al-g.al))[0]:null;if(q&&KN.S.cur!==q){KN.S.cur=q;$('kiI').onload=null;$('kiI').src=q.src;el_kr($('kiI'),q.I)}}if(!q||!n||g.type===101||store.get('jxS','on')==='off'||store.get('knI','on')==='off'||!kOn())return off();
  if(q.rt!==n.rt){q.rt=n.rt;const e=nearest(n.rt,q.p,n.al-30,n.al+4000);q.al=e.d<60?e.along:-1}if(q.al<0||n.al>q.al+15||Math.abs(q.al-g.al)>160||d>1500||!q.ok)return off();
@@ -991,7 +991,8 @@ function hazards_(f){const n=nav,el=$('haz'),cs=store.get('camS','on'),bs=store.
  if(cs==='on'&&cam){const step=fast_?(cd>reach?0:reach>=1500&&cd<=500?500:800):cd>reach?0:cd>200?500:200;const nx=n.rt.guides.find(g=>g.al>n.al+5&&!minor(g)&&!g.ls),busy=nx&&nx.al-n.al<Math.max(120,f.v*10)&&!(cam.al<nx.al-15&&cd<Math.max(90,f.v*7)&&nx.al-n.al>f.v*7.5);if(step&&!cam.said[step]&&cd>40&&!busy&&quiet()){cam.said[step]=1;const rp=step===200&&cam.sd&&cam.sd-cd<190&&(!cam.lim||kmh<=cam.lim+2);if(!rp)cam.sd=cd;const cs_=hazName(cam)+cam.lim,ag=n.cs===cs_&&n.csC!==cam&&n.al>=n.csA&&n.al-n.csA<700;if(!rp){n.cs=cs_;n.csA=n.al;n.csC=cam}if(!rp)say(cam.sc?`${spoken(cd)} 앞에서 구간단속이 ${cam.sc==='s'?'시작돼요.':'끝나요.'}${cam.sc==='s'&&cam.lim?` 제한속도는 ${cam.lim}이에요.`:''}`:ag&&step!==800?`${spoken(cd)} ${(n.csN=(n.csN||0)+1)%2?'앞에 단속 카메라가 또 있어요':'앞에도 단속 카메라가 있어요'}.`:nx&&nx.al-n.al<f.v*14?`${spoken(cd)} 앞 단속이에요.${cam.lim?` 제한속도 ${cam.lim}.`:''}`:`${spoken(cd)} 앞에 ${cam.bx?'과속 단속':hazName(cam)} 카메라가 있어요.${cam.lim?` 제한속도는 ${cam.lim}이에요.`:''}`,2)}}
  if(cam&&cd<=reach)cam.armed=1;
  if(cs!=='off')for(const c of L)if(c.armed&&!c.passed&&c.k!==9&&n.al>=c.al){c.passed=1;if(n.al-c.al<80){if(cs==='on'&&store.get('passS','on')==='on')playFx('pass');if(store.get('passF','on')==='on')passFlash()}}
- if(bs==='on'&&bp&&!bp.said[1]&&bd<=150&&bd>20&&kmh>12&&quiet()){bp.said[1]=1;if(n.bpS!=null&&bp.al-n.bpS<100&&bp.al>=n.bpS)return;const ag=n.bpS!=null&&bp.al>=n.bpS&&bp.al-n.bpS<900;n.bpS=bp.al;if(ag){say('방지턱이 또 있어요.',1);return}say(bp.n>1?'곧 방지턱이 연달아 있어요.':'곧 방지턱이에요.',1)}}
+ const bN=bp&&n.bpS!=null&&bp.al>=n.bpS&&bp.al-n.bpS<900?n.bpN||0:0;if(bs==='on'&&bp&&!bp.said[1]&&bN>1&&kmh>12&&bd>10){if(bd<=90&&Date.now()>sayEnd+200&&!spk()){bp.said[1]=1;if(bp.al-n.bpS>=60)playFx('bump');n.bpS=bp.al}return}
+ if(bs==='on'&&bp&&!bp.said[1]&&bd<=150&&bd>20&&kmh>12&&quiet()){bp.said[1]=1;if(n.bpS!=null&&bp.al-n.bpS<100&&bp.al>=n.bpS)return;const ag=n.bpS!=null&&bp.al>=n.bpS&&bp.al-n.bpS<900;n.bpS=bp.al;n.bpN=ag?(n.bpN||0)+1:1;if(ag){say('방지턱이 또 있어요.',1);return}say(bp.n>1?'곧 방지턱이 연달아 있어요.':'곧 방지턱이에요.',1)}}
 
 /* ---------- 지도 (카카오맵) ---------- */
 let K=null,mapReady=false,D=0,sdkKey='',northUp=store.get('orient','head')==='north',zAdj=0,lvT=0,line=null;
@@ -1697,7 +1698,7 @@ function tune(ns,vol=1){const r=16000,tot=Math.round(ns.reduce((s,n)=>s+n[1]+n[2
  let o=0;for(const[f,l,g,soft]of ns){const L=l*r;for(let i=0;i<L;i++){const t=i/r,e=Math.min(1,t/.008,(l-t)/.03)*(soft?Math.exp(-t*4.5):1);v.setInt16(44+(o+i)*2,sfV((Math.sin(2*Math.PI*f*t)*.8+Math.sin(4*Math.PI*f*t)*.2)*e*.82*vol)*32767,true)}o+=Math.round((l+g)*r)}
  let q='';for(let i=0;i<b.length;i+=8192)q+=String.fromCharCode.apply(null,b.subarray(i,i+8192));return'data:audio/wav;base64,'+btoa(q)}
 const sfV=v=>{const a=Math.abs(v);return a<=.7?v:Math.sign(v)*(.7+.28*Math.tanh((a-.7)/.28))},volV=()=>store.get('vV',100)/100,volF=()=>store.get('vF',100)/100;
-const FXN={warn:[[1250,.13,.05],[1250,.13,.05],[1250,.13,.02]],pass:[[1047,.18,.02,1],[1568,.55,0,1]]},FX={},fx={},fxMk=()=>{for(const k in FXN){FX[k]=tune(FXN[k],volF());if(fx[k])fx[k].fxK='';delete fxB[k]}};
+const FXN={warn:[[1250,.13,.05],[1250,.13,.05],[1250,.13,.02]],pass:[[1047,.18,.02,1],[1568,.55,0,1]],bump:[[587,.12,.03,1],[440,.24,0,1]]},FX={},fx={},fxMk=()=>{for(const k in FXN){FX[k]=tune(FXN[k],volF());if(fx[k])fx[k].fxK='';delete fxB[k]}};
 function playFx(k){if(store.get('voice','on')==='off')return;session(1);if(waOn(1)){acUp();if(waFx(k))return}const p=fx[k]||(fx[k]=mkA());try{p.muted=false;if(p.fxK!==k){p.fxK=k;p.src=FX[k]}else p.currentTime=0;const r=p.play();if(r)r.catch(()=>{})}catch(e){}}
 setTimeout(()=>fxMk());let warnOn=false;setInterval(()=>{if(warnOn&&nav&&store.get('warnS','on')==='on')playFx('warn')},900);
 const wavs={};const wavOf=n=>{const k=n?n+'|'+volF():n;return wavs[k]||(wavs[k]=wav(n))};
@@ -2000,7 +2001,7 @@ function drawLn(){const n=nav,el=$('dirC'),N=n.off>1||n.arr?0:Math.min(8,lnNow(n
  if(k!==dirKey){dirKey=k;const w=N>5?30:36;let s='';for(let i=0;i<N;i++){const o=i*w,x=o+w/2;if(i)s+=`<path d="M${o} 6V60" stroke="#aeb6bc" stroke-width="2.5" stroke-dasharray="8 7"/>`;s+=i===b0?busSv(x,33,.72):`<path d="M${x} 52V17M${x-8} 25 ${x} 15 ${x+8} 25" stroke="#cdd4d9" stroke-width="5.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`}$('dirS').setAttribute('viewBox',`0 0 ${N*w} 66`);$('dirS').style.width=N*w+'px';$('dirS').innerHTML=s}
  el.classList.remove('ro','uo','tg','fr','on');el.classList.add('ct','lo');$('dirD').textContent='';$('dirL').textContent='';$('dirL').hidden=true;$('dirS').setAttribute('aria-label',`차로 ${N}개`);el.style.left=anchor().x+'px';el.hidden=false}
 function drawDir(g,d){const el=$('dirC');if(!g||!nav||store.get('dirS','on')==='off'){el.hidden=true;return}
- if(d>1200&&!hotNow(g,d)||g.type===101||g.type===1000||(countable(g.type)&&Math.abs(turnAngle(g.type))<30)||isRot(g.type)&&!(d<600&&rotLn(g))){drawLn();return}
+ if(d>1200&&!hotNow(g,d)||g.type===101||g.type===1000||(countable(g.type)&&Math.abs(turnAngle(g.type))<30)||isRot(g.type)&&!(d<600)){drawLn();return}
 el.classList.remove('fr','ct','lo');if(g.type===300||g.type===84||g.type===85){const f=(nav.rt.fac||[]).find(q=>q.g===g),c=f&&facC(f)||null,hi=opt().hi,ce=f&&f.ln?tgCells(f.ln,hi):null,k='T'+g.al+(c?c[0]+c[1]:'')+(ce?ce.join():'')+hi;$('dirC').classList.toggle('tg',!!ce);if(k!==dirKey&&ce){dirKey=k;const[w,s]=tgSvg(ce);$('dirS').setAttribute('viewBox',`0 0 ${w} 44`);$('dirS').style.width='';$('dirS').innerHTML=s;$('dirC').style.setProperty('--ar',w/44);$('dirC').classList.remove('ro','uo');const G=c&&(c[0]==='하이패스')===!!hi?' · '+GC[c[1]][0].replace(/색$/,'')+' 유도선':'';$('dirL').textContent=hi?'하이패스'+G:'일반 차로'+(G||' (하이패스 꺼짐)')}if(k!==dirKey){dirKey=k;const C=c&&GC[c[1]][1];$('dirS').setAttribute('viewBox','0 0 112 66');$('dirS').style.width='112px';$('dirS').innerHTML=`<path d="M34 3H78L108 63H4Z" fill="#59626a"/><path d="M34 3 4 63M78 3l30 60" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>`+(c?`<path d="M50 3H62L71 63H41Z" fill="${C}"/><path d="M46 51l10-9 10 9M48.500 33l7.500-7 7.500 7M50.500 17l5.500-5 5.500 5" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`:`<path d="M56 8v10M56 28v12M56 49v11" stroke="#fff" stroke-width="3.500"/>`);$('dirC').classList.remove('ro','uo');$('dirL').textContent=c?`${c[0]} ${GC[c[1]][0].replace(/색$/,'')} 유도선`:'톨게이트'}$('dirD').textContent=d<8?'지금':fmtD(d);$('dirL').hidden=false;el.classList.add('on');el.style.left=anchor().x+'px';el.hidden=false;return}
  $('dirC').classList.remove('tg');const t=g.type;let all,me;const hot=hotNow(g,d),OFF='#8d969d',MC=hot?dcol():OFF;
  if(countable(t)){if(!g.dr&&Date.now()-(g.drT||0)>500){g.drT=Date.now();g.dr=dirsAt(nav.rt,g)}const a=turnAngle(t);me=Math.abs(a)<30?'s':a<0?'l':'r';all=g.dr?g.dr.all:[me]}
@@ -2411,7 +2412,7 @@ if(od)$('what').textContent=(od.n>1?od.n+'번째 길로 ':'이번 길로 ')+brie
   if(g.gl&&hit<=1000&&!last)t+=` 바닥의 ${GC[g.gl][0]} 유도선을 따라가세요.`;
   if(/톨게이트가 있어요/.test(t))t=last?'곧 톨게이트예요.':`${spoken(d)} 앞에 톨게이트가 있어요.`;
   if(g.type===300||g.type===84||g.type===85){const q=(rt.fac||[]).find(q=>q.g===g),L=q&&q.ln&&!last&&tgCells(q.ln,opt().hi),N=L&&L.filter(Boolean);if(N){const R=[];for(const x of N){const r=R[R.length-1];r&&r[1]===x-1?r[1]=x:R.push([x,x])}if(R.some(r=>r[1]<17))for(let i=R.length;i--;)if(R[i][1]>16)R.splice(i,1);if(R.length<=4)t+=` ${opt().hi?'하이패스는':'일반 차로는'} ${R.map(([a,b])=>b-a>1?`${a}차로부터 ${b}차로`:b>a?`${a}, ${b}차로`:`${a}차로`).join(', ')}예요.`}const c=q&&store.get('facS','on')==='on'&&!last&&facC(q);if(c)t+=` ${c[0].replace('·',' 또는 ')}${c[0]==='하이패스'?'는':'은'} 바닥의 ${GC[c[1]][0]} 유도선을 따라가세요.`}
-  if(last&&f.est&&dr&&dr.to==null&&!g.gs&&g.type<100&&Date.now()-realFix.t>6000){g.gs=1;t=`위치 신호가 끊겼어요. ${spoken(d)} 앞에서 ${act(g)}.`}
+  if(last&&f.est&&dr&&dr.to==null&&!g.gs&&g.type<100&&d>f.v*7+10&&Date.now()-realFix.t>6000){g.gs=1;t=`위치 신호가 끊겼어요. ${spoken(d)} 앞에서 ${act(g)}.`}
   if(last&&n.lnG!==g&&n.lnT===t&&n.al-n.lnA<160)t=t.replace(/^이제 /,'한 번 더 ');if(last){n.lnG=g;n.lnT=t.replace(/^한 번 더 /,'이제 ');n.lnA=n.al}n.spG=g;g.sd=d;g.lt=Date.now();if(last||(near_&&d<f.v*5.5))g.ls=1;const pre=n.pre||'';n.pre='';const th=then&&!(od&&od.n>1&&!last)&&(last||(h.type!==101&&hit<=400&&!g.th));if(th)g.th=1;say(pre+t+(th?then:''),hit<=200?2:1)}
  if(n.pre&&Date.now()>sayEnd+400){say(n.pre+'이어서 목적지로 안내할게요.',2);n.pre=''}
  mapFit(n);drawDir(g,d);navLine();hazards(f);place();infoCard();if(!$('info').hidden&&$('info').getBoundingClientRect().bottom>$('bar').getBoundingClientRect().top-2){place();infoCard()}tbar()}
