@@ -91,6 +91,13 @@ final class Main: UIViewController, WKScriptMessageHandler, WKNavigationDelegate
     private func test() {
         guard !tested, let p = ProcessInfo.processInfo.environment["KIRO_TEST"], let js = try? String(contentsOfFile: p, encoding: .utf8) else { return }; tested = true
         w.evaluateJavaScript(js) { r, e in print("시험 시작", r ?? "", e ?? "") }
+        // 가상 아이폰은 첫 위치만 보내고 멈출 때가 있어, 길을 따라 1초마다 직접 넣는다
+        let way = (try? String(contentsOfFile: "/tmp/way", encoding: .utf8))?.split(separator: " ").map { $0.split(separator: ",").compactMap { Double($0) } } ?? []; var i = 0
+        Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { _ in
+            guard i + 1 < way.count else { return }; let a = way[i], b = way[i + 1]; i += 1
+            let dy = (b[0] - a[0]) * 111_000, dx = (b[1] - a[1]) * 91_000, h = (atan2(dx, dy) * 180 / .pi + 360).truncatingRemainder(dividingBy: 360)
+            self.locationManager(self.lm, didUpdateLocations: [CLLocation(coordinate: CLLocationCoordinate2D(latitude: a[0], longitude: a[1]), altitude: 20, horizontalAccuracy: 6, verticalAccuracy: 6, course: h, speed: hypot(dx, dy), timestamp: Date())])
+        }
         Timer.scheduledTimer(withTimeInterval: 3, repeats: true) { _ in
             let q = "(typeof nav!=='undefined'&&nav?Math.round(nav.al)+'m ':'안내 없음 ')+sndLog+' 오류'+errN+' '+errLog"
             self.engine.eval(q) { a in print("상태 뒤=\(self.back) 엔진=\(self.engineOn) v\(self.engine.version) 엔진쪽[\(a)] 소리 \(self.sound.count) 위치 \(self.nloc) 권한 \(self.lm.authorizationStatus.rawValue) geo \(self.geo) \(self.lerr)"); fflush(stdout) }
