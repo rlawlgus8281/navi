@@ -730,7 +730,7 @@ body #top.hz #tpL{display:grid!important;grid-template-columns:auto auto!importa
 
 <script>
 'use strict';
-const VER=151;
+const VER=152;
 const $=id=>document.getElementById(id);
 let fix=null,nav=null,pv=null;
 /* ---------- 앱 연결 ----------
@@ -941,7 +941,7 @@ function knGot(d){const n=nav;if(!n||d.id!==KN.id)return;if(d.err){KN.err=d.err;
  // 카카오가 다른 길을 골랐으면 내 길의 어긋난 곳을 지나가도록 한 번만 다시 묻는다
  if(b.F.f<.95&&!KN.via&&b.rt===n.rt){KN.via=1;const W=[];let a=-1;for(let k=Math.ceil(n.al/40);k<=b.F.A.length;k++){const o=k<b.F.A.length&&b.F.A[k]<0;if(o&&a<0)a=k;if(!o&&a>=0){if(k-a>=6)W.push([a,k]);a=-1}}W.sort((p,q)=>q[1]-q[0]-p[1]+p[0]);const V=W.slice(0,n.via?2:3).map(w=>{const al=(w[0]+w[1])*20;return{al,p:at(n.rt,al).p}});if(V.length){knAsk(V);return}}
  knUse()}
-function knUse(){const n=nav,b=KN.best;if(!n||!b)return;const F=b.rt===n.rt?b.F:knFit(n.rt,b.r);KN.raw=b.r;KN.best=null;if(F.f<.15){const d=q=>meters(q,at(n.rt,nearest(n.rt,q).along).p),P=b.r.pl;KN.err=`카카오 길이 달라 쓰지 않음 (겹침 ${Math.round(F.f*100)}% · 점 ${P.length}개 · 떨어진 거리 ${[0,P.length>>1,P.length-1].map(i=>fmtD(d(P[i]))).join('/')}${b.r.ks?' · '+b.r.ks:''})`;logErr('카카오 길 '+KN.err);return}knPut(n.rt,b.r,F);if(!n.sim)hp('kn',{a:'go',id:b.id});else if(knSimOk()&&store.get('knI','on')!=='off'){KN.S={rt:n.rt,F:n.rt===b.rt?b.F:F,t:Date.now()+1500,done:new Set(),L:[],j:null,idle:0};hp('kn',{a:'go',id:b.id,sim:1})}if(!HL){drawRoute();if(fix)guide(fix)}}
+function knUse(){const n=nav,b=KN.best;if(!n||!b)return;const F=b.rt===n.rt?b.F:knFit(n.rt,b.r);KN.raw=b.r;KN.best=null;if(F.f<.15){const d=q=>meters(q,at(n.rt,nearest(n.rt,q).along).p),P=b.r.pl;KN.err=`카카오 길이 달라 쓰지 않음 (겹침 ${Math.round(F.f*100)}% · 점 ${P.length}개 · 떨어진 거리 ${[0,P.length>>1,P.length-1].map(i=>fmtD(d(P[i]))).join('/')}${b.r.ks?' · '+b.r.ks:''})`;logErr('카카오 길 '+KN.err);return}knPut(n.rt,b.r,F);if(!n.sim)hp('kn',{a:'go',id:b.id});else if(knSimOk()&&store.get('knI','on')!=='off'){KN.S={rt:n.rt,F:n.rt===b.rt?b.F:F,t:Date.now()+1500,done:new Set(),L:[],j:null,idle:0,c:[[0,0],[0,0]]};hp('kn',{a:'go',id:b.id,sim:1})}if(!HL){drawRoute();if(fix)guide(fix)}}
 // 답이 없으면 다시 묻는다(25초 뒤부터 네 번까지)
 if(HOST)setInterval(()=>{const n=nav;if(!n||!kOn()||n.rt.kn||KN.st&&KN.st.bad||n.arr)return;if(Date.now()-KN.t>25000*Math.max(1,KN.n)&&KN.n<5){const k=KN.n;KN.best=null;KN.via=0;knAsk([]);KN.n=k+1}},5000);
 // 카카오가 준 실제 교차로 그림. 지금 안내하는 갈림길의 그림일 때만 상세 칸에 보여 준다
@@ -951,15 +951,15 @@ function knImg(g,d,was){const el=$('jxW'),off=()=>{if(el.classList.contains('ki'
 // 모의주행: 카카오 모의 안내를 다음 갈림길 250m 앞으로 건너뛰게 해 그림을 미리 받아 둔다. 안내가 끝나면 버린다
 const knSimOk=()=>!!HOST&&!HL&&parseFloat(HOST.v)>=1.4;
 function knSim(){const n=nav,S=KN.S;if(!S)return;if(!n||!n.sim||n.rt!==S.rt){KN.S=null;return}const now=Date.now();if(now<S.t||n.arr)return;
- if(S.j){if(now-S.j.t<3500&&!S.L.some(q=>Math.abs(q.al-S.j.al)<160))return;S.done.add(S.j.al);S.j=null}
+ if(S.j){const j=S.j,ok=S.L.some(q=>Math.abs(q.al-j.al)<160);if(now-j.t<3500&&!ok)return;if(!ok&&!j.n){j.n=1;j.t=now;hp('kn',{a:'jump',r:+Math.max(0,Math.min(.999,(j.k-120)/S.F.len)).toFixed(6)});return}S.done.add(j.al);S.c[j.rt?1:0][ok?0:1]++;S.j=null}
  const g=S.rt.guides.find(q=>q.al>n.al+20&&q.al<n.al+4000&&q.type!==101&&!minor(q)&&!S.done.has(q.al));
  if(!g){if(!S.idle){S.idle=1;hp('kn',{a:'idle'})}return}const k=S.F.A[Math.round(g.al/40)];if(!(k>=0)||S.L.some(q=>Math.abs(q.al-g.al)<160)){S.done.add(g.al);return}
- S.idle=0;S.j={al:g.al,t:now};hp('kn',{a:'jump',r:+Math.max(0,Math.min(.999,(k-250)/S.F.len)).toFixed(6)})}
+ S.idle=0;S.j={al:g.al,t:now,k,rt:isRot(g.type),n:0};hp('kn',{a:'jump',r:+Math.max(0,Math.min(.999,(k-250)/S.F.len)).toFixed(6)})}
 if(HOST)setInterval(knSim,300);
 function knPic(d){const S=KN.S;if(nav&&nav.sim){if(!S||!d.src||nav.rt!==S.rt)return;const e=nearest(S.rt,[d.x,d.y],Math.max(0,nav.al-100),nav.al+6000);if(e.d>60||S.L.some(q=>Math.abs(q.al-e.along)<15))return;const I=new Image(),q={al:e.along,rt:S.rt,src:d.src,ok:0};I.onload=()=>{q.ok=1;q.I=I};I.src=d.src;S.L=S.L.filter(o=>o.al>nav.al-200).concat(q);return}
  if(!d.src){KN.img=null;return}const I=$('kiI'),q=KN.img={p:[d.x,d.y],ok:0};I.onload=()=>{if(KN.img!==q)return;q.ok=1;el_kr(I);if(nav&&fix)guide(fix)};I.onerror=()=>{if(KN.img===q)KN.img=null};I.src=d.src}
 const el_kr=I=>I.style.setProperty('--kr',Math.max(232/202,Math.min(1.9,(I.naturalWidth||232)/(I.naturalHeight||202))).toFixed(3));
-const knTxt=()=>{const s=KN.st;if(!HOST)return'';if(!knApp())return'앱 1.2부터 쓸 수 있습니다. 새 앱을 덮어 설치해 주세요';if(!store.get('knk',''))return'키를 넣으면 켜집니다';if(store.get('knS','on')==='off')return'꺼져 있습니다';if(s&&s.bad)return'연결 안 됨: '+(s.msg||s.code||'이유 모름')+(s.code?' ('+s.code+')':'');const r=nav&&nav.rt;if(r&&r.kn)return`사용 중 · 이번 길의 단속 ${r.kn.length}곳 · 길 일치 ${Math.round(r.knf*100)}%`;if(KN.err)return'이번 길은 공공데이터 사용: '+KN.err;return s&&s.ok?'연결됨':s&&s.msg||'연결 확인 중'};
+const knTxt=()=>{const s=KN.st;if(!HOST)return'';if(!knApp())return'앱 1.2부터 쓸 수 있습니다. 새 앱을 덮어 설치해 주세요';if(!store.get('knk',''))return'키를 넣으면 켜집니다';if(store.get('knS','on')==='off')return'꺼져 있습니다';if(s&&s.bad)return'연결 안 됨: '+(s.msg||s.code||'이유 모름')+(s.code?' ('+s.code+')':'');const r=nav&&nav.rt;if(r&&r.kn)return`사용 중 · 이번 길의 단속 ${r.kn.length}곳 · 길 일치 ${Math.round(r.knf*100)}%`+(KN.S?` · 그림: 일반 갈림길 ${KN.S.c[0][0]}곳 있음/${KN.S.c[0][1]}곳 없음, 회전교차로 ${KN.S.c[1][0]}곳 있음/${KN.S.c[1][1]}곳 없음`:nav.sim&&!knSimOk()?' · 모의주행 그림은 앱 1.4부터':'');if(KN.err)return'이번 길은 공공데이터 사용: '+KN.err;return s&&s.ok?'연결됨':s&&s.msg||'연결 확인 중'};
 function knUi(){if(!HOST||HL)return;$('knBox').hidden=false;$('knN').textContent=knTxt();const s=KN.st||{};$('knId').textContent=s.pkg||'확인 중';$('knHr').hidden=!s.hash;$('knH').textContent=s.hash||''}
 const hazName=h=>h.bx?(h.bx===1?'박스형 단속':'이동식 단속'):h.sc?(h.sc==='s'?'구간단속 시작':'구간단속 끝'):h.k===9?(h.n>1?'연속 과속방지턱':'과속방지턱'):(h.f&2?'어린이보호구역 ':h.f&4?'보호구역 ':'')+(h.sig&&h.spd?'신호·과속 단속':h.sig?'신호 단속':'과속 단속');
 let lastSay=0;
