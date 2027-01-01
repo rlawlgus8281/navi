@@ -650,7 +650,7 @@ body #top.hz #tpL{display:grid!important;grid-template-columns:auto auto!importa
 <div class="sr"><div><b>소리 확인</b><small id="sndNote">어느 쪽이 들리는지 눌러 보세요</small></div><span class="mb"><button id="testSound" class="mini" type="button">음성</button><button id="testBeep" class="mini" type="button">알림음</button></span></div></div><details class="inf"><summary>음성 출처</summary><p class="note">Voice generated with Typecast (https://typecast.ai)<br>이 콘텐츠는 인공지능 가상 연기자 서비스, 타입캐스트를 활용하여 제작되었습니다. 사용한 캐릭터: 소영</p></details><h3>단속·과속</h3><div class="sGp"><div class="sr sg "><div><label for="camS">단속카메라</label></div><select data-s="소리까지|화면만|끄기" id="camS"><option value="on">화면과 소리</option><option value="show">화면만</option><option value="off">끄기</option></select></div>
 <div class="sr dr"><label for="camD1">단속 안내 시작 (일반 도로)</label><select id="camD1"><option value="200">200m 전</option><option value="300">300m 전</option><option value="400">400m 전</option><option value="500">500m 전 (기본)</option><option value="700">700m 전</option><option value="1000">1km 전</option></select></div>
 <div class="sr dr"><label for="camD2">단속 안내 시작 (고속도로)</label><select id="camD2"><option value="500">500m 전</option><option value="800">800m 전 (기본)</option><option value="1000">1km 전</option><option value="1500">1.5km 전</option><option value="2000">2km 전</option></select></div><p class="note">카메라가 이 거리 안에 들어오면 음성 안내와 과속 경고를 시작합니다.</p>
-<div class="sr"><div><b>저장한 박스형</b><small id="bxN"></small></div><button id="bxL" class="mini" type="button">목록</button></div><div id="bxList" hidden></div>
+<div class="sr"><div><b>저장한 박스형</b><small id="bxN"></small></div><button id="bxL" class="mini" type="button">목록</button></div><div id="bxList" hidden></div><p class="note" id="bxSrc"></p>
 <div class="sr sg "><div><label for="bumpS">과속방지턱</label></div><select data-s="소리까지|화면만|끄기" id="bumpS"><option value="on">화면과 소리</option><option value="show">화면만</option><option value="off">끄기</option></select></div>
 <div class="sr dr"><label for="overP">과속으로 보는 속도</label><select id="overP"><option value="0">제한속도를 넘으면 바로</option><option value="5">5% 넘으면</option><option value="10">10% 넘으면</option><option value="15">15% 넘으면</option><option value="20">20% 넘으면</option></select></div><p class="note" id="overN"></p>
 <div class="sr"><div><label for="warnS">과속 경고음</label><small>속도를 줄일 때까지 계속</small></div><button id="tWarn" class="mini" type="button">듣기</button><select data-t="1" id="warnS"><option value="on">속도를 줄일 때까지 계속</option><option value="off">끄기</option></select></div>
@@ -726,7 +726,7 @@ body #top.hz #tpL{display:grid!important;grid-template-columns:auto auto!importa
 
 <script>
 'use strict';
-const VER=145;
+const VER=146;
 const $=id=>document.getElementById(id);
 let fix=null,nav=null,pv=null;
 /* ---------- 앱 연결 ----------
@@ -871,10 +871,10 @@ let CMD=null;async function loadCmd(n=0){try{const r=await fetch('camdir.json');
 function cmdOn(){if(!CMD||!haz)return;for(const l of haz.values())for(const o of l)if(o.k!==9){const d=CMD.get(Math.round(o.y*1e5)+','+Math.round(o.x*1e5)+','+o.k);if(d!=null)o.h=d}if(nav){nav.rt.haz=null;hazOf(nav.rt);drawRoute()}}
 /* 박스형(이동식) 단속: 내가 저장한 곳(bxs)과 공개 자료(box.json). 저장한 줄은 [경도*1e5, 위도*1e5, 방향, 제한속도(-1 지움), 바꾼 때, 도로 이름] */
 let BOX=[];const BXS=()=>store.get('bxs',[]),bxKey=b=>b[0]+','+b[1];
-async function loadBox(n=0){try{const r=await fetch('box.json');if(!r.ok)throw 0;BOX=(await r.json()).box||[];bxApply()}catch(e){if(n<2)setTimeout(()=>loadBox(n+1),8000)}}
+async function loadBox(n=0){try{const r=await fetch('box.json');if(!r.ok)throw 0;{const j=await r.json();BOX=j.box||[];$('bxSrc').textContent=`공개된 이동식 단속 ${BOX.length}곳(충북·제주·논산). 출처: ${j.src}. 자료 정리일 ${j.date}. 방향은 구분하지 못합니다.`}bxApply()}catch(e){if(n<2)setTimeout(()=>loadBox(n+1),8000)}}
 const bxMerge=(a,b)=>{const m=new Map();for(const q of[...(a||[]),...(b||[])]){const k=bxKey(q),p=m.get(k);if(!p||q[4]>p[4])m.set(k,q)}return[...m.values()].filter(q=>q[3]>=0||Date.now()-q[4]<120*864e5).sort((p,q)=>q[4]-p[4]).slice(0,150)};
 function bxApply(){if(!haz)return;for(const[k,l]of haz){const q=l.filter(o=>!o.bx);if(q.length<l.length)q.length?haz.set(k,q):haz.delete(k)}const put=o=>{const k=Math.floor(o.y*100)*100000+Math.floor(o.x*100),l=haz.get(k);l?l.push(o):haz.set(k,[o])},M=BXS(),S=new Set(M.map(bxKey));
- for(const b of M)if(b[3]>=0)put({x:b[0]/1e5,y:b[1]/1e5,k:6,lim:b[3],f:0,sec:0,h:b[2],bx:1,mine:b});for(const b of BOX)if(!S.has(b[1]+','+b[0]))put({x:b[1]/1e5,y:b[0]/1e5,k:6,lim:b[2],f:0,sec:0,bx:b[4]===0?2:1,pub:b});
+ for(const b of M)if(b[3]>=0)put({x:b[0]/1e5,y:b[1]/1e5,k:6,lim:b[3],f:0,sec:0,h:b[2],bx:1,mine:b});for(const b of BOX)if(!S.has(b[1]+','+b[0]))put({x:b[1]/1e5,y:b[0]/1e5,k:6,lim:b[2],f:0,sec:0,bx:b[4]===1?1:2,pub:b});
  if(nav){const oh=nav.rt.haz||[];nav.rt.haz=null;for(const h of hazOf(nav.rt)){const p=oh.find(q=>q.k===h.k&&q.p[0]===h.p[0]&&q.p[1]===h.p[1]);if(p){h.said=p.said;h.armed=p.armed;h.passed=p.passed}}drawRoute()}}
 // 내가 가는 방향을 찍는 카메라인지
 const camFit=(o,h)=>{if(o.h==null)return true;const d=Math.abs(angDiff(h,o.h%1000));return o.h<1000?d<=60:Math.min(d,180-d)<=40};
@@ -924,7 +924,7 @@ function hazards_(f){const n=nav,el=$('haz'),cs=store.get('camS','on'),bs=store.
  const quiet=()=>Date.now()>sayEnd+600&&Date.now()-lastSay>3500&&!spk();
  const cam=cs!=='off'?L.find(h=>h.k!==9&&h.al>n.al):null,bp=bs!=='off'?L.find(h=>h.k===9&&h.al>n.al-3):null,fast_=/고속/.test(n.rt.nm[idxAt(n.rt,n.al)+1]||'')||f.v>24,reach=fast_?+store.get('camD2',800):+store.get('camD1',500);
  const cd=cam?Math.max(0,cam.al-n.al):1e9,bd=bp?Math.max(0,bp.al-n.al):1e9;let lim=0,over=false,o=null;
- if(cd<=reach){o={l:cam.lim||'단속',d:fmtD(cd),t:hazName(cam)};lim=cam.lim}
+ if(cd<=reach){const cl=cam.lim||(cam.bx?limNow(n):0);o={l:cl||'단속',d:fmtD(cd),t:hazName(cam)};lim=cl}
  if(bd<=150&&bd<cd)o={b:1,l:'방지턱',d:fmtD(bd),t:hazName(bp)};
  if(sec&&!(cd<=300)&&!(o&&o.b)){let t=`종점까지 ${fmtD(sec.b-n.al)}`;const e=n.secIn&&n.secIn.e;if(e>10){const av=(n.al-n.secIn.al)/e*3.6;t+=` · 평균 ${Math.round(av)}km/h`;over=sec.lim&&av>sec.lim}o={l:sec.lim||'구간',d:'구간단속',t};if(!$('top').hidden){o.t='구간';o.d=e>10?'평균 '+Math.round((n.al-n.secIn.al)/e*3.6):fmtD(sec.b-n.al)}}
  if(sz&&!(o&&o.b)&&(!o||cd>reach||cam.lim>sz))o={l:sz,d:'',t:'어린이보호구역'};
