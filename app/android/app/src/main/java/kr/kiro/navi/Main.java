@@ -32,8 +32,10 @@ public class Main extends Activity {
         public void onStatusChanged(String p, int s, Bundle b) {}
     };
 
+    /** 안내가 없을 때 닫으면 앱을 완전히 끈다. 뒤에 남아 있으면 덮어 설치할 때 오래 걸린다. 설정이 저장될 틈을 6초 준다 */
+    private static final Handler H = new Handler(Looper.getMainLooper()); private static final Runnable OFFK = () -> android.os.Process.killProcess(android.os.Process.myPid());
     @Override protected void onCreate(Bundle s) {
-        super.onCreate(s);
+        super.onCreate(s); H.removeCallbacks(OFFK);
         sound = new Sound(this, new Sound.Cb() {
             public void ended(int id) { in("ended", "{\"id\":" + id + "}"); }
             public void tts(int id, boolean ok) { in("tts", "{\"id\":" + id + ",\"ok\":" + (ok ? 1 : 0) + "}"); }
@@ -139,7 +141,7 @@ public class Main extends Activity {
     }
     @Override public void onBackPressed() {
         if (!ready || failed) { super.onBackPressed(); return; }
-        w.evaluateJavascript("window.KiroIn?KiroIn('back',{}):false", r -> { if (!"true".equals(r)) moveTaskToBack(true); });
+        w.evaluateJavascript("window.KiroIn?KiroIn('back',{}):false", r -> { if ("true".equals(r)) return; if (nav) moveTaskToBack(true); else finishAndRemoveTask(); });
     }
     private void pipParams() {
         if (!getPackageManager().hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE)) return;
@@ -151,5 +153,5 @@ public class Main extends Activity {
         if (nav && Build.VERSION.SDK_INT < 31 && getPackageManager().hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE)) try { enterPictureInPictureMode(new PictureInPictureParams.Builder().setAspectRatio(new Rational(16, 10)).build()); } catch (RuntimeException e) {}
     }
     @Override public void onPictureInPictureModeChanged(boolean on, android.content.res.Configuration c) { super.onPictureInPictureModeChanged(on, c); pipOn = on; in("pip", "{\"on\":" + (on ? 1 : 0) + "}"); }
-    @Override protected void onDestroy() { stopLoc(); kn.halt(); h.removeCallbacks(snap); if (isFinishing()) stopService(new Intent(this, Drive.class)); if (sound != null) sound.close(); if (w != null) { ((ViewGroup) w.getParent()).removeView(w); w.destroy(); } super.onDestroy(); }
+    @Override protected void onDestroy() { stopLoc(); kn.halt(); h.removeCallbacks(snap); if (isFinishing()) stopService(new Intent(this, Drive.class)); if (sound != null) sound.close(); if (w != null) { ((ViewGroup) w.getParent()).removeView(w); w.destroy(); } super.onDestroy(); if (isFinishing()) { H.removeCallbacks(OFFK); H.postDelayed(OFFK, 6000); } }
 }

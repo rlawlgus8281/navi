@@ -105,12 +105,14 @@ final class KN implements KNGuidance_GuideStateDelegate, KNGuidance_LocationGuid
     }
     private static double r5(double v) { return Math.round(v * 1e6) / 1e6; }
     private static double[] wgs(KNLocation l) { DoublePoint p = KNSDK.INSTANCE.convertKATECToWGS84((int) Math.round(l.getPos().getX()), (int) Math.round(l.getPos().getY())); return new double[]{r5(p.getX()), r5(p.getY())}; }
+    // 점마다 경도·위도 말고 다른 숫자도 섞여 온다. 이름과 우리나라 범위로 위도를 가린다
+    private static boolean lat(String k) { k = k.toLowerCase(Locale.US); return k.equals("y") || k.contains("lat"); }
     static JSONObject pack(KNRoute r) throws JSONException {
-        JSONArray pl = new JSONArray(), sf = new JSONArray(), zn = new JSONArray(); int T = r.getTotalDist();
-        for (Map<String, Number> m : r.routePolylineWGS84()) { double x = 0, y = 0; for (Number v : m.values()) { double d = v.doubleValue(); if (d > 100) x = d; else y = d; } if (x > 0 && y > 0) pl.put(new JSONArray().put(r5(x)).put(r5(y))); }
+        JSONArray pl = new JSONArray(), sf = new JSONArray(), zn = new JSONArray(); int T = r.getTotalDist(); String ks = "";
+        for (Map<String, Number> m : r.routePolylineWGS84()) { double x = 0, y = 0; for (Map.Entry<String, Number> q : m.entrySet()) { if (q.getValue() == null) continue; double d = q.getValue().doubleValue(); if (x == 0 && d > 120 && d < 135) x = d; else if (d > 30 && d < 45 && (y == 0 || lat(q.getKey()))) y = d; } if (ks.isEmpty()) ks = String.join(",", m.keySet()); if (x > 0 && y > 0) pl.put(new JSONArray().put(r5(x)).put(r5(y))); }
         List<KNSafety> L = r.safetyList(); if (L != null) for (KNSafety s : L) { if (s.getLocation() == null) continue; double[] p = wgs(s.getLocation()); sf.put(new JSONArray().put(s.getCode().getValue()).put(s instanceof KNSafety_Camera ? ((KNSafety_Camera) s).getSpeedLimit() : 0).put(p[0]).put(p[1]).put(T - r.remainDistFromLocation(s.getLocation()))); }
         List<KNSafetyZone> Z = r.safetyZoneList(); if (Z != null) for (KNSafetyZone z : Z) { String n = z.getSafetyZoneType().name(); zn.put(new JSONArray().put(n.endsWith("SchoolZone") ? 0 : 1).put(T - r.remainDistFromLocation(z.getFromLocation())).put(T - r.remainDistFromLocation(z.getToLocation()))); }
-        return new JSONObject().put("n", T).put("pl", pl).put("saf", sf).put("zn", zn);
+        return new JSONObject().put("n", T).put("ks", ks).put("pl", pl).put("saf", sf).put("zn", zn);
     }
 
     /* ---------- 교차로 그림 ---------- */

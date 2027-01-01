@@ -71,11 +71,14 @@ static NSArray *wgs(KNLocation *l) { DoublePoint p = [[KNSDK sharedInstance] con
     }); }];
 }
 + (NSDictionary *)pack:(KNRoute *)r {
-    NSMutableArray *pl = [NSMutableArray new], *sf = [NSMutableArray new], *zn = [NSMutableArray new]; SInt32 T = r.totalDist;
-    for (id m in r.routePolylineWGS84) { double x = 0, y = 0; for (id q in ([m isKindOfClass:NSDictionary.class] ? [m allValues] : [m isKindOfClass:NSArray.class] ? m : @[])) { double d = [q doubleValue]; if (d > 100) x = d; else y = d; } if (x > 0 && y > 0) [pl addObject:@[r6(x), r6(y)]]; }
+    NSMutableArray *pl = [NSMutableArray new], *sf = [NSMutableArray new], *zn = [NSMutableArray new]; SInt32 T = r.totalDist; NSString *ks = @"";
+    for (id m in r.routePolylineWGS84) { double x = 0, y = 0; BOOL dic = [m isKindOfClass:NSDictionary.class]; if (dic && !ks.length) ks = [[m allKeys] componentsJoinedByString:@","];
+        // 점마다 경도·위도 말고 다른 숫자도 섞여 온다. 이름과 우리나라 범위로 위도를 가린다
+        for (id q in ([m conformsToProtocol:@protocol(NSFastEnumeration)] ? m : @[])) { id v = dic ? m[q] : q; if (![v respondsToSelector:@selector(doubleValue)]) continue; double d = [v doubleValue]; NSString *k = dic ? [[q description] lowercaseString] : @""; if (x == 0 && d > 120 && d < 135) x = d; else if (d > 30 && d < 45 && (y == 0 || [k isEqual:@"y"] || [k containsString:@"lat"])) y = d; }
+        if (x > 0 && y > 0) [pl addObject:@[r6(x), r6(y)]]; }
     for (KNSafety *s in r.safetyList) { if (!s.location) continue; NSArray *p = wgs(s.location); [sf addObject:@[@(s.code), @([s isKindOfClass:KNSafety_Camera.class] ? ((KNSafety_Camera *)s).speedLimit : 0), p[0], p[1], @(T - [r remainDistFromLocation:s.location])]]; }
     for (KNSafetyZone *z in r.safetyZoneList) [zn addObject:@[@(z.safetyZoneType == KNSafetyZoneType_SchoolZone ? 0 : 1), @(T - [r remainDistFromLocation:z.fromLocation]), @(T - [r remainDistFromLocation:z.toLocation])]];
-    return @{@"n": @(T), @"pl": pl, @"saf": sf, @"zn": zn};
+    return @{@"n": @(T), @"ks": ks, @"pl": pl, @"saf": sf, @"zn": zn};
 }
 
 #pragma mark 교차로 그림

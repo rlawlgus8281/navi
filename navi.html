@@ -69,8 +69,8 @@ body.night .btn.stop{color:#2b0500}
 #homeRow{display:flex;gap:8px}
 #openSearch{flex:1;text-align:left;font-size:20px;font-weight:700;min-height:58px;padding:0 16px;border-radius:12px;background:var(--bg)}
 #openSet{width:64px;border-radius:12px;background:var(--bg);font-weight:700;font-size:16px}
-#fav2{display:flex;gap:8px;margin-top:8px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;touch-action:pan-x}#fav2::-webkit-scrollbar{display:none}
-#fav2 button{flex:0 0 auto;max-width:180px;min-height:50px;padding:0 16px;border-radius:12px;font-weight:700;font-size:17px;background:var(--bg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#fav2 .add{position:sticky;right:0;color:var(--accent);background:var(--card);box-shadow:-10px 0 10px -4px var(--card);border:1.5px dashed var(--line)}
+#fav2{display:flex;gap:8px;margin-top:8px;align-items:flex-start}#fav2 .ls{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:8px;max-height:154px;overflow-y:auto;scrollbar-width:none}#fav2 .ls::-webkit-scrollbar{display:none}@media (max-height:560px){#fav2 .ls{flex-wrap:nowrap;overflow-x:auto;touch-action:pan-x}}
+#fav2 button{flex:0 0 auto;max-width:100%;min-height:50px;padding:0 13px;border-radius:12px;font-weight:700;font-size:17px;background:var(--bg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#fav2 .add{color:var(--accent);background:var(--card);border:1.5px dashed var(--line)}
 .fvr{display:flex;align-items:center;gap:8px;padding:12px 0;border-bottom:1px solid var(--line)}.fvr>span{flex:1;min-width:0}.fvr b{display:block;font-size:19px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fvr small{display:block;color:var(--sub);font-size:14px;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fvr button{min-width:52px;min-height:48px;padding:0 10px;border-radius:12px;background:var(--bg);font-weight:700;font-size:16px}.fvr button:disabled{opacity:.3}
 #favs{display:flex;gap:8px;margin-top:8px}
 #favs button{flex:1;min-height:52px;border-radius:12px;font-weight:700;font-size:17px;border:1px solid var(--line)}
@@ -730,7 +730,7 @@ body #top.hz #tpL{display:grid!important;grid-template-columns:auto auto!importa
 
 <script>
 'use strict';
-const VER=148;
+const VER=149;
 const $=id=>document.getElementById(id);
 let fix=null,nav=null,pv=null;
 /* ---------- 앱 연결 ----------
@@ -941,7 +941,7 @@ function knGot(d){const n=nav;if(!n||d.id!==KN.id)return;if(d.err){KN.err=d.err;
  // 카카오가 다른 길을 골랐으면 내 길의 어긋난 곳을 지나가도록 한 번만 다시 묻는다
  if(b.F.f<.95&&!KN.via&&b.rt===n.rt){KN.via=1;const W=[];let a=-1;for(let k=Math.ceil(n.al/40);k<=b.F.A.length;k++){const o=k<b.F.A.length&&b.F.A[k]<0;if(o&&a<0)a=k;if(!o&&a>=0){if(k-a>=6)W.push([a,k]);a=-1}}W.sort((p,q)=>q[1]-q[0]-p[1]+p[0]);const V=W.slice(0,n.via?2:3).map(w=>{const al=(w[0]+w[1])*20;return{al,p:at(n.rt,al).p}});if(V.length){knAsk(V);return}}
  knUse()}
-function knUse(){const n=nav,b=KN.best;if(!n||!b)return;const F=b.rt===n.rt?b.F:knFit(n.rt,b.r);KN.raw=b.r;KN.best=null;if(F.f<.15){KN.err='카카오 길이 달라 쓰지 않음';return}knPut(n.rt,b.r,F);if(!n.sim)hp('kn',{a:'go',id:b.id});if(!HL){drawRoute();if(fix)guide(fix)}}
+function knUse(){const n=nav,b=KN.best;if(!n||!b)return;const F=b.rt===n.rt?b.F:knFit(n.rt,b.r);KN.raw=b.r;KN.best=null;if(F.f<.15){const d=q=>meters(q,at(n.rt,nearest(n.rt,q).along).p),P=b.r.pl;KN.err=`카카오 길이 달라 쓰지 않음 (겹침 ${Math.round(F.f*100)}% · 점 ${P.length}개 · 떨어진 거리 ${[0,P.length>>1,P.length-1].map(i=>fmtD(d(P[i]))).join('/')}${b.r.ks?' · '+b.r.ks:''})`;logErr('카카오 길 '+KN.err);return}knPut(n.rt,b.r,F);if(!n.sim)hp('kn',{a:'go',id:b.id});if(!HL){drawRoute();if(fix)guide(fix)}}
 // 답이 없으면 다시 묻는다(25초 뒤부터 네 번까지)
 if(HOST)setInterval(()=>{const n=nav;if(!n||!kOn()||n.rt.kn||KN.st&&KN.st.bad||n.arr)return;if(Date.now()-KN.t>25000*Math.max(1,KN.n)&&KN.n<5){const k=KN.n;KN.best=null;KN.via=0;knAsk([]);KN.n=k+1}},5000);
 // 카카오가 준 실제 교차로 그림. 지금 안내하는 갈림길의 그림일 때만 상세 칸에 보여 준다
@@ -997,7 +997,9 @@ function loadMap(){const key=store.get('js','');if(!key){mapMsg('지도를 보�
  document.head.append(s)}
 // 안내 중에는 지도를 돌려도 모서리가 비지 않게 화면보다 큰 정사각형으로 만든다
 let aX=0,aD=0;function anchor(){const w=innerWidth,q=innerHeight;if(aX&&nav&&document.body.classList.contains('sh'))return{x:aX,y:q*(northUp?.6:.72)};const s=isWide()?nav&&w>=1000&&q>=680?Math.min(430,w*.37):Math.min(400,w*.42):0;return{x:s+(w-s)/2,y:q*(northUp?.6:!isWide()&&document.body.classList.contains('tb')?.69:.72)-aD}}
-function sizeMap(){const m=$('map');if(nav&&!vec()&&!ovOn){const a=anchor(),r=Math.max(Math.hypot(a.x,a.y),Math.hypot(innerWidth-a.x,a.y),Math.hypot(a.x,innerHeight-a.y),Math.hypot(innerWidth-a.x,innerHeight-a.y));D=Math.ceil(r/(isWide()?.65:.59)+120)*2;m.style.width=m.style.height=D+'px';m.style.transformOrigin='50% 50%'}else{D=0;const k=pv&&!nav?PK:1;m.style.width=innerWidth/k+'px';m.style.height=innerHeight/k+'px';m.style.transformOrigin=k<1?'0 0':'';m.style.transform=k<1?'scale('+k+')':'none';m.style.setProperty('--pk',1/k);m.style.setProperty('--r','0deg')}}
+// 안드로이드는 지도 층을 화면 배율 그대로 크게 그리다 그래픽 메모리가 모자라면 지도가 잠깐 빈다. 안내 중에는 2/3 크기로 그리고 그만큼 키워 보인다(타일 원본 해상도와 같아 흐려지지 않는다)
+let MZ=/Android/.test(navigator.userAgent)&&devicePixelRatio>=2&&window.CSS&&CSS.supports('zoom','.5')?2/3:1;let mZ=1;
+function sizeMap(){const m=$('map');mZ=nav&&!vec()&&!ovOn?MZ:1;if(MZ!==1)m.style.zoom=mZ===1?'':mZ;if(nav&&!vec()&&!ovOn){const a=anchor(),r=Math.max(Math.hypot(a.x,a.y),Math.hypot(innerWidth-a.x,a.y),Math.hypot(a.x,innerHeight-a.y),Math.hypot(innerWidth-a.x,innerHeight-a.y));D=Math.ceil(r/(isWide()?.65:.59)+120)*2;m.style.width=m.style.height=D+'px';m.style.transformOrigin='50% 50%';if(mZ!==1&&(Math.abs(m.clientWidth-D)>2||Math.abs(m.offsetWidth-D)>2)){MZ=mZ=1;m.style.zoom=''}}else{D=0;const k=pv&&!nav?PK:1;m.style.width=innerWidth/k+'px';m.style.height=innerHeight/k+'px';m.style.transformOrigin=k<1?'0 0':'';m.style.transform=k<1?'scale('+k+')':'none';m.style.setProperty('--pk',1/k);m.style.setProperty('--r','0deg')}}
 function layout(){const v=!!nav&&vec();$('vmap').style.visibility=v?'visible':'hidden';$('map').style.visibility=v?'hidden':'visible';if(v)try{V.resize()}catch(e){logErr('지도 크기 '+e.message)}sizeMap();kref=null;$('copy').hidden=!nav||v;if(!mapReady)return;const c=K.getCenter();K.relayout();K.setCenter(c);const lock=!!nav&&!vec()&&!ovOn;K.setDraggable(!lock);K.setZoomable(!lock)}
 addEventListener('resize',()=>{layout();if(pv)fitRoutes()});
 const typing=()=>/^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement||{}).tagName||'')&&document.activeElement.type!=='range';
@@ -1863,7 +1865,7 @@ document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>{$(b.dataset.
 const favName=p=>p.label||p.name||'이름 없는 곳',favGo=p=>choose({name:favName(p),addr:p.addr||p.name||'',x:p.x,y:p.y},'send'),favSet=l=>{store.set('favs',l);favDraw()};
 const RCI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3 2"/></svg>';
 function recDraw(){const b=$('rec'),S=[store.get('fav.home',null),store.get('fav.work',null),...store.get('favs',[])].filter(Boolean),L=store.get('recent',[]).filter(p=>!S.some(q=>same(p,q))).slice(0,2);b.textContent='';for(const p of L){const e=document.createElement('button'),s=document.createElement('span'),n=document.createElement('b'),m=document.createElement('small'),[x,y]=nmCut(p.name);e.type='button';e.innerHTML=RCI;n.textContent=x||'이름 없는 곳';m.textContent=y||(p.addr&&p.addr!==p.name?p.addr:'');s.append(n,m);e.append(s);e.onclick=()=>guarded(()=>{favTarget=null;choose(p)});b.append(e)}}
-function favDraw(){recDraw();const l=store.get('favs',[]),b=$('fav2');b.textContent='';for(const p of l){const e=document.createElement('button');e.type='button';e.textContent=favName(p);e.onclick=()=>guarded(()=>{favTarget=null;favGo(p)});b.append(e)}const a=document.createElement('button');a.type='button';a.className='add';a.textContent=l.length?'편집':'+ 자주 가는 장소';b.classList.toggle('none',!l.length);a.onclick=()=>guarded(()=>store.get('favs',[]).length?openFavs():openSearch('fav'));b.append(a);if(!$('favS').hidden)favList()}
+function favDraw(){recDraw();const l=store.get('favs',[]),b=$('fav2'),s=document.createElement('div');s.className='ls';b.textContent='';if(l.length)b.append(s);for(const p of l){const e=document.createElement('button');e.type='button';e.textContent=favName(p);e.onclick=()=>guarded(()=>{favTarget=null;favGo(p)});s.append(e)}const a=document.createElement('button');a.type='button';a.className='add';a.textContent=l.length?'편집':'+ 자주 가는 장소';b.classList.toggle('none',!l.length);a.onclick=()=>guarded(()=>store.get('favs',[]).length?openFavs():openSearch('fav'));b.append(a);if(!$('favS').hidden)favList()}
 function openFavs(){$('favS').hidden=false;favList()}
 function favList(){const l=store.get('favs',[]),b=$('favL');b.textContent='';$('favNo').textContent=l.length?`${l.length}곳 저장됨. 위에 있는 순서대로 홈 화면에 나옵니다.`:'아직 저장한 장소가 없습니다.';l.forEach((p,i)=>{const w=document.createElement('div'),s=document.createElement('span'),n=document.createElement('b'),m=document.createElement('small'),mk=(t,la,f,dis)=>{const e=document.createElement('button');e.type='button';e.textContent=t;e.setAttribute('aria-label',favName(p)+' '+la);e.disabled=!!dis;e.onclick=f;return e};w.className='fvr';n.textContent=favName(p);m.textContent=[p.label&&p.label!==p.name?p.name:'',p.addr].filter(Boolean).join(' · ');s.append(n,m);
   w.append(s,mk('▲','위로',()=>{const q=[...l];[q[i-1],q[i]]=[q[i],q[i-1]];favSet(q)},!i),mk('이름','이름 바꾸기',()=>favEdit(p)),mk('삭제','삭제',()=>{favSet(l.filter(q=>q!==p));toast(favName(p)+' 삭제했습니다',2500)}));b.append(w)})}
@@ -2438,7 +2440,7 @@ function frame(t){requestAnimationFrame(frame);if(!fix){lastF=t;$('car').hidden=
    const km=isWide()?.68:.62;if((k<km-.02&&L<8||k>km*2+.08&&L>1)&&t-lvT>900){const q2=Math.max(1,Math.min(8,Math.ceil(Lf+Math.log2(km))));if(q2!==L){lvT=t;L=q2;K.setLevel(L);K.setCenter(pos);kref=null;q=kpt(cp);k=2**(L-Lf)}}kS=Math.max(.55,Math.min(3.2,k));
    if(Math.hypot(q.x-D/2,q.y-D/2)>120){K.setCenter(pos);kref=null;q=kpt(cp)}
    if(!fr)cam.h=(cam.h+angDiff(cam.h,northUp?0:mk.h)*ez(2.6)+360)%360;rot=-cam.h;
-   el.style.transform=`translate3d(${a.x-D/2}px,${a.y-D/2}px,0) rotate(${rot.toFixed(2)}deg) scale(${kS.toFixed(4)}) translate3d(${(D/2-q.x).toFixed(2)}px,${(D/2-q.y).toFixed(2)}px,0)`;cx=a.x;cy=a.y;if(fr){const w=kpt(p),t=rot*R,X=(w.x-q.x)*kS,Y=(w.y-q.y)*kS;cx+=X*Math.cos(t)-Y*Math.sin(t);cy+=X*Math.sin(t)+Y*Math.cos(t)}const pk=(1/kS).toFixed(2);if(pk!==pkL){pkL=pk;el.style.setProperty('--pk',pk)}if(t-gyT>250){gyT=t;greyUp();arrUp()}}
+   el.style.transform=`translate3d(${a.x/mZ-D/2}px,${a.y/mZ-D/2}px,0) rotate(${rot.toFixed(2)}deg) scale(${(kS/mZ).toFixed(4)}) translate3d(${(D/2-q.x).toFixed(2)}px,${(D/2-q.y).toFixed(2)}px,0)`;cx=a.x;cy=a.y;if(fr){const w=kpt(p),t=rot*R,X=(w.x-q.x)*kS,Y=(w.y-q.y)*kS;cx+=X*Math.cos(t)-Y*Math.sin(t);cy+=X*Math.sin(t)+Y*Math.cos(t)}const pk=(1/kS).toFixed(2);if(pk!==pkL){pkL=pk;el.style.setProperty('--pk',pk)}if(t-gyT>250){gyT=t;greyUp();arrUp()}}
   else{if(pkL!=='1'){pkL='1';el.style.setProperty('--pk',1)}el.style.transform='none';cx=q.x;cy=q.y}
   el.style.setProperty('--r',(-rot).toFixed(1)+'deg')}
  else{const k=pv?PK:1;cx=q.x*k;cy=q.y*k}

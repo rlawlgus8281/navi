@@ -1,6 +1,6 @@
 name: Kiro
 options: { bundleIdPrefix: kr.kiro, deploymentTarget: { iOS: "16.0", macOS: "13.0" }, createIntermediateGroups: true }
-settings: { base: { SWIFT_VERSION: "5.0", MARKETING_VERSION: "1.2", CURRENT_PROJECT_VERSION: "3" } }
+settings: { base: { SWIFT_VERSION: "5.0", MARKETING_VERSION: "1.3", CURRENT_PROJECT_VERSION: "4" } }
 # 카카오 길안내 SDK. 1.10.9(화면 없는 판)보다 새로 나오는 이 판을 쓴다
 packages:
   KNSDK: { url: https://github.com/kakaomob/KNSDK-UI, exactVersion: 1.12.22 }
