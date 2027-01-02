@@ -42,6 +42,7 @@ FILEDATA = [
     ("_._._.csv", "15142480"),    # 노면색깔유도선
     ("_._._._.csv", "15164202"),  # 휴게소 충전소
     ("hipass.csv", "15043760"),   # 하이패스차로
+    ("guide-highway.csv", "15118978"),  # 고속도로 노면색깔유도선 현황(신규)
 ]
 
 
@@ -190,6 +191,29 @@ def filedata_url(data_id):
     return f"https://www.data.go.kr/cmm/cmm/fileDownload.do?atchFileId={atch}&fileDetailSn=1"
 
 
+def seoul_guide_csv():
+    """서울 열린데이터광장 노면색깔유도선 위치 현황(OA-22350) 최신 파일.
+
+    페이지 표 첫 행이 최신 파일이고 downloadFile('N')의 N이 seq다.
+    새 파일이 추가되면 seq가 늘어나므로 매번 페이지에서 읽는다.
+    """
+    page = "https://data.seoul.go.kr/dataList/OA-22350/F/1/datasetView.do"
+    html = fetch(page).decode("utf-8", "ignore")
+    m = re.search(r"downloadFile\('(\d+)'\)", html)
+    if not m:
+        raise ValueError("서울 페이지에서 downloadFile seq를 찾지 못했습니다")
+    seq = m.group(1)
+    print(f"서울 노면색깔유도선: 최신 seq={seq}")
+    body = urllib.parse.urlencode(
+        {"infId": "OA-22350", "seqNo": "", "seq": seq, "infSeq": "1"}).encode()
+    return fetch(
+        "https://datafile.seoul.go.kr/bigfile/iot/inf/nio_download.do?&useCache=false",
+        data=body,
+        headers={"Referer": page,
+                 "Content-Type": "application/x-www-form-urlencoded"},
+    )
+
+
 def nodelink(assets):
     jar = http.cookiejar.CookieJar()
     opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(jar))
@@ -276,6 +300,13 @@ def main():
         except Exception as e:
             failures.append(f"{name}: {e}")
             print(f"실패 {name}: {e}")
+    try:
+        blob = seoul_guide_csv()
+        check_csv("guide-seoul.csv", blob)
+        upload_if_changed("guide-seoul.csv", blob, assets)
+    except Exception as e:
+        failures.append(f"guide-seoul.csv: {e}")
+        print(f"실패 guide-seoul.csv: {e}")
     if not skip_nodelink:
         try:
             nodelink(assets)
