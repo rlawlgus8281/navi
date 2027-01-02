@@ -208,7 +208,7 @@ body.sh #jxW,body.sh #jxW.lg{width:210px}body.sh #jx,body.sh #jxW.lg #jx{height:
 #hazLim{width:64px;height:64px;border-width:7px;font-size:26px;background:#fff;color:#111}
 #hazLim.bump{width:60px;height:54px;margin-bottom:4px;font-size:14px}
 #hazD{background:#d9302c;color:#fff;font-size:18px;padding:4px 2px 3px;line-height:1.15}#hazT{background:#f3c14b;color:#1a1400;font-size:13px;margin:0;padding:4px 3px;line-height:1.25;word-break:keep-all}
-#haz.over #hazT{background:#fff;color:#b3261e}
+#haz.over #hazT{background:#fff;color:#b3261e}#haz.lv{pointer-events:auto;cursor:pointer}#haz.lv #hazT::after{content:'';display:inline-block;width:15px;height:13px;margin-left:3px;vertical-align:-2px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 15 13'%3E%3Cpath d='M1 4H13M10 1 13 4M14 9H2M5 12 2 9' fill='none' stroke='%231a1400' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E")}
 /* 시설 */
 #info{padding:7px 12px 7px 7px;gap:9px;border-radius:13px;max-width:calc(100vw - 176px)}
 #infoI{width:38px;height:38px;border-radius:9px;font-size:13px;background:var(--sign)}#infoD{font-size:16px;word-break:keep-all}#infoC{font-size:13px;padding:2px 8px}
@@ -733,7 +733,7 @@ body #top.hz #tpL{display:grid!important;grid-template-columns:auto auto!importa
 
 <script>
 'use strict';
-const VER=158;
+const VER=159;
 const $=id=>document.getElementById(id);
 let fix=null,nav=null,pv=null;
 /* ---------- 앱 연결 ----------
@@ -856,12 +856,29 @@ async function loadRoad(n=0){try{const r=await fetch('road.json');if(!r.ok)throw
 /* ---------- 도로별 제한속도 ----------
    국토교통부 표준노드링크를 0.05도 칸으로 나눈 파일(spd/). 지나갈 칸만 받아, 위치·방향·도로 이름이 맞는 구간의 값을 쓴다 */
 const SPC=new Map(),spKey=p=>Math.floor(p[0]*1e5/5000+1e-7)+'_'+Math.floor(p[1]*1e5/5000+1e-7);
-function spParse(b){let i=3;const v=()=>{let r=0,s=1,c;do{c=b[i++];r+=(c&127)*s;s*=128}while(c&128);return r},z=()=>{const q=v();return q&1?-(q+1)/2:q/2},T=new TextDecoder(),N=[],G=new Map();if(b[0]!==83||b[1]!==80||b[2]!==50)throw Error('형식');for(let n=v();n--;){const l=v();N.push(T.decode(b.subarray(i,i+l)));i+=l}let bx=null,by=0;return{N,G,run(x0,y0){bx=x0;by=y0;for(let n=v();n--;){const f=b[i++],ln=b[i++],nm=N[v()],m=v();let x=bx,y=by,px=0,py=0;for(let k=0;k<m;k++){x+=z();y+=z();if(k){const s=[px,py,x,y,(f&15)*10,nm,f>>4&1,ln];for(let u=Math.floor(Math.min(px,x)/200);u<=Math.floor(Math.max(px,x)/200);u++)for(let w=Math.floor(Math.min(py,y)/200);w<=Math.floor(Math.max(py,y)/200);w++){const q=u*1e6+w,l=G.get(q);l?l.push(s):G.set(q,[s])}}else{bx=x;by=y}px=x;py=y}}return G}}}
+function spParse(b){let i=3;const v=()=>{let r=0,s=1,c;do{c=b[i++];r+=(c&127)*s;s*=128}while(c&128);return r},z=()=>{const q=v();return q&1?-(q+1)/2:q/2},T=new TextDecoder(),N=[],G=new Map();if(b[0]!==83||b[1]!==80||b[2]!==50)throw Error('형식');for(let n=v();n--;){const l=v();N.push(T.decode(b.subarray(i,i+l)));i+=l}let bx=null,by=0;return{N,G,run(x0,y0){bx=x0;by=y0;for(let n=v();n--;){const f=b[i++],ln=b[i++],nm=N[v()],m=v();let x=bx,y=by,px=0,py=0;for(let k=0;k<m;k++){x+=z();y+=z();if(k){const s=[px,py,x,y,(f&15)*10,nm,f>>4&1,ln,f>>6];for(let u=Math.floor(Math.min(px,x)/200);u<=Math.floor(Math.max(px,x)/200);u++)for(let w=Math.floor(Math.min(py,y)/200);w<=Math.floor(Math.max(py,y)/200);w++){const q=u*1e6+w,l=G.get(q);l?l.push(s):G.set(q,[s])}}else{bx=x;by=y}px=x;py=y}}return G}}}
 async function spCell(k){const c=SPC.get(k);if(c&&(c.G||c.w||Date.now()-c.t<15000))return;const o={G:null,w:1,t:Date.now()};SPC.delete(k);SPC.set(k,o);while(SPC.size>30)SPC.delete(SPC.keys().next().value);try{const r=await fetch('spd/'+k+'.bin');if(r.status===404)o.G=new Map();else{if(!r.ok)throw 0;const[a,b]=k.split('_').map(Number);o.G=spParse(new Uint8Array(await r.arrayBuffer())).run(a*5000,b*5000)}}catch(e){}o.w=0;o.t=Date.now()}
-function spAt(rt,s){const q=at(rt,s),c=SPC.get(spKey(q.p));if(!c||!c.G)return;const x=q.p[0]*1e5,y=q.p[1]*1e5,kx=1.1132*Math.cos(q.p[1]*R),ky=1.106,hx=Math.sin(q.h*R),hy=Math.cos(q.h*R),nm=rt.nm[idxAt(rt,s)+1]||'',hw=/고속/.test(nm)?1:0;let b=null;const S=new Set();for(let u=Math.floor((x-22)/200);u<=Math.floor((x+22)/200);u++)for(let w=Math.floor((y-22)/200);w<=Math.floor((y+22)/200);w++)for(const g of c.G.get(u*1e6+w)||[])S.add(g);
- for(const g of S){const ax=(g[0]-x)*kx,ay=(g[1]-y)*ky,dx=(g[2]-g[0])*kx,dy=(g[3]-g[1])*ky,l=Math.hypot(dx,dy);if(l<.5||(dx*hx+dy*hy)/l<.82)continue;const t=Math.max(0,Math.min(1,-(ax*dx+ay*dy)/l/l)),d=Math.hypot(ax+t*dx,ay+t*dy);if(d>22)continue;const n=g[5],k=d+(!nm||!n?4:n===nm||n.startsWith(nm)||nm.startsWith(n)?0:12)+(g[6]!==hw&&!(nm&&n===nm)?15:0);if(!b||k<b.k)b={k,l:g[4],n:g[7]}}return b?b.l+b.n/100:0}
+/* 고가·지하차도와 그 옆길(아래 길)은 지도에서 겹친다. 경로 안내에 고가·지하 갈림이 있으면 그대로 따르고, 없으면 더 가까운 쪽을 고른다.
+   spDu: 마지막 spAt에서 둘이 겹쳤으면 {v: 고른 쪽(1 고가, 2 지하, 0 일반 길), w: 겹친 것이 고가(1)인지 지하(2)인지, o: 다른 쪽 값} */
+let spDu=null;
+function spCand(rt,s){const q=at(rt,s),c=SPC.get(spKey(q.p));if(!c||!c.G)return null;const x=q.p[0]*1e5,y=q.p[1]*1e5,kx=1.1132*Math.cos(q.p[1]*R),ky=1.106,hx=Math.sin(q.h*R),hy=Math.cos(q.h*R),nm=rt.nm[idxAt(rt,s)+1]||'',hw=/고속/.test(nm)?1:0,o=[null,null];const S=new Set();for(let u=Math.floor((x-22)/200);u<=Math.floor((x+22)/200);u++)for(let w=Math.floor((y-22)/200);w<=Math.floor((y+22)/200);w++)for(const g of c.G.get(u*1e6+w)||[])S.add(g);
+ for(const g of S){const ax=(g[0]-x)*kx,ay=(g[1]-y)*ky,dx=(g[2]-g[0])*kx,dy=(g[3]-g[1])*ky,l=Math.hypot(dx,dy);if(l<.5||(dx*hx+dy*hy)/l<.82)continue;const t=Math.max(0,Math.min(1,-(ax*dx+ay*dy)/l/l)),d=Math.hypot(ax+t*dx,ay+t*dy);if(d>22)continue;const n=g[5],k=d+(!nm||!n?4:n===nm||n.startsWith(nm)||nm.startsWith(n)?0:12)+(g[6]!==hw&&!(nm&&n===nm)?15:0),z=g[8]?1:0;if(!o[z]||k<o[z].k)o[z]={k,l:g[4]+g[7]/100,z:g[8]}}return o}
+// 경로 안내가 알려 주는 층: 1 고가 위, 2 지하차도 안, -1 고가 옆길, -2 지하 옆길, 0 모름
+function uoWant(rt,s){let b=null;for(const g of rt.guides||[]){if(g.al>s+15)break;if(!minor(g))b=g}return b&&isUO(b.type)&&s-b.al<3000?{14:1,15:2,16:-1,17:-2}[b.type]:0}
+function spAt(rt,s){spDu=null;const o=spCand(rt,s);if(!o)return;const[a,b]=o;if(!a||!b){const q=a||b;return q?q.l:0}
+ const w=uoWant(rt,s);let up;if(w>0)up=b.z===w||b.k<a.k;else if(w<0&&b.z===-w)up=false;else up=b.k<a.k;
+ spDu={v:up?b.z:0,w:b.z,o:up?a.l:b.l};return up?b.l:a.l}
+// 겹친 곳에서 다른 층의 단속으로 보이는 것: 고가·지하차도에는 신호등, 보호구역, 방지턱이 없다. 나머지는 제한속도가 다른 층과만 같으면 뺀다
+function lvNo(rt,al,o){const k=Math.round(al/20),u=rt.lv&&rt.lv[k];if(!u||o.mine||o.kk&&!rt.ov)return false;const a=Math.floor(rt.sl[k]||0),b=Math.floor(u.o||0);if(u.v&&(o.k===9||o.k===1||o.k===2||o.f&6))return true;if(o.k===3||o.k===4||o.k===9||o.k===1||o.k===2||o.f&6)return false;return!!o.lim&&o.lim!==a&&o.lim===b}
+// 단속 목록을 다시 만들되 이미 말한 기록은 이어 간다
+function hazRe(rt){const oh=rt.haz||[];rt.haz=null;for(const q of hazOf(rt)){const p=oh.find(p=>(p.k===9)===(q.k===9)&&Math.abs(p.al-q.al)<45);if(p){q.said=p.said;q.armed=p.armed;q.passed=p.passed}}if(nav&&nav.rt===rt&&!HL)drawRoute()}
+// 안내와 다른 층으로 달릴 때: 제한속도 표지를 누르면 겹친 구간이 끝날 때까지 다른 층 값으로 바꾼다
+function lvSwap(rt,k){const u=rt.lv[k],s=rt.sl[k];rt.sl[k]=u.o;u.o=s;u.v=u.v?0:u.w}
+function lvFlip(){const n=nav,rt=n&&n.rt;if(!rt||!rt.lv)return;const k0=Math.round(n.al/20);let k=k0;while(k<k0+3&&!rt.lv[k])k++;if(!rt.lv[k])return;const v=rt.lv[k].v?0:1;let e=k;for(let i=Math.max(0,k0-3);i<rt.lv.length&&i<=e+4;i++)if(rt.lv[i]){if(!!rt.lv[i].v!==!!v)lvSwap(rt,i);e=i}
+ rt.ov={v,e};rt.lm=null;n.lmV=0;hazK='';hazRe(rt);toast(lvNm(rt.lv[k])+' 기준으로 바꿨습니다');if(fix)guide(fix)}
+const lvNm=u=>u.w===1?(u.v?'고가 위':'고가 아래'):(u.v?'지하차도':'지하 옆길');
 // 앞 4km의 칸을 미리 받고, 앞 1.2km의 값을 20m마다 정해 둔다
-function spTick(n){const rt=n.rt,L=rt.sl||(rt.sl=[]);if(Date.now()-(n.spT||0)<700)return;n.spT=Date.now();for(let s=n.al;s<=Math.min(rt.len,n.al+4000);s+=500)spCell(spKey(at(rt,s).p));for(let k=Math.max(0,Math.floor(n.al/20)-3),e=Math.min(Math.floor(rt.len/20),k+63);k<=e;k++)if(L[k]===undefined){const v=spAt(rt,k*20);if(v!==undefined)L[k]=v}}
+function spTick(n){const rt=n.rt,L=rt.sl||(rt.sl=[]);if(Date.now()-(n.spT||0)<700)return;let ch=0;n.spT=Date.now();for(let s=n.al;s<=Math.min(rt.len,n.al+4000);s+=500)spCell(spKey(at(rt,s).p));for(let k=Math.max(0,Math.floor(n.al/20)-3),e=Math.min(Math.floor(rt.len/20),k+63);k<=e;k++)if(L[k]===undefined){const v=spAt(rt,k*20);if(v!==undefined){L[k]=v;if(spDu){const V=rt.lv||(rt.lv=[]),O=rt.ov;V[k]=spDu;if(O&&k>O.e&&k<=O.e+4){if(!!spDu.v!==!!O.v)lvSwap(rt,k);O.e=k}if((rt.raw||[]).some(q=>Math.round(q.al/20)===k&&lvNo(rt,q.al,q.o)))ch=1}}}if(ch)hazRe(rt)}
 // 짧은 교차로 구간 값에 흔들리지 않게 앞뒤 100m에서 가장 많은 값을 쓴다
 function spNow(n){const L=n.rt.sl||[],k=Math.round(n.al/20),c={};let b=0;for(let i=-2;i<=3;i++){const v=Math.floor(L[k+i]||0);if(v){c[v]=(c[v]||0)+(i?1:1.5);if(!b||c[v]>c[b])b=v}}return+b||0}
 // 회전하기 20~120m 앞의 차로 수(내 방향). 모르면 0
@@ -888,7 +905,7 @@ const camFit=(o,h)=>{if(o.h==null)return true;const d=Math.abs(angDiff(h,o.h%100
 // 어린이보호구역(school.json): 시설 300m 안에서 제한속도가 30 이하인 길과, 보호구역 단속카메라를 지난 뒤 100m를 구역으로 본다
 let SCH=null;async function loadSch(n=0){try{const r=await fetch('school.json');if(!r.ok)throw 0;const j=await r.json(),g=new Map();for(const L of[j.off,j.osm]){let a=0,b=0;for(let i=0;i<L.length;i+=2){a+=L[i];b+=L[i+1];const k=Math.floor(a/500)*100000+Math.floor(b/500),l=g.get(k);l?l.push(b/1e5,a/1e5):g.set(k,[b/1e5,a/1e5])}}SCH=g}catch(e){if(n<2)setTimeout(()=>loadSch(n+1),8000);else logErr('school.json을 읽지 못함: 어린이보호구역은 단속카메라 근처에서만 경고')}}
 function schNear(rt,k){const S=rt.schN||(rt.schN=[]);if(S[k]!==undefined)return S[k];if(!SCH)return 0;const p=at(rt,Math.min(rt.len,k*20)).p,y=Math.floor(p[1]*200+1e-7),x=Math.floor(p[0]*200+1e-7);let r=0;for(let i=-1;i<2&&!r;i++)for(let j=-1;j<2&&!r;j++){const l=SCH.get((y+i)*100000+x+j);if(l)for(let q=0;q<l.length;q+=2)if(meters(p,[l[q],l[q+1]])<=300){r=1;break}}return S[k]=r}
-function schLim(n){const rt=n.rt,k=Math.round(n.al/20),L=rt.sl||[];if(/고속/.test(rt.nm[idxAt(rt,n.al)+1]||''))return 0;let v=0;
+function schLim(n){const rt=n.rt,k=Math.round(n.al/20),L=rt.sl||[];if(/고속/.test(rt.nm[idxAt(rt,n.al)+1]||'')||rt.lv&&rt.lv[k]&&rt.lv[k].v)return 0;let v=0;
  for(const h of hazOf(rt)){if(h.end>n.al)break;if(h.k!==9&&h.f&2&&n.al-h.end<=100&&!rt.guides.some(g=>g.al>h.end&&g.al<n.al&&!minor(g)))v=h.lim||30}
  if(v)return v;const f=i=>Math.floor(L[i]||0),lo=i=>{const q=f(i);return q>0&&q<=30};
  if(lo(k)&&(lo(k-1)||lo(k+1))&&schNear(rt,k)){n.szV=f(k)<20?30:f(k);n.szA=n.al;return n.szV}
@@ -905,7 +922,7 @@ function hazOf(rt){if(rt.haz&&rt.hsv===SCP)return rt.haz;rt.hsv=SCP;const hit=ne
    if(fast&&(o.k===9||o.f&6))continue;if(o.f&1&&named&&!fast)continue;
    const q=project([o.x,o.y],A,B);if(q.d>(o.k===9?12:o.h!=null&&o.h<1000?32:25)||o.k!==9&&!camFit(o,bearing(A,B)))continue;const al=rt.cum[i]+q.t*(rt.cum[i+1]-rt.cum[i]),l=hit.get(o)||[];const near=l.find(h=>Math.abs(h.al-al)<300);
    if(near){if(q.d<near.d){near.d=q.d;near.al=al}}else l.push({o,al,d:q.d});hit.set(o,l)}}
- const out=[];let all=[...hit.values()].flat().sort((a,b)=>a.al-b.al);if(rt.kn)all=knMix(rt,all);
+ const out=[];let all=[...hit.values()].flat().sort((a,b)=>a.al-b.al);if(rt.kn)all=knMix(rt,all);rt.raw=all;if(rt.lv)all=all.filter(h=>!lvNo(rt,h.al,h.o));
  // 구간단속: 시점과 종점의 거리가 자료의 구간 길이와 맞을 때만 짝으로 본다
  rt.sec=secOf(rt);if(rt.kn)rt.sec=[...rt.sec.filter(s=>!knCov(rt,s.a)||!knCov(rt,s.b)).filter(s=>!rt.kns.some(k=>k.a<s.b&&k.b>s.a)),...rt.kns];const kn=rt.sec.slice(),st_=all.filter(h=>h.o.k===3&&!kn.some(s=>h.al>s.a-300&&h.al<s.b+300)),en=all.filter(h=>h.o.k===4);let last=-1;
  for(const s of st_){if(s.al<last)continue;const e=en.find(e=>{const L=e.al-s.al,W=s.o.sec||e.o.sec;return L>400&&L<30000&&e.o.lim===s.o.lim&&W&&Math.abs(L-W)<Math.max(300,W*.2)});if(e&&!kn.some(k=>k.a<e.al&&k.b>s.al)){rt.sec.push({a:s.al,b:e.al,lim:s.o.lim});last=e.al+50}}rt.sec.sort((p,q)=>p.a-q.a);
@@ -933,7 +950,7 @@ function knPut(rt,r,F){const A=F.A,kx=F.len/(r.n||F.len),cov=new Uint8Array(A.le
  const oh=rt.haz||[],od=rt.sec||[];rt.knc=cov;rt.kn=L;rt.knb=HB;rt.kns=sec;rt.knf=F.f;rt.haz=null;for(const h of hazOf(rt)){const p=oh.find(q=>(q.k===9)===(h.k===9)&&Math.abs(q.al-h.al)<70);if(p){h.said=p.said;h.armed=p.armed;h.passed=p.passed}}
  if(nav&&nav.rt===rt&&nav.sec){const s=rt.sec.find(s=>Math.abs(s.a-nav.sec.a)<150);if(s)nav.sec=s}}
 // 겹치는 구간에서는 공공데이터 카메라를 빼고 카카오 것을 넣는다. 내가 직접 저장한 박스형과 방지턱은 남긴다
-function knMix(rt,all){const K=rt.kn,B=(rt.knb||[]).filter(q=>!all.some(h=>h.o.k===9&&Math.abs(h.al-q.al)<40));return[...B.map(q=>({o:{x:q.x,y:q.y,k:9,lim:0,f:0,sec:0},al:q.al,d:0})),...all.filter(h=>{if(h.o.k===9)return true;if(h.o.mine)return!K.some(q=>Math.abs(q.al-h.al)<90);if(!knCov(rt,h.al))return true;if(h.o.f&6)for(const q of K)if(Math.abs(q.al-h.al)<45)q.f|=h.o.f&6;return false}),...K.map(q=>({o:{x:q.x,y:q.y,k:q.k,lim:q.lim,f:q.f,sec:0,bx:q.bx||undefined},al:q.al,d:0}))].sort((a,b)=>a.al-b.al)}
+function knMix(rt,all){const K=rt.kn,B=(rt.knb||[]).filter(q=>!all.some(h=>h.o.k===9&&Math.abs(h.al-q.al)<40));return[...B.map(q=>({o:{x:q.x,y:q.y,k:9,lim:0,f:0,sec:0},al:q.al,d:0})),...all.filter(h=>{if(h.o.k===9)return true;if(h.o.mine)return!K.some(q=>Math.abs(q.al-h.al)<90);if(!knCov(rt,h.al))return true;if(h.o.f&6)for(const q of K)if(Math.abs(q.al-h.al)<45)q.f|=h.o.f&6;return false}),...K.map(q=>({o:{x:q.x,y:q.y,k:q.k,lim:q.lim,f:q.f,sec:0,bx:q.bx||undefined,kk:1},al:q.al,d:0}))].sort((a,b)=>a.al-b.al)}
 // 가진 정보로 충분하면 다시 묻지 않는다
 function knGo(force){const n=nav;if(!n||!kOn()){return}if(KN.st&&KN.st.bad)return;if(KN.raw&&!force&&KN.raw.pl.length>1){const F=knFit(n.rt,KN.raw);if(F.f>=.97){knPut(n.rt,KN.raw,F);return}}
  KN.best=null;KN.via=0;KN.dest=n.dest;KN.n=0;knAsk([])}
@@ -970,11 +987,12 @@ let lastSay=0;
 let pfT=0;function passFlash(){const e=$('passFl');e.hidden=true;void e.offsetWidth;e.hidden=false;clearTimeout(pfT);pfT=setTimeout(()=>e.hidden=true,1100)}
 function setFlash(on,lim,now){const e=$('flash');if(fix&&fix.est)on=false;if(on&&!warnOn){warnOn=true;if(store.get('warnS','on')==='on')playFx('warn')}else if(!on)warnOn=false;$('speed').classList.toggle('over',!!on);$('left').classList.toggle('over',!!on);$('top').classList.toggle('over',!!on);if(!on||store.get('flash','on')==='off'){e.hidden=true;return}e.hidden=false}
 // 지금 도로의 제한속도: 이번 경로에서 같은 이름의 도로에 있는 단속카메라 값만 쓴다(보호구역 제외, 8km 안). 없으면 0
-function camLim(rt,al){const i0=idxAt(rt,al)+1,nm=rt.nm[i0]||'';if(!nm)return null;let b=null;for(const h of hazOf(rt)){if(h.k===9||!h.lim||h.f&6)continue;const d=Math.abs(h.al-al);if(d>8000||(b&&d>=b.d))continue;const j=idxAt(rt,h.al)+1;let ok=true;for(let q=Math.min(i0,j);q<=Math.max(i0,j);q++)if(rt.nm[q]&&rt.nm[q]!==nm){ok=false;break}if(ok)b={d,l:h.lim}}return b}
-function limAt(n,k){const rt=n.rt,M=rt.lm&&rt.lmH===rt.haz?rt.lm:(rt.lmH=rt.haz,rt.lm=[]);if(M[k])return M[k];if(k*20>rt.len)return;const c=camLim(rt,k*20),s=spNow({rt,al:k*20}),v=c&&c.d<=1000?c.l:s||(c?c.l:0);if((rt.sl||[])[Math.min(k+3,Math.floor(rt.len/20))]!==undefined)M[k]=v;return v}
+function camLim(rt,al){const i0=idxAt(rt,al)+1,nm=rt.nm[i0]||'';if(!nm)return null;let b=null;for(const h of hazOf(rt)){if(h.k===9||!h.lim||h.f&6)continue;const d=Math.abs(h.al-al);if(d>8000||(b&&d>=b.d))continue;const j=idxAt(rt,h.al)+1;let ok=true;for(let q=Math.min(i0,j);q<=Math.max(i0,j);q++)if(rt.nm[q]&&rt.nm[q]!==nm){ok=false;break}if(ok)b={d,l:h.lim,al:h.al}}return b}
+function limAt(n,k){const rt=n.rt,M=rt.lm&&rt.lmH===rt.haz?rt.lm:(rt.lmH=rt.haz,rt.lm=[]);if(M[k])return M[k];if(k*20>rt.len)return;const c=camLim(rt,k*20),s=spNow({rt,al:k*20}),U=i=>!!(rt.lv&&rt.lv[i]),v=c&&c.d<=1000&&!(s&&U(k)!==U(Math.round(c.al/20)))?c.l:s||(c?c.l:0);if((rt.sl||[])[Math.min(k+3,Math.floor(rt.len/20))]!==undefined)M[k]=v;return v}
 function limNow(n){spTick(n);const rt=n.rt,k=Math.round(n.al/20),v=limAt(n,k);if(n.lmR!==rt||!n.lmV){n.lmR=rt;n.lmV=v;return v||0}if(v&&v!==n.lmV){let r=0;while(r<6&&(limAt(n,k+r)===v||(k+r)*20>rt.len))r++;if(r>=(v<=30&&v<n.lmV?3:5))n.lmV=v}return n.lmV}
-function limShow(n){const el=$('haz'),l=limNow(n),k='r'+l;el.hidden=false;el.classList.remove('over');el.classList.add('rl');if(hazK!==k){hazK=k;$('hazLim').className='num'+(l?'':' no');$('hazLim').style.fontSize='';$('hazLim').textContent=l||'—'}$('hazD').textContent='';$('hazT').textContent=l?'제한속도':'제한 미확인'}
-let hazK='';function hazards(f){hazards_(f);spTick(nav);const el=$('haz');if($('top').hidden)return;if(el.hidden)limShow(nav);else el.classList.remove('rl')}
+function limShow(n){const el=$('haz'),l=limNow(n),k='r'+l;el.hidden=false;el.classList.remove('over');el.classList.add('rl');if(hazK!==k){hazK=k;$('hazLim').className='num'+(l?'':' no');$('hazLim').style.fontSize='';$('hazLim').textContent=l||'—'}$('hazD').textContent='';const u=lvHere(n);$('hazT').textContent=u?lvNm(u):l?'제한속도':'제한 미확인'}
+const lvHere=n=>{const V=n.rt.lv,k=Math.round(n.al/20);return V&&!(n.off>1)&&(V[k]||V[k+1])||null};$('haz').onclick=()=>{if(nav&&lvHere(nav))lvFlip()};
+let hazK='';function hazards(f){hazards_(f);spTick(nav);const el=$('haz');if($('top').hidden)return;if(el.hidden)limShow(nav);else el.classList.remove('rl');el.classList.toggle('lv',!!lvHere(nav))}
 function hazards_(f){const n=nav,el=$('haz'),cs=store.get('camS','on'),bs=store.get('bumpS','on'),kmh=f.v*3.6;const L=hazOf(n.rt),sz=n.off>1?0:schLim(n);if(!L.length&&!sz||n.off>1){el.hidden=true;setFlash(false);return}
  const sec=cs!=='off'&&n.rt.sec.find(s=>n.al>=s.a&&n.al<s.b);
  if(sec){if(n.sec!==sec){n.sec=sec;n.secIn=n.al-sec.a<Math.max(150,f.v*4)?{t:Date.now(),al:n.al,e:0}:null}if(n.secIn){const t=Date.now();n.secIn.e+=(t-n.secIn.t)/1000*(n.sim?n.x||1:1);n.secIn.t=t}}else n.sec=null;
@@ -1972,7 +1990,8 @@ const laneNow=()=>{const n=nav,v=Math.min(7,Math.round(((spAt(n.rt,n.al+4)||0)%1
 /* ---------- 겸용 차로와 버스전용차로 (lane.json) ----------
    겸용 차로: 오픈스트리트맵의 차로별 화살표. 교차로 바로 앞에서 끝나고 방향이 같은 길에만, 내가 갈 방향이 들어 있을 때만 쓴다. 없으면 예전처럼 내 차로만 그린다
    차로 값: 1 왼쪽, 2 직진, 4 오른쪽, 8 유턴, 16 비스듬히 왼쪽, 32 비스듬히 오른쪽 */
-let LN=null;async function loadLane(){try{const r=await fetch('lane.json?v=1');if(!r.ok)throw 0;const j=await r.json(),X={},C={},put=(m,a)=>{const k=Math.round(a[0]/200)+','+Math.round(a[1]/200);(m[k]=m[k]||[]).push(a)};for(const a of j.t)put(X,a);for(const a of j.c)put(C,a);LN={X,C,b:j.b,x:j.x||[]};if(nav)for(const g of nav.rt.guides)g.xnR=null}catch(e){setTimeout(loadLane,60000)}}
+const LFX=[[12902186,3508008,232,'9h224']]; // 부산 충무대로 남항대교 입구
+let LN=null;async function loadLane(){try{const r=await fetch('lane.json?v=1');if(!r.ok)throw 0;const j=await r.json(),X={},C={},put=(m,a)=>{const k=Math.round(a[0]/200)+','+Math.round(a[1]/200);(m[k]=m[k]||[]).push(a)};for(const a of[...LFX,...j.t])put(X,a);for(const a of j.c)put(C,a);LN={X,C,b:j.b,x:j.x||[]};if(nav)for(const g of nav.rt.guides)g.xnR=null}catch(e){setTimeout(loadLane,60000)}}
 const lnCh='0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ',meBit=g=>{const t=g.type,a=turnAngle(t);return t===3?8:isExit(t)?([5,8,11,43,46,48,82].includes(t)?17:36):!countable(t)?0:Math.abs(a)<30?0:a<0?17:36};
 // 교차로 앞 60m 안에서 끝나는 자료 가운데 가장 가까운 것
 function lnGet(m,rt,g){const p=at(rt,g.al).p,X=Math.round(p[0]*500),Y=Math.round(p[1]*500);let b=null;for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)for(const a of m[(X+i)+','+(Y+j)]||[]){const q=nearest(rt,[a[0]/1e5,a[1]/1e5],Math.max(0,g.al-70),g.al+8);if(q.d>13||q.along<g.al-60||q.along>g.al+7||(q.along<=g.al-69))continue;if(Math.abs(angDiff(at(rt,Math.max(0,q.along-10)).h,a[2]))>24)continue;if(!b||q.along>b.s+1||(Math.abs(q.along-b.s)<=1&&q.d<b.d))b={s:q.along,d:q.d,a}}return b}
@@ -2163,6 +2182,35 @@ function drawJx(g,d){const el=$('jxW'),lim=isUO(g.type)?500:800;if(store.get('jx
  // 표지판: 카카오가 알려 준 방면만 쓴다
  const lines=cut_(g).split(/[,·\/ ]+/).filter(Boolean).slice(0,2);if(lines.length){const a=P(mw[0]-1.4,40),b=P(cx(40)+4.6+xw,40),y=hz*(sm?.36:.32),X1=Math.min(a[0],b[0]),X2=Math.max(a[0],b[0]);x.fillStyle='#98a2a9';for(const q of[a,b])x.fillRect(q[0]-1.7,y,3.4,q[1]-y);x.fillRect(X1,y+3,X2-X1,2.4);x.fillRect(X1,y+15,X2-X1,2.4);board2(x,W,(X1+X2)/2-(sm?6:0)*mir,Math.max(3,y-(lines.length>1?10:4)),lines,dir?45*dir:0,{fs:sm?16:18})}
  const T=$('jxT');T.textContent='';if(g.gl){const s=document.createElement('span');s.className='gl';s.style.background=col;s.textContent=GC[g.gl][0]+' 유도선';T.append(s,'따라가세요')}else{const inn=/^(10|11|12|45|46|47|48|49)$/.test(g.type);T.append(noSd(g)?(inn?'입구로 들어가세요':'출구로 나가세요'):g.type===82||g.type===83?(L?'왼쪽':'오른쪽')+' 길로 직진하세요':(L?'왼쪽':'오른쪽')+(xn>1?' 2개 차로로 ':'으로 ')+(inn?'들어가세요':'빠지세요'))}return true}
+/* ---------- 일반 교차로 그림 ----------
+   길의 방향과 차로 수는 표준노드링크에서, 내 차로는 차로 자료에서 가져와 단순하게 그린다. 자료에 없는 길은 그리지 않는다. 횡단보도와 나무는 꾸밈이다 */
+// 교차로에서 뻗은 길: a 각도(내가 가던 방향이 0, 오른쪽이 +), i 들어오는 차로 수, o 나가는 차로 수
+function jxArms(rt,g,h0){const q=at(rt,g.al).p,c=SPC.get(spKey(q));if(!c||!c.G)return[];const x=q[0]*1e5,y=q[1]*1e5,kx=1.1132*Math.cos(q[1]*R),ky=1.106,S=new Set(),A=[],RR=45;for(let u=Math.floor((x-60)/200);u<=Math.floor((x+60)/200);u++)for(let w=Math.floor((y-60)/200);w<=Math.floor((y+60)/200);w++)for(const s of c.G.get(u*1e6+w)||[])S.add(s);
+ for(const s of S){if(s[8]||s[6])continue;const a=[(s[0]-x)*kx,(s[1]-y)*ky],b=[(s[2]-x)*kx,(s[3]-y)*ky],ra=Math.hypot(...a),rb=Math.hypot(...b);if(ra<RR===rb<RR)continue;const dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy),B=a[0]*dx+a[1]*dy,Q=Math.sqrt(Math.max(0,B*B-l*l*(ra*ra-RR*RR)))/l/l,t=rb>=RR?-B/l/l+Q:-B/l/l-Q,p=[a[0]+dx*t,a[1]+dy*t],rd=(p[0]*dx+p[1]*dy)/RR/l;if(Math.abs(rd)<.8)continue;
+  // 중심에서 갈라져 나온 길만(옆으로 스쳐 가는 길 제외)
+  const off=Math.abs(a[0]*dy-a[1]*dx)/l;if(off>17)continue;const an=angDiff(h0,(Math.atan2(p[0],p[1])/R+360)%360),n=Math.max(1,Math.min(5,s[7]||1));let m=A.find(q=>Math.abs(angDiff(q.a,an))<24);if(!m)A.push(m={a:an,i:0,o:0});if(rd>0)m.o=Math.max(m.o,n);else m.i=Math.max(m.i,n)}return A}
+const jxTurn=g=>{const a=turnAngle(g.type);return countable(g.type)&&Math.abs(a)>=45&&Math.abs(a)<=155};
+function drawTurn(g,d){const el=$('jxW'),n=nav,rt=n.rt;if(store.get('jxS','on')==='off'||d>300||d<3)return false;const od=order(g);if(od&&od.n>=2)return false;
+ const T=laneT(g),N=Math.max(1,Math.min(6,T?T.length:Math.min(6,lanesOf(rt,g)||0)||1)),tx=cut_(g);if(N<2&&!tx)return false;jxNew();const ready=!!(SPC.get(spKey(at(rt,g.al).p))||{}).G,key='T'+g.al+'|'+N+(T?T.join(','):'')+ready+dcol()+innerWidth+el.className;el.hidden=false;if(key===jxKey)return true;jxKey=key;
+ const s0=Math.max(0,g.al-32),h0=bearing(at(rt,s0).p,at(rt,Math.max(1,g.al-7)).p),s1=Math.min(rt.len,g.al+45);let th=angDiff(h0,bearing(at(rt,g.al).p,at(rt,s1).p));const ta=turnAngle(g.type);if(Math.sign(th)!==Math.sign(ta)||Math.abs(th)<30)th=ta;th=Math.max(-150,Math.min(150,th));const sd=Math.sign(th),LW=3.3,m=meBit(g);
+ const A=jxArms(rt,g,h0).filter(a=>Math.abs(angDiff(a.a,180))>26),near=A.filter(a=>Math.abs(angDiff(a.a,th))<26).sort((p,q)=>Math.abs(angDiff(p.a,th))-Math.abs(angDiff(q.a,th)))[0],E=near||{a:th,i:0,o:1};if(!near)A.push(E);E.a=th;E.me=1;
+ let mine=T?T.map((b,i)=>b&m?i:-1).filter(i=>i>=0):sd<0?[0]:[N-1];if(!mine.length)mine=sd<0?[0]:[N-1];mine=sd<0?mine.slice(0,3):mine.slice(-3);E.o=Math.max(E.o,mine.length);const back=jxArms(rt,g,h0).find(a=>Math.abs(angDiff(a.a,180))<=26),opp=back?back.o:0,AP={a:180,i:N,o:opp};
+ const{x,W,H}=jxCanvas(el),col=dcol(),hz=H*.2,wd=a=>Math.max(a.i,a.o)*LW,R0=Math.max(15,Math.min(23,Math.max(...[...A,AP].map(wd))+4)),Dc=R0+33,cX=(mine[0]+mine[mine.length-1]+1)/2*LW+sd*7.5,E0=eye(W,hz,H*.86,21,cX,1),P=(X,Y,Z=0)=>E0(X,Y+Dc,Z),K=kit(x,P,3,900,false);
+ skyBg(x,W,H,hz,sdOf(g),true);
+ // 길 하나를 따라가는 좌표: r 중심에서 떨어진 거리, o 그 길로 나가는 방향의 오른쪽(+)
+ const ax=(a,r,o)=>{const t=a*R;return[Math.sin(t)*r+Math.cos(t)*o,Math.cos(t)*r-Math.sin(t)*o]},all=[...A,AP],lim=a=>a===AP?Dc-3.2:a.me?120:Math.abs(a.a)<40?240:110,ray=(a,o,r0,r1)=>{const l=[];for(let r=r0;r<r1;r+=1.2)l.push(ax(a.a,r,o));l.push(ax(a.a,r1,o));return l},bd=a=>[-a.i*LW-.5,a.o*LW+.5];
+ {const tr=(X,Y,h)=>{const p=P(X,Y);if(p[2]>6)tree2(x,p[0],p[1],h/p[2]*H*.86,Math.round(X))},clr=(X,Y)=>all.every(a=>{const t=a.a*R,r=X*Math.sin(t)+Y*Math.cos(t),o=X*Math.cos(t)-Y*Math.sin(t),b=bd(a);return r<-6||o<b[0]-4||o>b[1]+4})&&Math.hypot(X,Y)>R0+6;for(const[X,Y,h]of[[-58,62,8],[-30,58,8],[30,60,8],[62,48,8],[-44,24,7],[44,22,7],[-26,-4,6],[32,-6,6]])if(clr(X,Y))tr(X,Y,h)}
+ const pad=e=>{const S=all.slice().sort((p,q)=>((p.a+360)%360)-((q.a+360)%360)),L=[];S.forEach((a,i)=>{const b=bd(a),z=S[(i+1)%S.length],p=ax(a.a,R0+1,b[0]-e),q=ax(a.a,R0+1,b[1]+e),w=ax(z.a,R0+1,bd(z)[0]-e);L.push(p,q);const g_=((z.a-a.a)%360+360)%360;if(g_<170){const f=Math.hypot(q[0]-w[0],q[1]-w[1])*.0+R0*.62,k=ax(a.a+g_/2,f,0);for(let t=.1;t<1;t+=.1)L.push([(1-t)**2*q[0]+2*t*(1-t)*k[0]+t*t*w[0],(1-t)**2*q[1]+2*t*(1-t)*k[1]+t*t*w[1]])}});return L};
+ const ln=(a,w,c)=>{const b=bd(a);K.band(ray(a,0,R0-1,lim(a)),b[0]-w,b[1]+w,c)};for(const a of all)ln(a,1.1,CONC);K.quad(pad(1.1),CONC);for(const a of all)ln(a,0,ASP);K.quad(pad(0),ASP);
+ for(const a of all){const r0=R0+4.5,r1=lim(a),b=bd(a),far=ray(a,0,r0,r1);if(a.i&&a.o){K.band(far,-.28,-.08,'#ffc933');K.band(far,.08,.28,'#ffc933')}for(let k=1;k<a.i;k++)K.dash(far,-k*LW,.2,'#fff',3.5,3.5);for(let k=1;k<a.o;k++)K.dash(far,k*LW,.2,'#fff',3.5,3.5);if(a.i)K.band(ray(a,0,r0-.2,r0+.5),-a.i*LW,-.3,'#fff');K.band(far,b[0]+.2,b[0]+.4,a.i?'#fff':'#ffc933');K.band(far,b[1]-.4,b[1]-.2,a.o?'#fff':'#ffc933');
+  for(let o=b[0]+.9;o<b[1]-.8;o+=1.5)K.quad([ax(a.a,R0+.4,o),ax(a.a,R0+3.4,o),ax(a.a,R0+3.4,o+.75),ax(a.a,R0+.4,o+.75)],'rgba(255,255,255,.85)')}
+ // 내 차로에서 나갈 길까지 한 줄씩 잇는다
+ const way=mine.map((c,k)=>{const X=(c+.5)*LW,j=sd<0?k:E.o-mine.length+k,o=(j+.5)*LW,p=[X,-R0-1],q=ax(th,R0+1,o),t=th*R,w=(q[0]-p[0])/(Math.sin(t)||1e-6),ky=q[1]-Math.cos(t)*w,l=[];for(let y=-Dc+3.2;y<-R0-1;y+=.7)l.push([X,y]);const C=[X,Math.max(-R0*.4,Math.min(R0*.9,Number.isFinite(ky)?ky:0))];for(let u=0;u<1;u+=.03)l.push([(1-u)**2*p[0]+2*u*(1-u)*C[0]+u*u*q[0],(1-u)**2*p[1]+2*u*(1-u)*C[1]+u*u*q[1]]);for(let r=R0+1;r<R0+19;r+=.8)l.push(ax(th,r,o));return l});
+ for(const l of way){wayLine(x,P,l,mine.length>1?1.25:1.35,col,null,9);K.chev(l.slice(0,-13),8,.42,'rgba(255,255,255,.96)')}
+ // 내 차로가 아닌 차로에는 갈 수 있는 방향만 옅게
+ if(T)T.forEach((b,i)=>{if(mine.includes(i))return;const X=(i+.5)*LW,Y=-R0-13,c='rgba(255,255,255,.8)';if(b&2)roadArr(K,X,Y,1.15,c);else{const s=b&36?1:-1;K.quad([[X-.22,Y-3],[X+.22,Y-3],[X+.22,Y+1],[X-.22,Y+1]],c);K.quad([[X-.22*s,Y+.4],[X+.7*s,Y+.4],[X+.7*s,Y+1],[X-.22*s,Y+1]],c);K.quad([[X+.6*s,Y-.5],[X+1.35*s,Y+.7],[X+.6*s,Y+1.9]],c)}});
+ const lines=tx.split(/[,·\/ ]+/).filter(Boolean).slice(0,2);if(lines.length)board2(x,W,W/2+sd*W*.2,5,lines,sd<0?-90:90,{fs:W*.072>17?17:15,bg:'#1f55c4'});
+ const Z=$('jxT');Z.textContent='';const k=!T?(N>1?sd<0?'왼쪽 차로':'오른쪽 차로':''):mine.length===1?(mine[0]===0&&N>1?'맨 왼쪽 차로':mine[0]===N-1&&N>1?'맨 오른쪽 차로':N>1?`왼쪽에서 ${mine[0]+1}번째 차로`:''):mine[0]===0?`왼쪽 ${mine.length}개 차로`:mine[mine.length-1]===N-1?`오른쪽 ${mine.length}개 차로`:`${mine[0]+1}~${mine[mine.length-1]+1}번째 차로`;Z.append(k?k+'로 '+(sd<0?'좌회전':'우회전'):sd<0?'왼쪽 길로 가세요':'오른쪽 길로 가세요');return true}
 const cut_=g=>cut(g.text)[1].replace(/ ?방면$/,'');
 
 /* ---------- 회전교차로 ----------
@@ -2391,7 +2439,7 @@ const minor=g=>g.type===0||g.type===301;
 let thenK='';function guide(f){const n=nav,rt=n.rt,next=rt.guides.filter(g=>g.al>n.al+5&&!minor(g)),g=next[0];if(!g)return;let d=g.al-n.al;const inR=isRot(g.type)&&g.rb&&!g.rb.none&&g.rb.s0<g.al;if(inR&&n.al<g.rb.s0-3)d=g.rb.s0-n.al;
  $('dist').textContent=d<8?'지금':fmtD(d);$('what').textContent=g.type===101?'목적지 도착':g.type===1000?'경유지':isTG(g.type)?tgName(rt,g):brief(g);$('toT').textContent=g.type===101?adS(n.dest.name):g.type===1000?(n.via&&n.via.name||''):isTG(g.type)?'':cut(g.text)[1];$('toT').hidden=!$('toT').textContent;const ak=g.type+'|'+(isRot(g.type)?g.al+'|'+(g.rb?g.rb.n||0:'-'):'');if(isRot(g.type)&&d<1500)rotOf(rt,g);if(n.arrow!==ak){n.arrow=ak;drawArrow(g.type,g)}
  if(countable(g.type)&&d<1500&&!g.sr&&store.get('turnS','road')==='road'){const q=at(rt,g.al).p,m=.004;roadsIn(q[0]-m,q[1]-m,q[0]+m,q[1]+m)} // 회전 지점 주변 도로 자료를 미리 받는다
- const ex=isExit(g.type),od=order(g),near=d<=(ex?600:220),sg=$('sign');sg.classList.toggle('near',near);sg.classList.toggle('exit',ex);if(ex&&d<4000&&!g.glT&&Date.now()-(g.glW||0)>20000)glFind(rt,g);const ro=isRot(g.type)&&d<1500?rotOf(rt,g):null,rn=ro&&ro.n||0,jx=knImg(g,d,g.type===101?drawDest(d):(dmOff(),isRot(g.type))?drawRot(g,d):(isJx(g.type)||g.gl)&&drawJx(g,d));if(rn)$('what').textContent=`회전교차로 ${rn}번째 출구`;if(!jx)$('jxW').hidden=true;if(jx)$('roads').hidden=true;else if(ex&&d<=1000&&store.get('jxS','on')==='off')drawExit(g,d);else if(isUO(g.type)&&d<=500)drawUO(g,d);else drawRoads(od,g,d);sg.classList.toggle('big',!$('roads').hidden);
+ const ex=isExit(g.type),od=order(g),near=d<=(ex?600:220),sg=$('sign');sg.classList.toggle('near',near);sg.classList.toggle('exit',ex);if(ex&&d<4000&&!g.glT&&Date.now()-(g.glW||0)>20000)glFind(rt,g);const ro=isRot(g.type)&&d<1500?rotOf(rt,g):null,rn=ro&&ro.n||0,jx=knImg(g,d,g.type===101?drawDest(d):(dmOff(),isRot(g.type))?drawRot(g,d):isJx(g.type)||g.gl?drawJx(g,d):jxTurn(g)&&drawTurn(g,d));if(rn)$('what').textContent=`회전교차로 ${rn}번째 출구`;if(!jx)$('jxW').hidden=true;if(jx)$('roads').hidden=true;else if(ex&&d<=1000&&store.get('jxS','on')==='off')drawExit(g,d);else if(isUO(g.type)&&d<=500)drawUO(g,d);else drawRoads(od,g,d);sg.classList.toggle('big',!$('roads').hidden);
  if(d<=(ex?700:260)){if(n.tg!==g){n.tg=g;vTurn(g)}}else if(n.tg&&n.al>n.tg.al+40){n.tg=null;vTurn(null)}
 if(od)$('what').textContent=(od.n>1?od.n+'번째 길로 ':'이번 길로 ')+brief(g);
  if(n.gid!==g){if(n.gid)drawSkip(rt,null);n.gid=g}

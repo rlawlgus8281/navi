@@ -191,7 +191,7 @@ def load(d,tol=3.0):
         if q[0]==13:break
         F[q[:11].split(b'\0')[0].decode()]=(o,q[16]);o+=q[16]
     a=np.memmap(d+'/MOCT_LINK.dbf',np.uint8,'r',hl,(n,rl));col=lambda k:np.char.strip(np.ascontiguousarray(a[:,F[k][0]:F[k][0]+F[k][1]]).view('S%d'%F[k][1]).ravel())
-    spd=np.array([int(float(x or 0)) for x in col('MAX_SPD')]);rank=col('ROAD_RANK');use=col('ROAD_USE');name=col('ROAD_NAME');con=col('CONNECT');lan=np.array([min(15,int(float(x or 0))) for x in col('LANES')])
+    spd=np.array([int(float(x or 0)) for x in col('MAX_SPD')]);rank=col('ROAD_RANK');use=col('ROAD_USE');name=col('ROAD_NAME');con=col('CONNECT');typ=col('ROAD_TYPE');lan=np.array([min(15,int(float(x or 0))) for x in col('LANES')])
     s=open(d+'/MOCT_LINK.shp','rb').read();ix=np.frombuffer(open(d+'/MOCT_LINK.shx','rb').read(),'>i4',offset=100).reshape(-1,2)
     P=[];L=[]
     for off,_ in ix:
@@ -209,7 +209,7 @@ def load(d,tol=3.0):
         return p[k]
     P=[dp(p) for p in P];c=np.concatenate(P);T=Transformer.from_crs('+proj=tmerc +lat_0=38 +lon_0=127 +k=1 +x_0=200000 +y_0=600000 +ellps=GRS80 +units=m','EPSG:4326',always_xy=True)
     x,y=T.transform(c[:,0],c[:,1]);q=np.stack([np.round(x*1e5),np.round(y*1e5)],1).astype(np.int64);cut=np.cumsum([len(p) for p in P])[:-1]
-    return np.split(q,cut),spd,rank,use,name,con,lan
+    return np.split(q,cut),spd,rank,use,name,con,lan,typ
 
 CELL=5000   # 0.05도
 def speed(z,out,date):
@@ -219,7 +219,7 @@ def speed(z,out,date):
         for n in q.namelist():
             if os.path.basename(n).startswith('MOCT_LINK.'):
                 with q.open(n) as a,open(tmp+'/'+os.path.basename(n),'wb') as b:shutil.copyfileobj(a,b)
-    P,spd,rank,use,name,con,lan=load(tmp);shutil.rmtree(tmp);T=C.defaultdict(list)
+    P,spd,rank,use,name,con,lan,typ=load(tmp);shutil.rmtree(tmp);T=C.defaultdict(list)
     for i,p in enumerate(P):
         if use[i]==b'1' or len(p)<2 or not 10<=spd[i]<=120:continue
         for c in {(int(x)//CELL,int(y)//CELL) for x,y in p}:T[c].append(i)
@@ -231,7 +231,7 @@ def speed(z,out,date):
     for (cx,cy),L in T.items():
         L.sort(key=lambda i:(int(P[i][0][1])//200,int(P[i][0][0])));N={b'':0};b=bytearray();x0,y0=cx*CELL,cy*CELL
         for i in L:
-            n=name[i];n=b'' if n==b'-' else n;k=N.setdefault(n,len(N));p=P[i];b.append(int(spd[i])//10|(16 if rank[i] in(b'101',b'102') else 0)|(32 if con[i]!=b'0' else 0));b.append(int(lan[i]));vi(b,k);vi(b,len(p));x,y=x0,y0
+            n=name[i];n=b'' if n==b'-' else n;k=N.setdefault(n,len(N));p=P[i];b.append(int(spd[i])//10|(16 if rank[i] in(b'101',b'102') else 0)|(32 if con[i]!=b'0' else 0)|{b'001':64,b'002':128}.get(typ[i],0));b.append(int(lan[i]));vi(b,k);vi(b,len(p));x,y=x0,y0
             for j,(u,v) in enumerate(p):
                 u,v=int(u),int(v);vi(b,zz(u-x));vi(b,zz(v-y));x,y=u,v
                 if j==0:x0,y0=u,v
