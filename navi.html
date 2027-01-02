@@ -738,7 +738,7 @@ body.sh #top.hz #tpP{font-size:18px}body.sh #top.hz #tpP small{font-size:12px}
 
 <script>
 'use strict';
-const VER=163;
+const VER=164;
 const $=id=>document.getElementById(id);
 let fix=null,nav=null,pv=null;
 /* ---------- 앱 연결 ----------
@@ -920,7 +920,7 @@ let SCP=[];async function loadSec(n=0){try{const r=await fetch('sec.json');if(!r
 function secOf(rt){let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const p of rt.pts){a=Math.min(a,p[0]);c=Math.max(c,p[0]);b=Math.min(b,p[1]);d=Math.max(d,p[1])}a-=.0004;b-=.0004;c+=.0004;d+=.0004;const C=SCP.filter(q=>q[1]>a*1e5&&q[1]<c*1e5&&q[0]>b*1e5&&q[0]<d*1e5&&q[3]>a*1e5&&q[3]<c*1e5&&q[2]>b*1e5&&q[2]<d*1e5),M=new Map(),on=(y,x)=>{const k=y+','+x;let l=M.get(k);if(l)return l;M.set(k,l=[]);const p=[x/1e5,y/1e5];for(let i=0;i<rt.pts.length-1;i++){const A=rt.pts[i],B=rt.pts[i+1];if(p[0]<Math.min(A[0],B[0])-.0004||p[0]>Math.max(A[0],B[0])+.0004||p[1]<Math.min(A[1],B[1])-.0004||p[1]>Math.max(A[1],B[1])+.0004)continue;const q=project(p,A,B);if(q.d>28)continue;const al=rt.cum[i]+q.t*(rt.cum[i+1]-rt.cum[i]),e=l.find(e=>Math.abs(e.al-al)<200);if(!e)l.push({al,d:q.d});else if(q.d<e.d){e.d=q.d;e.al=al}}return l},o=[];
  for(const q of C){const S=on(q[0],q[1]);if(!S.length)continue;const E=on(q[2],q[3]),W=Math.abs(q[5]);for(const s of S)for(const e of E){const L=e.al-s.al;if(q[5]>0?Math.abs(L-W)<Math.max(250,W*.12):L>W*.9-100&&L<W*1.6)o.push({a:s.al,b:e.al,lim:q[4]})}}
  o.sort((p,q)=>p.a-q.a||p.b-q.b);const R=[];for(const s of o){const p=R[R.length-1];if(p&&s.a<p.b-Math.min(400,(p.b-p.a)*.5)){if(s.lim===p.lim&&s.b>p.b&&s.b-p.b<600)p.b=s.b;continue}R.push(s)}return R}
-function hazOf(rt){if(rt.haz&&rt.hsv===SCP)return rt.haz;rt.hsv=SCP;const hit=new Map();rt.sec=[];if(!haz&&!rt.kn)return[];const P=.0004;
+function hazOf(rt){if(nav)glLoc(rt);if(rt.haz&&rt.hsv===SCP)return rt.haz;rt.hsv=SCP;const hit=new Map();rt.sec=[];if(!haz&&!rt.kn)return[];const P=.0004;
  if(haz)for(let i=0;i<rt.pts.length-1;i++){const A=rt.pts[i],B=rt.pts[i+1],x0=Math.floor((Math.min(A[0],B[0])-P)*100),x1=Math.floor((Math.max(A[0],B[0])+P)*100),y0=Math.floor((Math.min(A[1],B[1])-P)*100),y1=Math.floor((Math.max(A[1],B[1])+P)*100),lx=Math.min(A[0],B[0])-P,hx=Math.max(A[0],B[0])+P,ly=Math.min(A[1],B[1])-P,hy=Math.max(A[1],B[1])+P;
   const fast=/고속/.test(rt.nm[i+1]),named=!!rt.nm[i+1];
   for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)for(const o of haz.get(y*100000+x)||[]){if(o.x<lx||o.x>hx||o.y<ly||o.y>hy)continue;
@@ -1131,8 +1131,12 @@ const gNorm=s=>s.replace(/고속도로|\(.*?\)|제|\s/g,'').replace(/선$/,''),g
 const gTok=s=>s.split(/[\/,·\s()]+/).map(x=>x.replace(/(JCT|JC|IC|TG|분기점|나들목|방면|방향|휴게소)$/,'')).filter(x=>x.length>=2);
 // 노선, 방면 글자, 시설물 위치(카카오 장소 검색으로 2.5km 이내 확인)가 모두 맞고 색이 하나로 정해질 때만 알려 준다
 // 고속도로가 아닌 곳은 공개 자료가 없어 확인된 곳만 적는다: 유도선이 있는 구간의 시작과 끝, 그 길로 가는 것이 맞는지 볼 지점들(하나라도 지나면 맞음), 색
-const GLX=[{a:[129.11955,35.13722],b:[129.11504,35.13649],to:[[129.11472,35.13333],[129.10907,35.12675],[129.10916,35.12685]],c:'g'}]; // 광안대교에서 용호동 쪽(분포로·용호로)
-function glLoc(rt){if(rt.glx)return;rt.glx=1;for(const x of GLX){const a=nearest(rt,x.a);if(a.d>35)continue;const b=nearest(rt,x.b,a.along+50,a.along+1200);if(b.d>30)continue;if(!x.to.some(p=>nearest(rt,p,b.along,b.along+2500).d<45))continue;for(const g of rt.guides)if(g.al>a.along-90&&g.al<b.along+60&&g.type!==101&&!minor(g)){g.gl=x.c;g.glT=1}}}
+// s: 유도선이 있는 쪽(-1 왼쪽, 1 오른쪽). 그곳에 카카오 안내가 없으면 안내 지점을 새로 넣고, 카카오 안내가 반대쪽이면 아무것도 하지 않는다
+// 광안대교 상판은 1·2차로가 부산항대교·용호동, 3·4차로가 광안리·남천동이다. 용호동은 빠지지 않고 왼쪽 두 차로(초록색)로 간다
+const GLX=[{a:[129.11955,35.13722],b:[129.11056,35.13524],to:[[129.10907,35.12675],[129.10916,35.12685],[129.11472,35.13333]],c:'g',s:-1,t:5,tx:'부산항대교, 용호동 방면으로 왼쪽 방향'}];
+function glLoc(rt){if(rt.glx)return;rt.glx=1;for(const x of GLX){const a=nearest(rt,x.a);if(a.d>35||a.along<30)continue;const b=nearest(rt,x.b,a.along+50,a.along+1500);if(b.d>25)continue;if(!x.to.some(p=>nearest(rt,p,b.along,b.along+3500).d<45))continue;const G=rt.guides.filter(g=>Math.abs(g.al-a.along)<160&&g.type!==101&&!minor(g));
+ if(G.length){const g=G[0];if(G.length===1&&turnAngle(g.type)*x.s>=0){g.gl=x.c;g.glT=1}continue}
+ rt.guides.push({al:a.along,type:x.t,text:x.tx,name:'',said:{},gl:x.c,glT:1,own:1});rt.guides.sort((p,q)=>p.al-q.al)}}
 async function glFind(rt,g){if(g.glT)return;if(!GLD){g.glW=Date.now();return}g.glT=1;try{const names=[g.al-60,g.al-400].map(a=>rt.nm[idxAt(rt,Math.max(0,a))+1]||'').filter(n=>/고속/.test(n)).map(gNorm);if(!names.length)return;
   const m=/^(.*?) ?방면/.exec(g.text),to=new Set(gTok((m?m[1]:'')+' '+g.name));if(!to.size)return;const lineOk=l=>names.some(n=>n===l||n===gAlias[l]||(l.length>=3&&n.startsWith(l)&&!/^(지|\d)/.test(n.slice(l.length))));
   const c=[];for(const s of GLD.split('\n')){const[l,f,k,a,b,ta,tb]=s.split('|');if(!lineOk(l))continue;const A=a&&gTok(ta).some(t=>to.has(t)),B=b&&gTok(tb).some(t=>to.has(t));if(!!A!==!!B)c.push({f,k,c:A?a:b})}
@@ -2004,7 +2008,7 @@ const laneNow=()=>{const n=nav,v=Math.min(7,Math.round(((spAt(n.rt,n.al+4)||0)%1
 /* ---------- 겸용 차로와 버스전용차로 (lane.json) ----------
    겸용 차로: 오픈스트리트맵의 차로별 화살표. 교차로 바로 앞에서 끝나고 방향이 같은 길에만, 내가 갈 방향이 들어 있을 때만 쓴다. 없으면 예전처럼 내 차로만 그린다
    차로 값: 1 왼쪽, 2 직진, 4 오른쪽, 8 유턴, 16 비스듬히 왼쪽, 32 비스듬히 오른쪽 */
-const LFX=[[12902186,3508008,232,'9h224','영도']]; // 부산 충무대로 남항대교 입구
+const LFX=[[12902186,3508008,232,'9h224','영도'],[12911955,3513722,240,'ggww'],[12911879,3513692,243,'ggww']]; // 부산 충무대로 남항대교 입구
 let LN=null;async function loadLane(){try{const r=await fetch('lane.json?v=1');if(!r.ok)throw 0;const j=await r.json(),X={},C={},put=(m,a)=>{const k=Math.round(a[0]/200)+','+Math.round(a[1]/200);(m[k]=m[k]||[]).push(a)};for(const a of[...LFX,...j.t])put(X,a);for(const a of j.c)put(C,a);LN={X,C,b:j.b,x:j.x||[]};if(nav)for(const g of nav.rt.guides)g.xnR=null}catch(e){setTimeout(loadLane,60000)}}
 const lnCh='0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ',meBit=g=>{const t=g.type,a=turnAngle(t);return t===3?8:isExit(t)?([5,8,11,43,46,48,82].includes(t)?17:36):!countable(t)?0:Math.abs(a)<30?0:a<0?17:36};
 // 교차로 앞 60m 안에서 끝나는 자료 가운데 가장 가까운 것
