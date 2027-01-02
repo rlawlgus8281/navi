@@ -91,6 +91,60 @@ def safety(CAM,BUMP,out,date):
     dump(out+'/safety.json',dict(v=1,date=date,src='공공데이터포털: 전국무인교통단속카메라표준데이터, 행정안전부 과속방지턱정보',cams=fc,sec=sec,bumps=flat))
     for k,v in st.items():print(' ',k,v)
 
+HERE=os.path.dirname(os.path.abspath(__file__))
+def rcsv(f):
+    f=os.path.join(HERE,f)
+    return list(csv.DictReader(open(f,encoding='utf-8-sig'))) if os.path.exists(f) else []
+# 새 현황(2026-08-11, 색·방향·분기형태만 있음)에 재도색 현황(2024-06)의 바닥 글자(방면)를 짝지어 합친다
+def merge_ex(rows,line,fac,col,form,GL=()):
+    N=rcsv('guide_ex.csv')
+    if not N:return rows,None,C.Counter()
+    dk=lambda s:'/'.join(sorted(x.strip() for x in re.split('[,/·]',s) if x.strip()));st=C.Counter()
+    kind=lambda s:'J' if s.startswith('분기점') else 'I' if s.startswith('나들목') else {'졸음':'S','휴게':'R','영업':'T'}.get(s[:2],'')
+    old=C.defaultdict(list)
+    for x in rows:old[x[0],x[1],dk(x[8])].append(x)
+    # 휴게소 입구가 두 색이면 바닥 글자에 '소형'이라고 적힌 쪽(승용차)을 쓴다. 모르면 비운다
+    small={}
+    for x in GL:
+        a,b=x['노면문자 좌'],x['노면문자 우']
+        a,b=[z if '대형' not in z else '' for z in(a,b)]
+        if ('소형' in a)!=('소형' in b):small[line(x['노선명']),re.sub(r'(졸음쉼터|쉼터|휴게소|\(.*?\)|\s)','',x['시설물 명칭'])]=col(x['색상 좌'] if '소형' in a else x['색상 우'])
+    R=[];ncol=C.defaultdict(set);nkey=set();FL=[]
+    for x in N:
+        l,k,d,fm=line(x['노선명']),kind(x['비고'].strip()),x['방향'].strip().replace(',','/'),form(x['분기형태']);a,b=col(x['좌']),col(x['우'])
+        nm=x['시설물 명칭'].replace('톨게이트','영업소');nn=[re.sub(r'(졸음쉼터|쉼터|휴게소|\(.*?\)|\s)','',y) for y in nm.split('/')] if k in('R','S') else fac(nm)
+        for f in nn:
+            if len(f)<2:continue
+            if k in('J','I') and '하이패스' not in x['시설물 명칭']:
+                if not(a or b) or re.search('진입|진출',d):continue
+                nkey.add((l,f,dk(d)));ncol[l,f].add((a,b))
+                q=[o for o in old.get((l,f,dk(d)),[]) if (o[3],o[4])==(a,b)];q=[o for o in q if o[2]==k] or q
+                if q:
+                    for o in q:R.append([l,f,k,a,b,o[5],o[6],fm or o[7],d]);
+                    st['방면 있음']+=1
+                else:R.append([l,f,k,a,b,'','',fm,d]);st['방면 없음']+=1
+            elif k in('R','S','T'):
+                t=x['좌']+'/'+x['우'];c1=a or b
+                if k=='T':
+                    c='b' if '청' in t else '';c2='o' if '주황' in t else 'p' if '분홍' in t and c else ''
+                    if c or c2:FL.append((l,f,k,c,c2,d))
+                elif (a or b):FL.append((l,f,k,a if not b else b if not a else (lambda z:z if z in(a,b) else '')(small.get((l,f),'')),'',d))
+    for o in rows:
+        if (o[0],o[1],dk(o[8])) in nkey:continue
+        if (o[3],o[4]) in ncol.get((o[0],o[1]),()):R.append(list(o));st['전 자료에서 유지']+=1
+        else:st['새 자료에 없어 뺌']+=1
+    return [x for x in {'|'.join(x):x for x in R}.values()],sorted({'|'.join(x) for x in FL}),st
+# 서울시 노면색깔유도선 위치(색·방면 없음): 경위도 1e-5도로 바꿔 차이값으로 적는다
+def seoul():
+    S=rcsv('guide_seoul.csv')
+    if not S:return []
+    from pyproj import Transformer
+    T=Transformer.from_crs(5186,4326,always_xy=True);P=sorted({tuple(round(v*1e5) for v in T.transform(float(x['X좌표']),float(x['Y좌표']))) for x in S if x['X좌표'] and x['Y좌표']})
+    o=[];a=b=0
+    for x,y in P:
+        if 12670000<x<12725000 and 3740000<y<3775000:o+=[x-a,y-b];a,b=x,y
+    return o
+
 def road(GL,EV,out,date):
     def col(s):
         s=s.replace(' ','')
@@ -116,6 +170,7 @@ def road(GL,EV,out,date):
         if not((a and ta) or (b and tb)):st['색이나 방면 글자 없음']+=1;continue
         for f in fac(x['시설물 명칭']):out_.append('|'.join([line(x['노선명']),f,'J' if k.startswith('분기점') else 'I',a,b,ta.replace('|',''),tb.replace('|',''),form(x['분기형태']),x['방향'].strip().replace('|','')]))
 
+    M,FL,ms=merge_ex([x.split('|') for x in sorted(set(out_))],line,fac,col,form,GL);print('  합치기',dict(ms));out_=['|'.join(x) for x in M]
     gl='\n'.join(sorted(set(out_))).replace('\\','').replace('`','')
     Q=C.OrderedDict()
     for r in EV:
@@ -125,7 +180,7 @@ def road(GL,EV,out,date):
     A='\n'.join(f'{a}|{b}|{k}|{q[0]}|{q[1] or ""}' for (a,b,k),q in Q.items() if q[0])
 
     assert gl.count('\n')>300 and A.count('\n')>50,'자료가 너무 적습니다. 파일을 확인해 주세요'
-    dump(out+'/road.json',dict(v=1,date=date,src='한국도로공사: 노면색깔유도선 재도색 현황, 고속도로 휴게소 전기차 충전기 현황',gl=gl,ev=A,fd='\n'.join(FD)));print('  유도선',gl.count('\n')+1,'휴게소·쉼터',A.count('\n')+1)
+    dump(out+'/road.json',dict(v=1,date=date,src='한국도로공사: 노면색깔유도선 현황·재도색 현황, 고속도로 휴게소 전기차 충전기 현황, 서울특별시: 노면색깔유도선 위치 현황',gl=gl,ev=A,fd='\n'.join(FD),**(dict(fl='\n'.join(FL)) if FL else {}),sg=seoul()));print('  유도선',gl.count('\n')+1,'휴게소·쉼터',A.count('\n')+1)
 
 # 표준노드링크 읽기: 선 좌표(경위도 1e-5도)와 속성
 import numpy as np,struct
