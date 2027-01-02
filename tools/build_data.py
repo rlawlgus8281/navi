@@ -20,7 +20,7 @@ def head(f):
     b=open(f,'rb').read(4000).split(b'\n')[0]
     try:return b.decode('utf-8-sig')
     except UnicodeDecodeError:return b.decode('cp949','replace')
-KIND={'cam':'무인교통단속카메라관리번호','bump':'과속방지턱관리번호','line':'최근 재도색 시기','ev':'충전기수','park':'주차장관리번호','hipass':'1차로,2차로'}
+KIND={'cam':'무인교통단속카메라관리번호','bump':'과속방지턱관리번호','line':'최근 재도색 시기','ev':'충전기수','park':'주차장관리번호','hipass':'1차로,2차로','gex':'분기형태,좌,우','gse':'자치구,도로구분'}
 def find(src):
     F={}
     for f in sorted(glob.glob(src+'/**/*',recursive=True),key=os.path.getmtime):
@@ -95,9 +95,19 @@ HERE=os.path.dirname(os.path.abspath(__file__))
 def rcsv(f):
     f=os.path.join(HERE,f)
     return list(csv.DictReader(open(f,encoding='utf-8-sig'))) if os.path.exists(f) else []
+# 받은 유도선 파일이 쓸 만한지. 괜찮으면 '', 아니면 이유. 저장소에 둔 파일(tools/guide_*.csv)과 견준다
+GF={'gex':'guide_ex.csv','gse':'guide_seoul.csv'};GSRC={}
+def guide_ok(k,R):
+    B=rcsv(GF[k]);need={'gex':['노선명','시설물 명칭','방향','분기형태','좌','우','비고'],'gse':['자치구','X좌표','Y좌표']}[k]
+    if not R or any(c not in R[0] for c in need):return '항목 이름이 바뀌었거나 빈 파일입니다'
+    if len(R)<len(B)*.8:return f'행이 {len(B)}개에서 {len(R)}개로 크게 줄었습니다'
+    if k=='gex':n=sum(bool(re.match('분|연|녹|청|주황',((x['좌'] or '')+(x['우'] or '')).replace(' ',''))) for x in R)
+    else:n=sum(1 for x in R if 170000<(num(x['X좌표']) or 0)<225000 and 530000<(num(x['Y좌표']) or 0)<575000)
+    return '' if n>=len(R)*.85 else f'읽을 수 있는 행이 {len(R)}개 중 {n}개뿐입니다'
+def guide_rows(k):return GSRC.get(k) or rcsv(GF[k])
 # 새 현황(2026-08-11, 색·방향·분기형태만 있음)에 재도색 현황(2024-06)의 바닥 글자(방면)를 짝지어 합친다
 def merge_ex(rows,line,fac,col,form,GL=()):
-    N=rcsv('guide_ex.csv')
+    N=guide_rows('gex')
     if not N:return rows,None,C.Counter()
     dk=lambda s:'/'.join(sorted(x.strip() for x in re.split('[,/·]',s) if x.strip()));st=C.Counter()
     kind=lambda s:'J' if s.startswith('분기점') else 'I' if s.startswith('나들목') else {'졸음':'S','휴게':'R','영업':'T'}.get(s[:2],'')
@@ -136,10 +146,10 @@ def merge_ex(rows,line,fac,col,form,GL=()):
     return [x for x in {'|'.join(x):x for x in R}.values()],sorted({'|'.join(x) for x in FL}),st
 # 서울시 노면색깔유도선 위치(색·방면 없음): 경위도 1e-5도로 바꿔 차이값으로 적는다
 def seoul():
-    S=rcsv('guide_seoul.csv')
+    S=guide_rows('gse')
     if not S:return []
     from pyproj import Transformer
-    T=Transformer.from_crs(5186,4326,always_xy=True);P=sorted({tuple(round(v*1e5) for v in T.transform(float(x['X좌표']),float(x['Y좌표']))) for x in S if x['X좌표'] and x['Y좌표']})
+    T=Transformer.from_crs(5186,4326,always_xy=True);P=sorted({tuple(round(v*1e5) for v in T.transform(float(x['X좌표']),float(x['Y좌표']))) for x in S if num(x['X좌표']) and num(x['Y좌표'])})
     o=[];a=b=0
     for x,y in P:
         if 12670000<x<12725000 and 3740000<y<3775000:o+=[x-a,y-b];a,b=x,y
@@ -303,9 +313,16 @@ def speed(z,out,date):
 if __name__=='__main__':
     a=argparse.ArgumentParser();a.add_argument('--src',required=True);a.add_argument('--out',required=True);a.add_argument('--csv',action='store_true');a.add_argument('--node',action='store_true');a.add_argument('--date',default=__import__('datetime').date.today().isoformat());a=a.parse_args();F=find(a.src);print('찾은 파일',{k:os.path.basename(v) for k,v in F.items()});al=not(a.csv or a.node)
     if a.csv or al:
+        for k in GF:
+            if k in F:
+                w=guide_ok(k,rd(F[k]))
+                if w:print('유도선 파일을 쓰지 않습니다:',F[k],w)
+                else:GSRC[k]=rd(F[k])
         if 'cam' in F and 'bump' in F:safety(rd(F['cam']),rd(F['bump']),a.out,a.date)
         else:print('단속카메라 또는 과속방지턱 CSV가 없어 safety.json은 그대로 둡니다')
-        if 'line' in F and 'ev' in F:road(rd(F['line']),rd(F['ev']),a.out,a.date)
+        # 재도색 현황(2024-06)은 바닥 글자(방면)에만 쓴다. 릴리스에 없으면 저장소에 둔 tools/guide_text.csv를 쓴다
+        GL=rd(F['line']) if 'line' in F else rcsv('guide_text.csv')
+        if GL and 'ev' in F:road(GL,rd(F['ev']),a.out,a.date)
         else:print('유도선 또는 휴게소 충전기 CSV가 없어 road.json은 그대로 둡니다')
         if 'park' in F:parking(rd(F['park']),a.out,a.date)
         else:print('주차장 CSV가 없어 parking.json은 그대로 둡니다')
