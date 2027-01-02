@@ -103,6 +103,10 @@ def road(GL,EV,out,date):
         return ''
     fac=lambda s:[x for x in (re.sub(r'(JCT|JC|IC|분기점|나들목|하이패스|영업소|\(.*?\)|\s)','',y) for y in s.split('/')) if len(x)>=2 and '휴게소' not in x and '쉼터' not in x]
     line=lambda s:re.sub(r'(고속도로|\(.*?\)|제|\s)','',s).removesuffix('선')
+    # 분기형태: 1 한 출구에 한 줄, 2 한 출구가 좌우 두 색으로 나뉨, D 출구가 따로 둘, Y 본선이 둘로 갈라짐
+    form=lambda s:(lambda z:'2' if re.match('1점[23]분기',z) else '1' if re.match('1[점정]1분기',z) else 'D' if re.match('2점[23]분기',z) else 'Y' if z.startswith('Y') else '')(s.replace(' ',''))
+    # 휴게소·쉼터 유도선이 있는 방향
+    FD=sorted({'|'.join([line(x['노선명']),f,k,x['방향'].strip()]) for x in GL for k in [{'졸음쉼터':'S','휴게소':'R'}.get(x['구분'].split('(')[0].strip())] if k and (col(x['색상 좌']) or col(x['색상 우'])) for f in [re.sub(r'(졸음쉼터|쉼터|휴게소|\(.*?\)|\s)','',x['시설물 명칭'])] if len(f)>=2 and not re.search('진입|진출',x['방향'])})
     out_=[];st=C.Counter()
     for x in GL:
         k=x['구분']
@@ -110,7 +114,7 @@ def road(GL,EV,out,date):
         if re.search('진입|진출',x['방향']) :st['방향 없음']+=1;continue
         a,b=col(x['색상 좌']),col(x['색상 우']);ta,tb=[re.sub(r'\s+',' ',x[n]).strip() for n in('노면문자 좌','노면문자 우')]
         if not((a and ta) or (b and tb)):st['색이나 방면 글자 없음']+=1;continue
-        for f in fac(x['시설물 명칭']):out_.append('|'.join([line(x['노선명']),f,'J' if k.startswith('분기점') else 'I',a,b,ta.replace('|',''),tb.replace('|','')]))
+        for f in fac(x['시설물 명칭']):out_.append('|'.join([line(x['노선명']),f,'J' if k.startswith('분기점') else 'I',a,b,ta.replace('|',''),tb.replace('|',''),form(x['분기형태']),x['방향'].strip().replace('|','')]))
 
     gl='\n'.join(sorted(set(out_))).replace('\\','').replace('`','')
     Q=C.OrderedDict()
@@ -121,7 +125,7 @@ def road(GL,EV,out,date):
     A='\n'.join(f'{a}|{b}|{k}|{q[0]}|{q[1] or ""}' for (a,b,k),q in Q.items() if q[0])
 
     assert gl.count('\n')>300 and A.count('\n')>50,'자료가 너무 적습니다. 파일을 확인해 주세요'
-    dump(out+'/road.json',dict(v=1,date=date,src='한국도로공사: 노면색깔유도선 재도색 현황, 고속도로 휴게소 전기차 충전기 현황',gl=gl,ev=A));print('  유도선',gl.count('\n')+1,'휴게소·쉼터',A.count('\n')+1)
+    dump(out+'/road.json',dict(v=1,date=date,src='한국도로공사: 노면색깔유도선 재도색 현황, 고속도로 휴게소 전기차 충전기 현황',gl=gl,ev=A,fd='\n'.join(FD)));print('  유도선',gl.count('\n')+1,'휴게소·쉼터',A.count('\n')+1)
 
 # 표준노드링크 읽기: 선 좌표(경위도 1e-5도)와 속성
 import numpy as np,struct
